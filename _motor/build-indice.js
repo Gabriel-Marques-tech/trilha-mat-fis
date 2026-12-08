@@ -156,7 +156,7 @@ function pinta(){
   nos.forEach(function(n){var r=le(n.dataset.k);n.classList.remove('feita','atual');
     var num=n.dataset.num||(n.dataset.num=n.querySelector('b').textContent),tel=n.dataset.tel||(n.dataset.tel=n.querySelector('small').textContent);
     if(r){feitas++;ok+=r.ok;q+=r.q;n.classList.add('feita');n.querySelector('b').textContent='✓';n.querySelector('small').textContent=r.ok+'/'+r.q+' de primeira'}
-    else{n.querySelector('b').textContent=num;n.querySelector('small').textContent=tel;if(!atual)atual=n}});
+    else{var pp=le(n.dataset.k+':pos');n.querySelector('b').textContent=num;n.querySelector('small').textContent=pp&&pp.i>0?'parou na tela '+(pp.i+1):tel;if(!atual)atual=n}});
   if(atual)atual.classList.add('atual');
   [].forEach.call(document.querySelectorAll('.un'),function(u){var ns=u.querySelectorAll('.no'),f=u.querySelectorAll('.no.feita').length;
     u.querySelector('em').textContent=f+'/'+ns.length;u.querySelector('.pg i').style.width=(ns.length?100*f/ns.length:0)+'%'});
