@@ -114,7 +114,7 @@ passos:[
 
 {tipo:'ver',rot:'De onde vem · 1',
  dado:'$\\vec F=(P,\\,Q)=(2x,\\ 3y)$',
- fala:'Saldo = (direita − esquerda) + (cima − baixo). <small>Mude o tamanho e a posição da caixa. O saldo muda. E o saldo dividido pela área?</small>',
+ fala:'A caixa é uma régua imaginária: o tamanho quem escolhe é você. <small>Cada parede deixa passar (campo ali) × (lado L). Saldo = (direita − esquerda) + (cima − baixo). Arraste o lado L: o saldo muda com a caixa. Agora olhe o saldo ÷ área.</small>',
  fig:{jan:[-1,6,-1,6],f:lin,N:9,fColor:'muted',
   controles:[{k:'L',rot:'lado L',min:.5,max:2,passo:.5,v:1,d:1},{k:'x0',rot:'posição x',min:1,max:2,passo:.5,v:1,d:1}],
   extra:function(g){var L=g.st.v.L,x0=g.st.v.x0;caixa(g,lin,x0+L/2,1+L/2,L/2,.15,true)},
