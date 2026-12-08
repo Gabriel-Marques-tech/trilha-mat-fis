@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lição</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Motor de lição: uma ideia por tela, figura grande, uma frase, uma ação. */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#16202e; --muted:#566376; --line:#d7deea;
+  --accent:#1c4fd6; --grad:#a85a00; --div:#0a6f82; --rot:#8f2fb0; --ok:#1f8a3b; --bad:#c0392b;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+    --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+  --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--cor:var(--accent)}
+
+/* topo */
+.top{display:flex;align-items:center;gap:1rem;padding:.9rem clamp(16px,3vw,48px)}
+.top .ic{flex:none;border:0;background:none;color:var(--muted);font-size:1.35rem;line-height:1;padding:.3rem .5rem;border-radius:8px}
+.top .ic:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.prog{flex:1;height:14px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:var(--cor);transition:width .35s ease}
+.top .cad{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.3rem .8rem;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.top .cad b{color:var(--cor)}
+.top .seq{flex:none;font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:right}
+.top .seq b{color:var(--ok)}
+
+a.ic{text-decoration:none}
+.volta{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.volta:hover{color:var(--ink)}
+/* palco */
+.stage{min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,5rem);
+  align-items:center;padding:0 clamp(16px,4vw,72px);max-width:1700px;width:100%;margin:0 auto}
+.stage.solo{grid-template-columns:minmax(0,1fr);max-width:900px}
+.figcol{min-width:0;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.figbox{width:min(100%,calc((100dvh - 300px) * var(--asp,1)))}
+canvas.fig{display:block;width:100%;aspect-ratio:var(--asp,1);background:var(--surface);border:2px solid var(--line);border-radius:18px;touch-action:none}
+canvas.fig.drag{cursor:grab}
+.read{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;min-height:2.2rem}
+.read span{font-family:var(--mono);font-size:.85rem;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:.25rem .65rem;color:var(--muted)}
+.read b{font-weight:500;color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:.8rem;width:min(100%,560px);font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.ctl input{flex:1;accent-color:var(--cor);height:28px}
+.ctl output{min-width:4rem;text-align:right;color:var(--ink)}
+
+.panel{min-width:0;display:flex;flex-direction:column;gap:1.1rem;max-height:100%;overflow:auto;padding-block:.5rem}
+.kick{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cor)}
+.fala{font-family:var(--display);font-weight:600;font-size:clamp(1.35rem,1.2vw + .9rem,2.05rem);line-height:1.25;text-wrap:balance}
+.fala small{display:block;font-family:var(--body);font-weight:400;font-size:.62em;color:var(--muted);margin-top:.6rem;line-height:1.4}
+.dado,.conta{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.55rem 1rem;font-size:1.25rem;overflow-x:auto;animation:entra .3s ease}
+.dado span,.conta span{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.dado{border-left:5px solid var(--cor)}
+.conta.ok{border-color:var(--ok)} .conta.bad{border-color:var(--bad)}
+.conta mjx-container[display="true"]{margin:.3em 0 !important;text-align:left !important}
+.ops{display:grid;gap:.65rem}
+.ops.g2{grid-template-columns:1fr 1fr}
+.op{display:flex;align-items:center;gap:.8rem;text-align:left;background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:.7rem 1rem;min-height:56px}
+.op:hover{border-color:color-mix(in srgb,var(--cor) 55%,var(--line))}
+.op .k{flex:none;font-family:var(--mono);font-size:.75rem;color:var(--muted);border:2px solid var(--line);border-radius:7px;width:1.6rem;height:1.6rem;display:grid;place-items:center}
+.op[aria-pressed="true"]{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 14%,var(--surface))}
+.op.certa{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.op.errada{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.op:disabled{cursor:default}
+.num{display:flex;align-items:center;gap:.7rem;font-family:var(--mono)}
+.num input{font:inherit;font-size:1.4rem;width:9rem;padding:.55rem .8rem;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink)}
+.num input:focus{outline:none;border-color:var(--cor)}
+.ded{display:grid;gap:.6rem}
+.ded .ln{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;background:var(--surface);border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.55rem .9rem;animation:entra .3s ease}
+.ded .ln .por{font-size:.82rem;color:var(--muted)}
+.ded .ln.nova{border-color:var(--cor)}
+.ded .eq{overflow-x:auto}
+.ded mjx-container[display="true"]{margin:.25em 0 !important;text-align:left !important}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* barra de baixo */
+.bar{border-top:2px solid var(--line);padding:1rem clamp(16px,4vw,72px);transition:background .2s}
+.bar .in{max-width:1700px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;min-height:64px}
+.bar .fb{flex:1;min-width:0}
+.bar .fb h4{margin:0 0 .15rem;font-family:var(--display);font-size:1.35rem}
+.bar .fb p{margin:0;font-size:1.12rem;line-height:1.4}
+.bar.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg))} .bar.ok h4{color:var(--ok)}
+.bar.bad{background:color-mix(in srgb,var(--bad) 15%,var(--bg))} .bar.bad h4{color:var(--bad)}
+.go{flex:none;margin-left:auto;border:0;border-bottom:4px solid color-mix(in srgb,var(--cor) 60%,#000);background:var(--cor);color:var(--bg);
+  font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;border-radius:14px;padding:.8rem 2.2rem;min-width:190px}
+.go:active{transform:translateY(2px);border-bottom-width:2px}
+.go:disabled{background:color-mix(in srgb,var(--ink) 14%,transparent);border-bottom-color:transparent;color:var(--muted);cursor:default}
+.bar.ok .go{background:var(--ok);border-bottom-color:color-mix(in srgb,var(--ok) 60%,#000)}
+.bar.bad .go{background:var(--bad);border-bottom-color:color-mix(in srgb,var(--bad) 60%,#000)}
+
+/* caderno e fim */
+.gav{position:fixed;inset:0 0 0 auto;width:min(460px,92vw);background:var(--surface);border-left:2px solid var(--line);padding:1.4rem;overflow:auto;z-index:20;transform:translateX(105%);transition:transform .25s}
+.gav.on{transform:none}
+.gav h3,.fim h2{font-family:var(--display);margin:0 0 1rem}
+.fx{border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.5rem .9rem;margin-bottom:.6rem;background:var(--bg)}
+.fx{min-width:0;overflow:hidden}
+.fx mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.fx mjx-container[display="true"]{margin:.35em 0 !important;text-align:left !important}
+.fx .nt{font-size:.92rem;color:var(--muted);line-height:1.35;padding-bottom:.2rem}
+.fx .n{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fim{grid-column:1/-1;max-width:1100px;margin:0 auto;width:100%;max-height:100%;overflow:auto}
+.fim .pl{display:flex;gap:1rem;margin:0 0 1.4rem;flex-wrap:wrap}
+.fim .pl div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.6rem 1.2rem;font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.fim .pl b{display:block;font-family:var(--display);font-size:1.7rem;color:var(--ink)}
+.fim .fxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.7rem}
+.fim .fxs .fx{margin:0;background:var(--surface)}
+
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  .stage{grid-template-columns:minmax(0,1fr);align-items:start;gap:1rem}
+  .figbox{width:min(100%,calc(46dvh * var(--asp,1)))}
+  .bar{position:sticky;bottom:0;background:var(--bg)}
+  .bar .in{flex-direction:column;align-items:stretch;gap:.7rem}
+  .go{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]]},svg:{fontCache:"global"}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body>
+<script>
+/* Motor de lição passo a passo.
+   Uso: Licao({ titulo, cor, proxima, passos:[ ... ] })
+
+   Passo = {
+     tipo: 'ver' | 'meta' | 'escolha' | 'numero' | 'deducao',
+     rot:  rótulo curto acima da frase (opcional),
+     fala: UMA frase (HTML, fórmulas com $...$). <small> para um complemento curto.
+     fig:  figura (opcional, ver abaixo),
+     dado: função ou dados do problema (HTML). OBRIGATÓRIO em toda tela que usa uma função: nunca dependa da tela anterior.
+     porque: uma frase mostrada ao resolver (o motivo, não só "certo"),
+     conta: a conta completa, termo a termo ($$...$$), mostrada grande no painel ao resolver. OBRIGATÓRIO em toda questão de cálculo.
+     guarda: {nome, tex, nota} fórmula que entra no caderno. tex = SÓ a fórmula, curta ($$...$$, sem frases em \text). Palavras vão em nota (texto normal, quebra linha).
+
+     escolha: opcoes:[html], certa: índice, g2:true para duas colunas
+     numero:  resposta: número, tol (padrão 0.01), un: unidade
+     meta:    meta: function(st){ return true quando o aluno atingiu o objetivo mexendo na figura }
+     deducao: linhas:[{eq:'$$...$$', por:'motivo do passo'}]  (aparecem uma por clique)
+   }
+
+   fig = {
+     jan:[x0,x1,y0,y1] janela em coordenadas do mundo (padrão [-3,3,-3,3]), asp: largura/altura (padrão 1),
+     s:(x,y)=>número   campo escalar (mapa de cor + curvas de nível; levels, sColor),
+     f:(x,y)=>[u,v]    campo vetorial em setas (N, fColor),
+     eixos:false para esconder eixos, grade:true,
+     ponto:[x,y] ponto inicial; arrasta:true deixa o aluno mover (fica em st.p),
+     controles:[{k,rot,min,max,passo,v,un}] sliders (valor em st.v[k]),
+     anima:true redesenha a cada quadro (tempo em st.t, segundos),
+     extra:function(g){...} desenho livre por cima,
+     leitura:function(st){ return [[rótulo, valor], ...] } números ao vivo embaixo da figura
+   }
+   g = { c, W, H, T, st, X(x), Y(y), seta(x0,y0,x1,y1,cor,w), ponto(x,y,cor,rotulo), texto(x,y,s,cor,px),
+         linha([[x,y]...],cor,w,traco), curva(fn,cor,w,x0,x1), circ(x,y,rPx,cor,traco,fill), nivel(valor,cor,w) }
+   st = { p:[x,y], v:{}, t, fim (passo resolvido), ok (acertou), sel }
+   cor: nome de token ('ink','muted','accent','grad','div','rot','ok','bad') ou cor CSS. */
+(function(){
+'use strict';
+var T={},L,fila=[],i=0,P,st,raf=0,seq=0,nq=0,nok=0,caderno=[],D={},cv,t0=0,errs=[],soErros=false;
+function chave(){return 'trilha:'+location.pathname.split('/').slice(-2).join('/')}
+var KS=['ink','muted','line','accent','grad','div','rot','surface','ok','bad','bg'];
+function tok(){var cs=getComputedStyle(document.documentElement);KS.forEach(function(k){T[k]=cs.getPropertyValue('--'+k).trim()})}
+function C(k){return T[k]||k}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function fmt(v,d){d=d==null?2:d;var s=(Math.abs(v)<.5*Math.pow(10,-d)?0:v).toFixed(d);return s.replace('-','−').replace('.',',')}
+window.fmt=fmt;
+function mj(e){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([e]).catch(function(){})}
+
+/* ---------- desenho ---------- */
+function grade(F,J){
+  if(F._g&&F._g.s===F.s)return F._g;
+  var nx=60,ny=60,v=[],mn=1e9,mx=-1e9,hx=(J[1]-J[0])/nx,hy=(J[3]-J[2])/ny,a,b,q;
+  for(a=0;a<=nx;a++){v[a]=[];for(b=0;b<=ny;b++){q=F.s(J[0]+a*hx,J[2]+b*hy);v[a][b]=q;if(q<mn)mn=q;if(q>mx)mx=q}}
+  return F._g={s:F.s,v:v,mn:mn,mx:mx,nx:nx,ny:ny,hx:hx,hy:hy};
+}
+function contorno(c,G,J,X,Y,lv){
+  var v=G.v,p,a,b,e;
+  function ed(a0,b0,a1,b1){var A=v[a0][b0],B=v[a1][b1];if((A<lv)!==(B<lv)){var t=(lv-A)/(B-A);
+    p.push([X(J[0]+(a0+t*(a1-a0))*G.hx),Y(J[2]+(b0+t*(b1-b0))*G.hy)])}}
+  c.beginPath();
+  for(a=0;a<G.nx;a++)for(b=0;b<G.ny;b++){p=[];ed(a,b,a+1,b);ed(a+1,b,a+1,b+1);ed(a+1,b+1,a,b+1);ed(a,b+1,a,b);
+    for(e=0;e+1<p.length;e+=2){c.moveTo(p[e][0],p[e][1]);c.lineTo(p[e+1][0],p[e+1][1])}}
+  c.stroke();
+}
+function setaPx(c,x0,y0,x1,y1,w,col,head){
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  var a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);
+  c.lineTo(x1-head*Math.cos(a-.45),y1-head*Math.sin(a-.45));c.lineTo(x1-head*Math.cos(a+.45),y1-head*Math.sin(a+.45));c.closePath();c.fill();
+}
+function desenha(){
+  var F=P&&P.fig;if(!F||!cv)return;
+  var bb=cv.getBoundingClientRect(),W=Math.round(bb.width),H=Math.round(bb.height);if(W<30)return;
+  var dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  var J=F.jan||[-3,3,-3,3];
+  var X=function(x){return (x-J[0])/(J[1]-J[0])*W},Y=function(y){return (J[3]-y)/(J[3]-J[2])*H},a,b,k;
+  var G=F.s?grade(F,J):null;
+  if(G){
+    var col=C(F.sColor||'grad');
+    if(!G.img||G.col!==col){var oc=document.createElement('canvas');oc.width=G.nx+1;oc.height=G.ny+1;var ox=oc.getContext('2d');
+      ox.fillStyle=col;ox.fillRect(0,0,1,1);var rgb=ox.getImageData(0,0,1,1).data,im=ox.createImageData(G.nx+1,G.ny+1),o;
+      for(a=0;a<=G.nx;a++)for(b=0;b<=G.ny;b++){o=((G.ny-b)*(G.nx+1)+a)*4;im.data[o]=rgb[0];im.data[o+1]=rgb[1];im.data[o+2]=rgb[2];
+        im.data[o+3]=255*(.03+.5*(G.v[a][b]-G.mn)/((G.mx-G.mn)||1))}
+      ox.putImageData(im,0,0);G.img=oc;G.col=col}
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(G.img,.5,.5,G.nx,G.ny,0,0,W,H);
+    c.globalAlpha=.8;c.strokeStyle=col;c.lineWidth=1.1;var Lv=F.levels==null?8:F.levels;
+    for(k=1;k<=Lv;k++)contorno(c,G,J,X,Y,G.mn+(G.mx-G.mn)*k/(Lv+1));
+    c.globalAlpha=1;
+  }
+  if(F.grade){c.strokeStyle=C('line');c.lineWidth=1;c.beginPath();
+    for(a=Math.ceil(J[0]);a<=J[1];a++){c.moveTo(X(a),0);c.lineTo(X(a),H)}
+    for(b=Math.ceil(J[2]);b<=J[3];b++){c.moveTo(0,Y(b));c.lineTo(W,Y(b))}c.stroke()}
+  if(F.eixos!==false){c.strokeStyle=C('muted');c.globalAlpha=.55;c.lineWidth=1;c.beginPath();
+    c.moveTo(X(0),0);c.lineTo(X(0),H);c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.stroke();c.globalAlpha=1;
+    c.fillStyle=C('muted');c.font='12px ui-monospace,Menlo,monospace';c.fillText(F.ex||'x',W-14,Y(0)-7);c.fillText(F.ey||'y',X(0)+7,14)}
+  if(F.f){
+    var N=F.N||11,sx=(J[1]-J[0])/N,sy=(J[3]-J[2])/N,pts=[],max=0,cell=Math.min(W,H)/N,fc=C(F.fColor||'ink');
+    for(a=0;a<N;a++)for(b=0;b<N;b++){var x=J[0]+sx*(a+.5),y=J[2]+sy*(b+.5),w=F.f(x,y),mg=Math.hypot(w[0],w[1]);pts.push([x,y,w,mg]);if(mg>max)max=mg}
+    pts.forEach(function(q){if(q[3]<1e-9){c.fillStyle=fc;c.beginPath();c.arc(X(q[0]),Y(q[1]),1.5,0,7);c.fill();return}
+      var kk=Math.sqrt(q[3]/max),Ln=cell*(.28+.62*kk),ux=q[2][0]/q[3],uy=q[2][1]/q[3],cx=X(q[0]),cy=Y(q[1]);
+      c.globalAlpha=.35+.6*kk;setaPx(c,cx-ux*Ln/2,cy+uy*Ln/2,cx+ux*Ln/2,cy-uy*Ln/2,1.5,fc,Math.max(4,cell*.14));c.globalAlpha=1});
+  }
+  var g={c:c,W:W,H:H,T:T,st:st,X:X,Y:Y,
+    seta:function(x0,y0,x1,y1,cor,w){setaPx(c,X(x0),Y(y0),X(x1),Y(y1),w||3,C(cor||'accent'),Math.max(8,(w||3)*3.2))},
+    ponto:function(x,y,cor,rot){c.fillStyle=C(cor||'accent');c.beginPath();c.arc(X(x),Y(y),6,0,7);c.fill();c.strokeStyle=C('surface');c.lineWidth=2;c.stroke();
+      if(rot)g.texto(x,y,rot,cor,15,12,-10)},
+    texto:function(x,y,s,cor,px,dx,dy){c.font='600 '+(px||14)+'px "Space Grotesk",system-ui,sans-serif';var tx=X(x)+(dx||0),ty=Y(y)+(dy||0);
+      c.lineWidth=4;c.strokeStyle=C('surface');c.lineJoin='round';c.strokeText(s,tx,ty);c.fillStyle=C(cor||'ink');c.fillText(s,tx,ty)},
+    linha:function(ps,cor,w,tr){c.strokeStyle=C(cor||'ink');c.lineWidth=w||2;c.setLineDash(tr||[]);c.beginPath();
+      ps.forEach(function(p,n){n?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))});c.stroke();c.setLineDash([])},
+    curva:function(fn,cor,w,x0,x1){var ps=[],n=240;x0=x0==null?J[0]:x0;x1=x1==null?J[1]:x1;for(var q=0;q<=n;q++){var xx=x0+(x1-x0)*q/n;ps.push([xx,fn(xx)])}g.linha(ps,cor,w)},
+    circ:function(x,y,r,cor,tr,fill){c.setLineDash(tr||[]);c.strokeStyle=C(cor||'ink');c.lineWidth=2;c.beginPath();c.arc(X(x),Y(y),r,0,7);
+      if(fill){c.fillStyle=C(fill);c.fill()}c.stroke();c.setLineDash([])},
+    nivel:function(lv,cor,w){if(!G)return;c.strokeStyle=C(cor||'ink');c.lineWidth=w||2.5;contorno(c,G,J,X,Y,lv)}
+  };
+  if(F.extra)F.extra(g);
+  if(st.p&&F.arrasta){c.fillStyle=C('surface');c.strokeStyle=C(F.pCor||'accent');c.lineWidth=4;c.beginPath();c.arc(X(st.p[0]),Y(st.p[1]),8,0,7);c.fill();c.stroke()}
+  if(F.leitura&&D.read){var rs=F.leitura(st)||[];D.read.innerHTML=rs.map(function(r){return '<span>'+r[0]+' <b>'+r[1]+'</b></span>'}).join('')}
+}
+
+/* ---------- fluxo ---------- */
+function barra(estado,tit,txt){
+  D.bar.className='bar'+(estado?' '+estado:'');
+  D.fb.innerHTML=tit?'<h4>'+tit+'</h4>'+(txt?'<p>'+txt+'</p>':''):'';
+  if(tit)mj(D.fb);
+}
+function botao(txt,on,fn){D.go.textContent=txt;D.go.disabled=!on;D.go.onclick=fn}
+function resolve(ok){
+  if(st.fim)return;st.fim=true;st.ok=ok;
+  if(P.tipo!=='ver'&&P.tipo!=='deducao'){nq++;if(ok){nok++;seq++}else{seq=0;var ix=L.passos.indexOf(P);if(ix>=0&&errs.indexOf(ix)<0)errs.push(ix);if(!P._rev)fila.push(Object.assign({},P,{_rev:true}))}}
+  if(P.guarda&&!caderno.some(function(f){return f.nome===P.guarda.nome})){caderno.push(P.guarda);D.cadn.textContent=caderno.length}
+  D.seq.innerHTML=seq>1?'<b>'+seq+'</b> seguidas':'';
+  if(P.tipo==='ver'||P.tipo==='deducao')return;
+  barra(ok?'ok':'bad',ok?(P.meta?'Achou.':'Isso.'):'Quase.',P.porque||'');
+  if(P.conta){var pn=D.stage.querySelector('.panel'),ct=el('div','conta '+(ok?'ok':'bad'),'<span>a conta</span>'+P.conta);pn.appendChild(ct);mj(ct);pn.scrollTop=pn.scrollHeight}
+  botao('Continuar',true,prox);desenha();
+}
+function checaMeta(){if(P.tipo==='meta'&&!st.fim&&P.meta(st))resolve(true)}
+function prox(){i++;mostra()}
+function mostra(){
+  cancelAnimationFrame(raf);
+  D.prog.style.width=(100*i/fila.length)+'%';
+  if(i>=fila.length)return fim();
+  P=fila[i];var F=P.fig;
+  st={p:F&&F.ponto?F.ponto.slice():null,v:{},t:0,fim:false,ok:false,sel:null,n:1};
+  D.stage.innerHTML='';D.stage.className='stage'+(F?'':' solo');cv=null;D.read=null;barra('');
+  if(F){
+    var col=el('div','figcol'),box=el('div','figbox');box.style.setProperty('--asp',F.asp||1);
+    cv=el('canvas','fig'+(F.arrasta?' drag':''));box.appendChild(cv);col.appendChild(box);
+    if(F.leitura){D.read=el('div','read');col.appendChild(D.read)}
+    (F.controles||[]).forEach(function(k){
+      st.v[k.k]=k.v;var r=el('label','ctl','<span>'+k.rot+'</span>'),inp=el('input'),out=el('output');
+      inp.type='range';inp.min=k.min;inp.max=k.max;inp.step=k.passo||1;inp.value=k.v;
+      var sh=function(){out.textContent=fmt(+inp.value,k.d==null?0:k.d)+(k.un||'')};sh();
+      inp.oninput=function(){st.v[k.k]=+inp.value;sh();desenha();checaMeta()};
+      r.appendChild(inp);r.appendChild(out);col.appendChild(r)});
+    if(F.arrasta){var mv=function(e){if(e.type==='pointermove'&&!e.buttons&&e.pointerType==='mouse')return;
+        var b=cv.getBoundingClientRect(),J=F.jan||[-3,3,-3,3];
+        st.p=[Math.max(J[0],Math.min(J[1],J[0]+(e.clientX-b.left)/b.width*(J[1]-J[0]))),Math.max(J[2],Math.min(J[3],J[3]-(e.clientY-b.top)/b.height*(J[3]-J[2])))];
+        desenha();checaMeta()};
+      cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',mv)}
+    D.stage.appendChild(col);
+  }
+  var pn=el('div','panel');D.stage.appendChild(pn);
+  var rot=P.rot||{ver:'Observe',meta:'Mexa na figura',escolha:'Preveja',numero:'Calcule',deducao:'De onde vem'}[P.tipo];
+  pn.appendChild(el('div','kick',(P._rev?'Revisão · ':'')+rot));
+  if(P.dado)pn.appendChild(el('div','dado','<span>dado</span>'+P.dado));
+  pn.appendChild(el('div','fala',P.fala));
+  if(P.tipo==='escolha'){
+    var ops=el('div','ops'+(P.g2?' g2':''));
+    P.opcoes.forEach(function(o,n){var b=el('button','op','<span class="k">'+(n+1)+'</span><span>'+o+'</span>');b.type='button';
+      b.onclick=function(){if(st.fim)return;st.sel=n;[].forEach.call(ops.children,function(ch,j){ch.setAttribute('aria-pressed',j===n?'true':'false')});botao('Conferir',true,conf)};
+      ops.appendChild(b)});
+    var conf=function(){var ok=st.sel===P.certa;[].forEach.call(ops.children,function(ch,j){ch.disabled=true;if(j===P.certa)ch.classList.add('certa');else if(j===st.sel)ch.classList.add('errada')});resolve(ok)};
+    pn.appendChild(ops);botao('Conferir',false,conf);
+  }else if(P.tipo==='numero'){
+    var bx=el('div','num'),inp=el('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='?';inp.autocomplete='off';
+    bx.appendChild(inp);if(P.un)bx.appendChild(el('span',null,P.un));pn.appendChild(bx);
+    var cf=function(){var v=parseFloat(inp.value.replace(',','.').replace('−','-'));if(isNaN(v))return;inp.disabled=true;
+      var ok=Math.abs(v-P.resposta)<=(P.tol==null?.01:P.tol);if(!ok)P._txt=inp.value;resolve(ok);
+      if(!ok)D.fb.querySelector('h4').textContent='Quase. Resposta: '+fmt(P.resposta,P.d==null?(Number.isInteger(P.resposta)?0:2):P.d)+(P.un?' '+P.un:'')};
+    inp.oninput=function(){botao('Conferir',inp.value.trim()!=='',cf)};botao('Conferir',false,cf);
+    setTimeout(function(){inp.focus()},50);
+  }else if(P.tipo==='deducao'){
+    var dd=el('div','ded');pn.appendChild(dd);
+    var poe=function(){var l=P.linhas[st.n-1],ln=el('div','ln nova','<div class="eq">'+l.eq+'</div>'+(l.por?'<div class="por">'+l.por+'</div>':''));
+      [].forEach.call(dd.children,function(ch){ch.classList.remove('nova')});dd.appendChild(ln);mj(ln);pn.scrollTop=pn.scrollHeight;desenha();
+      if(st.n>=P.linhas.length){resolve(true);botao('Continuar',true,prox)}else botao('Próximo passo',true,function(){st.n++;poe()})};
+    poe();
+  }else if(P.tipo==='meta'){
+    botao('Continuar',false,prox);if(P.dica)barra('','',''),D.fb.innerHTML='<p style="color:var(--muted)">'+P.dica+'</p>';
+  }else{botao('Continuar',true,function(){resolve(true);prox()})}
+  mj(pn);
+  desenha();
+  if(F&&F.anima&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t0=performance.now();
+    var lp=function(now){st.t=(now-t0)/1000;desenha();raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)}
+}
+function fxHtml(){return caderno.map(function(f){return '<div class="fx"><div class="n">'+f.nome+'</div>'+f.tex+(f.nota?'<div class="nt">'+f.nota+'</div>':'')+'</div>'}).join('')||'<p style="color:var(--muted)">Vazio por enquanto. As fórmulas entram aqui conforme você as descobre.</p>'}
+function fim(){
+  try{if(location.hash!=='#fim'){var old=JSON.parse(localStorage.getItem(chave())||'null');
+    localStorage.setItem(chave(),JSON.stringify(soErros&&old?Object.assign(old,{err:errs,t:Date.now()}):{ok:nok,q:nq,t:Date.now(),err:errs}))}}catch(e){}
+  cv=null;D.stage.className='stage';barra('');
+  D.stage.innerHTML='<div class="fim"><div class="kick">'+(soErros?'Treino de erros concluído'+(errs.length?' · ainda '+errs.length+' para rever':' · tudo certo agora'):'Lição concluída')+'</div><h2>'+L.titulo+'</h2>'+
+    '<div class="pl"><div><b>'+nok+'/'+nq+'</b>acertos de primeira</div><div><b>'+caderno.length+'</b>fórmulas no caderno</div></div>'+
+    '<div class="fxs">'+fxHtml()+'</div><p><a class="volta" href="../index.html">← Trilha com todas as lições</a></p></div>';
+  mj(D.stage);
+  if(L.proxima)botao('Próxima lição',true,function(){location.href=L.proxima});
+  else botao('Refazer',true,function(){location.reload()});
+}
+window.Licao=function(def){
+  L=def;fila=def.passos.slice();document.title=def.titulo;
+  var app=el('div','app');if(def.cor)app.style.setProperty('--cor','var(--'+def.cor+')');
+  app.innerHTML='<div class="top"><a class="ic" href="../index.html" title="Trilha" aria-label="Voltar para a trilha">⌂</a><button class="ic" id="bk" title="Voltar um passo" aria-label="Voltar um passo">←</button><div class="prog"><i></i></div>'+
+    '<div class="seq"></div><button class="cad" id="cd">Caderno <b>0</b></button></div><div class="stage"></div>'+
+    '<div class="bar"><div class="in"><div class="fb"></div><button class="go"></button></div></div><aside class="gav"></aside>';
+  document.body.appendChild(app);
+  D={stage:app.querySelector('.stage'),bar:app.querySelector('.bar'),fb:app.querySelector('.fb'),go:app.querySelector('.go'),
+     prog:app.querySelector('.prog i'),seq:app.querySelector('.seq'),cadn:app.querySelector('#cd b'),gav:app.querySelector('.gav')};
+  app.querySelector('#bk').onclick=function(){if(i>0){i--;mostra()}};
+  app.querySelector('#cd').onclick=function(){var on=D.gav.classList.toggle('on');if(on){D.gav.innerHTML='<h3>Caderno de fórmulas</h3>'+fxHtml();mj(D.gav)}};
+  D.stage.addEventListener('pointerdown',function(){D.gav.classList.remove('on')});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!D.go.disabled){e.preventDefault();D.go.click()}
+    else if(e.key==='Escape')D.gav.classList.remove('on')
+    else if(P&&P.tipo==='escolha'&&!st.fim&&/^[1-9]$/.test(e.key)){var b=D.stage.querySelectorAll('.op')[+e.key-1];if(b)b.click()}
+  });
+  tok();
+  if(location.hash==='#erros'){try{var o=JSON.parse(localStorage.getItem(chave())||'null'),fe=((o&&o.err)||[]).map(function(x){return def.passos[x]}).filter(Boolean);if(fe.length){fila=fe;soErros=true}}catch(e){}}
+  var h=parseInt(location.hash.slice(1),10);if(h>0&&h<=fila.length)i=h-1;
+  if(location.hash==='#fim'){fila.forEach(function(q){if(q.guarda)caderno.push(q.guarda)});D.cadn.textContent=caderno.length;i=fila.length}
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){tok();desenha()});
+  window.addEventListener('resize',desenha);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(desenha);
+  mostra();
+  if(/^#\d+r$/.test(location.hash)&&P){if(P.tipo==='deducao'){var g=0;while(st.n<P.linhas.length&&g++<50)D.go.click()}else if(P.tipo!=='ver'){nq--;resolve(true)}}
+};
+})();
+
+</script>
+<script>
+// Sem04 · Lição 3 · Rotacional
+(function(){
+/* ---------- desenho reutilizável ---------- */
+// setas de f(u,v) num quadrado do mundo centrado em (cx,cy), meia-largura R. u,v vão de -esc a esc.
+function campo(g,f,cx,cy,R,N,cor,esc){
+  var c=g.c,pts=[],max=0,i,j,cell=2*R/N;
+  for(i=0;i<N;i++)for(j=0;j<N;j++){var u=(i+.5)/N*2-1,v=(j+.5)/N*2-1,w=f(u*esc,v*esc),m=Math.hypot(w[0],w[1]);pts.push([u,v,w,m]);if(m>max)max=m}
+  pts.forEach(function(q){var x=cx+q[0]*R,y=cy+q[1]*R;
+    if(q[3]<1e-9||!max){g.circ(x,y,1.5,cor,null,cor);return}
+    var k=Math.sqrt(q[3]/max),L=cell*(.28+.62*k),ux=q[2][0]/q[3],uy=q[2][1]/q[3];
+    c.globalAlpha=.35+.6*k;g.seta(x-ux*L/2,y-uy*L/2,x+ux*L/2,y+uy*L/2,cor,1.5);c.globalAlpha=1});
+}
+// rodinha de pás: ang positivo = anti-horário. Uma pá é pintada para o giro aparecer.
+function rodinha(g,x,y,r,ang,cor){
+  var c=g.c,k,col=g.T[cor||'rot'];
+  c.save();c.translate(g.X(x),g.Y(y));c.rotate(-ang);c.lineWidth=2.5;c.strokeStyle=col;c.setLineDash([]);
+  c.fillStyle=g.T.surface;c.globalAlpha=.9;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.globalAlpha=1;c.stroke();
+  for(k=0;k<4;k++){c.rotate(Math.PI/2);c.beginPath();c.moveTo(0,0);c.lineTo(r,0);c.stroke();
+    c.fillStyle=k===0?col:g.T.surface;c.beginPath();c.arc(r*.68,0,r*.18,0,7);c.fill();c.stroke()}
+  c.restore();
+}
+// soma o giro de uma rodinha ao longo do tempo (w pode mudar de um quadro para o outro)
+function avanca(st,k,w){var a=st['_t'+k]||0,dt=Math.min(.05,Math.max(0,st.t-a));st['_t'+k]=st.t;st[k]=(st[k]||0)+w*dt*.9;return st[k]}
+function par(v){return v<0?'('+fmt(v,0)+')':fmt(v,0)}
+// rodinha na origem do campo F=(b·y, a·x), com o empurrão em cada uma das quatro pás
+function rodaCampo(g,a,b){
+  var c=g.c,r=g.X(1)-g.X(0),s=.35;
+  campo(g,function(x,y){return[b*y,a*x]},0,0,3,11,'muted',3);
+  rodinha(g,0,0,r,avanca(g.st,'w',a-b));
+  if(a){g.seta(1,0,1,a*s,'accent',4);g.seta(-1,0,-1,-a*s,'accent',4)}
+  if(b){g.seta(0,1,b*s,1,'grad',4);g.seta(0,-1,-b*s,-1,'grad',4)}
+  g.texto(1,a*s,'Q = '+fmt(a,0),'accent',15,10,a<0?14:0);
+  c.textAlign='right';g.texto(-1,-a*s,'Q = '+fmt(-a,0),'accent',15,-10,a<0?0:14);
+  c.textAlign='center';g.texto(b*s,1,'P = '+fmt(b,0),'grad',15,0,-12);g.texto(-b*s,-1,'P = '+fmt(-b,0),'grad',15,0,24);
+  c.textAlign='start';
+}
+// determinante do rotacional. tampa = coluna coberta (0 i, 1 j, 2 k) ou null. leg = legenda embaixo.
+function matriz(g,ult,tampa,leg,legCor){
+  var c=g.c,M=[['i','j','k'],['∂/∂x','∂/∂y','∂/∂z'],ult],r,k;
+  g.linha([[.06,2.95],[.06,.05]],'ink',3);g.linha([[2.94,2.95],[2.94,.05]],'ink',3);
+  if(tampa!=null){
+    var cs=[0,1,2].filter(function(q){return q!==tampa}),a=cs[0],b=cs[1];
+    c.globalAlpha=.1;c.fillStyle=g.T.muted;c.fillRect(g.X(tampa+.08),g.Y(2.9),g.X(tampa+.92)-g.X(tampa+.08),g.Y(.1)-g.Y(2.9));
+    c.globalAlpha=.4;c.lineCap='round';
+    g.linha([[a+.5,1.5],[b+.5,.5]],'accent',9);g.linha([[b+.5,1.5],[a+.5,.5]],'grad',9);
+    c.globalAlpha=1;
+  }
+  c.textAlign='center';
+  for(r=0;r<3;r++)for(k=0;k<3;k++){
+    var cor='ink';
+    if(tampa!=null){if(r===0)cor=k===tampa?'rot':'line';else if(k===tampa)cor='line'}
+    g.texto(k+.5,2.5-r,M[r][k],cor,r===0?32:26,0,9);
+  }
+  if(leg)g.texto(1.5,-.3,leg,legCor||'muted',20,0,6);
+  c.textAlign='start';
+}
+
+/* ---------- campos ---------- */
+var giro=function(x,y){return[-y,x]}, cis=function(x,y){return[y,0]}, rio=function(x,y){return[9-y*y,0]};
+var A7=['xz','xyz','−y²'], XIS='azul menos âmbar';
+
+Licao({
+titulo:'Rotacional',cor:'rot',proxima:'04-conservativos.html',
+passos:[
+{tipo:'ver',
+ fala:'Solte uma rodinha de pás na água. <small>Arraste para qualquer lugar. Ela gira igual em todo ponto, não só no centro do redemoinho.</small>',
+ fig:{f:giro,N:11,fColor:'muted',ponto:[1.5,1],arrasta:true,pCor:'rot',anima:true,
+  extra:function(g){var p=g.st.p;rodinha(g,p[0],p[1],g.W*.075,avanca(g.st,'w',2))},
+  leitura:function(){return[['giro da rodinha','2,0 (anti-horário)']]}}},
+
+{tipo:'escolha',
+ dado:'$\\vec F=(y,\\ 0)$: rio reto, mais rápido em cima',
+ fala:'Nenhuma seta faz curva. A rodinha gira?',
+ fig:{jan:[-3,3,0,6],eixos:false,f:cis,N:9,fColor:'muted',anima:true,
+  extra:function(g){var f=g.st.fim;rodinha(g,0,3,g.X(1)-g.X(0),f?avanca(g.st,'w',-1):0);
+    if(f){g.seta(0,4,4*.45,4,'grad',5);g.seta(0,2,2*.45,2,'grad',5);
+      g.texto(4*.45,4,'empurrão 4','grad',15,8,5);g.texto(2*.45,2,'empurrão 2','grad',15,8,5)}}},
+ opcoes:['Não gira: as setas são retas e paralelas','Gira no sentido horário','Gira no sentido anti-horário'],certa:1,
+ porque:'A pá de cima leva empurrão maior que a de baixo. Rotacional mede giro local, não curva das setas.'},
+
+{tipo:'ver',rot:'De onde vem · 1',
+ dado:'$\\vec F=(P,\\,Q)$ com $\\dfrac{\\partial Q}{\\partial x}$ e $\\dfrac{\\partial P}{\\partial y}$ nos sliders',
+ fala:'Quatro pás, quatro empurrões. <small>Setas azuis ($Q$, pás laterais) giram no anti-horário. Setas âmbar ($P$, pás de cima e de baixo) giram no horário. Mexa nos dois.</small>',
+ fig:{anima:true,controles:[{k:'a',rot:'∂Q/∂x',min:-3,max:3,passo:1,v:3},{k:'b',rot:'∂P/∂y',min:-3,max:3,passo:1,v:1}],
+  extra:function(g){rodaCampo(g,g.st.v.a,g.st.v.b)},
+  leitura:function(st){var a=st.v.a,b=st.v.b;return[['laterais, anti-horário',fmt(a,0)],['cima e baixo, horário',fmt(b,0)],['giro = '+par(a)+' − '+par(b),fmt(a-b,0)]]}}},
+
+{tipo:'deducao',rot:'De onde vem · 2',
+ dado:'$\\vec F=(P,\\,Q)=(y,\\ 3x)\\qquad\\dfrac{\\partial Q}{\\partial x}=3\\qquad\\dfrac{\\partial P}{\\partial y}=1$',
+ fala:'A mesma subtração, agora em símbolos.',
+ fig:{anima:true,extra:function(g){var n=g.st.n;rodaCampo(g,3,1);
+   if(n>=2&&n<4){g.linha([[-1,0],[1,0]],'ink',2,[6,5]);g.texto(0,0,'2r','ink',16,14,-8)}
+   if(n>=4)g.texto(-2.85,2.6,'⊙ eixo z: sai da tela','rot',17)}},
+ linhas:[
+  {eq:'$$\\text{giro}=\\underbrace{3}_{\\text{laterais}}-\\underbrace{1}_{\\text{cima e baixo}}=2$$',por:'A conta dos sliders. $Q$ crescendo em $x$ gira a rodinha no anti-horário. $P$ crescendo em $y$ gira no horário.'},
+  {eq:'$$\\underbrace{\\frac{Q(x+r,y)-Q(x-r,y)}{2r}}_{\\text{anti-horário}}-\\underbrace{\\frac{P(x,y+r)-P(x,y-r)}{2r}}_{\\text{horário}}$$',por:'Com letras: diferença de empurrão entre pás opostas, dividida pela distância $2r$ entre elas.'},
+  {eq:'$$r\\to 0:\\qquad\\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}$$',por:'Rodinha encolhendo: cada fração vira uma derivada parcial. Aqui: $3-1=2$.'},
+  {eq:'$$\\nabla\\times\\vec F=\\left(0,\\ 0,\\ \\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}\\right)$$',por:'O giro é no plano $xy$, então o eixo da rodinha é $z$. O rotacional é um vetor ao longo desse eixo: só a componente $\\vec k$ sobra.'}],
+ guarda:{nome:'Rotacional no plano',tex:'$$\\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}$$',nota:'Componente $\\vec k$ de $\\nabla\\times\\vec F$ para $\\vec F=(P,Q,0)$. Diferença de empurrão em pás opostas da rodinha.'}},
+
+{tipo:'meta',rot:'Teste a dedução',
+ dado:'$\\text{giro}=\\dfrac{\\partial Q}{\\partial x}-\\dfrac{\\partial P}{\\partial y}$',
+ fala:'Faça a rodinha parar sem zerar nenhum dos dois sliders.',
+ fig:{anima:true,controles:[{k:'a',rot:'∂Q/∂x',min:-3,max:3,passo:1,v:3},{k:'b',rot:'∂P/∂y',min:-3,max:3,passo:1,v:-2}],
+  extra:function(g){rodaCampo(g,g.st.v.a,g.st.v.b)},
+  leitura:function(st){var a=st.v.a,b=st.v.b;return[['giro = '+par(a)+' − '+par(b),fmt(a-b,0)]]}},
+ meta:function(st){return st.v.a===st.v.b&&st.v.a!==0},
+ porque:'Com $\\partial Q/\\partial x=\\partial P/\\partial y$ os empurrões se cancelam e o rotacional é zero. Guarde essa igualdade, ela volta na próxima lição.'},
+
+{tipo:'meta',rot:'Rotação local',
+ dado:'$\\vec F=(9-y^2,\\ 0)$: rio rápido no meio, lento nas margens',
+ fala:'Calcule onde o rotacional é zero e leve a rodinha até lá.',
+ fig:{f:rio,N:11,fColor:'muted',ponto:[-1,2],arrasta:true,pCor:'rot',anima:true,
+  extra:function(g){var p=g.st.p;if(g.st.fim)g.linha([[-3,0],[3,0]],'ok',2,[6,5]);rodinha(g,p[0],p[1],g.W*.075,avanca(g.st,'w',2*p[1]))},
+  leitura:function(st){var y=st.p[1];return[['∂Q/∂x','0'],['∂P/∂y = −2y',fmt(-2*y,1)],['giro',fmt(2*y,1)]]}},
+ meta:function(st){return Math.abs(st.p[1])<.1},
+ porque:'No meio do rio a água é a mais rápida, mas empurra igual dos dois lados da rodinha. O rotacional muda de ponto para ponto.',
+ conta:'$$\\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}=\\underbrace{\\frac{\\partial 0}{\\partial x}}_{0}-\\underbrace{\\frac{\\partial(9-y^2)}{\\partial y}}_{-2y}=2y=0\\ \\Rightarrow\\ y=0$$'},
+
+{tipo:'escolha',rot:'Nulo ou não nulo · A e C são a Atividade 4 dos slides',
+ dado:'A: $(x,\\,y)$ &nbsp; B: $(-x,\\,-y)$ &nbsp; C: $(-y,\\,x)$ &nbsp; D: $(y,\\,0)$',
+ fala:'Em quais campos a rodinha gira?',g2:true,
+ fig:{jan:[0,2,0,2],eixos:false,anima:true,extra:function(g){
+   var fs=[function(u,v){return[u,v]},function(u,v){return[-u,-v]},function(u,v){return[-v,u]},function(u,v){return[v,0]}],
+       nm=['A','B','C','D'],rt=[0,0,2,-1],tx=['rot = 0','rot = 0','rot = 2 · anti-horário','rot = −1 · horário'];
+   g.linha([[1,0],[1,2]],'line',2);g.linha([[0,1],[2,1]],'line',2);
+   fs.forEach(function(f,n){var cx=.5+(n%2),cy=1.5-Math.floor(n/2);
+     campo(g,f,cx,cy,.42,7,'ink',1);
+     rodinha(g,cx,cy,g.W*.07,g.st.fim?avanca(g.st,'w'+n,rt[n]):0);
+     g.texto(cx-.47,cy+.47,nm[n],'rot',20,0,16);
+     if(g.st.fim)g.texto(cx-.47,cy-.47,tx[n],rt[n]?'rot':'muted',15,0,-4)})}},
+ opcoes:['Só em C','Em C e D','Em A, B e C','Em todos'],certa:1,
+ porque:'Fonte e sumidouro empurram as pás opostas com a mesma força: não giram. Giro e cisalhamento giram.',
+ conta:'$$A:\\ \\underbrace{\\frac{\\partial y}{\\partial x}}_{0}-\\underbrace{\\frac{\\partial x}{\\partial y}}_{0}=0\\qquad B:\\ 0-0=0$$$$C:\\ \\underbrace{\\frac{\\partial x}{\\partial x}}_{1}-\\underbrace{\\frac{\\partial(-y)}{\\partial y}}_{-1}=2\\qquad D:\\ \\underbrace{\\frac{\\partial 0}{\\partial x}}_{0}-\\underbrace{\\frac{\\partial y}{\\partial y}}_{1}=-1$$',
+ guarda:{nome:'Sinal do rotacional',tex:'$$(\\nabla\\times\\vec F)_z\\ \\gtrless\\ 0$$',nota:'Positivo: anti-horário. Negativo: horário. Zero em todo ponto: campo irrotacional.'}},
+
+{tipo:'deducao',rot:'De onde vem · 3D',
+ dado:'$\\vec F=(F_x,\\ F_y,\\ F_z)$. No plano: $P=F_x$ e $Q=F_y$',
+ fala:'No espaço a rodinha pode girar em torno de três eixos. Cada eixo dá uma componente.',
+ fig:{jan:[0,3,-.6,3],eixos:false,extra:function(g){var n=g.st.n;
+   matriz(g,['Fx','Fy','Fz'],n===1?2:(n===2?0:(n===3?1:null)),
+     n===1?'tampe k: '+XIS:(n===2?'tampe i: '+XIS:(n===3?'tampe j: sinal trocado, âmbar menos azul':'nabla na 2ª linha, F na 3ª')))}},
+ linhas:[
+  {eq:'$$\\vec k:\\quad\\frac{\\partial F_y}{\\partial x}-\\frac{\\partial F_x}{\\partial y}$$',por:'Giro em torno de $z$: a conta que você já fez no plano $xy$.'},
+  {eq:'$$\\vec i:\\quad\\frac{\\partial F_z}{\\partial y}-\\frac{\\partial F_y}{\\partial z}$$',por:'Giro em torno de $x$: a mesma ideia no plano $yz$. Troque as letras em roda: $x\\to y\\to z\\to x$.'},
+  {eq:'$$\\vec j:\\quad\\frac{\\partial F_x}{\\partial z}-\\frac{\\partial F_z}{\\partial x}$$',por:'Giro em torno de $y$, no plano $zx$. Mais uma volta na roda das letras.'},
+  {eq:'$$\\nabla\\times\\vec F=\\begin{vmatrix}\\vec i&\\vec j&\\vec k\\\\[3pt]\\frac{\\partial}{\\partial x}&\\frac{\\partial}{\\partial y}&\\frac{\\partial}{\\partial z}\\\\[5pt]F_x&F_y&F_z\\end{vmatrix}$$',por:'Jeito de lembrar das três de uma vez: o determinante do produto vetorial. Tampe uma coluna e faça o xis no que sobra.'}],
+ guarda:{nome:'Rotacional',tex:'$$\\nabla\\times\\vec F=\\begin{vmatrix}\\vec i&\\vec j&\\vec k\\\\[3pt]\\frac{\\partial}{\\partial x}&\\frac{\\partial}{\\partial y}&\\frac{\\partial}{\\partial z}\\\\[5pt]F_x&F_y&F_z\\end{vmatrix}$$',nota:'Tampe a coluna e faça o xis. Na coluna $\\vec j$ o sinal troca. O resultado é um vetor, e só existe em 3D.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides',
+ dado:'$\\vec F=xz\\,\\vec i+xyz\\,\\vec j-y^2\\,\\vec k$',
+ fala:'Tampe a coluna $\\vec i$ e faça o xis. Qual é a componente $\\vec i$ do rotacional?',g2:true,
+ fig:{jan:[0,3,-.6,3],eixos:false,extra:function(g){matriz(g,A7,0,g.st.fim?'i:  −2y − xy':XIS,g.st.fim?'ok':'muted')}},
+ opcoes:['$-2y+xy$','$-2y-xy$','$xy+2y$','$-2y$'],certa:1,
+ porque:'Diagonal azul primeiro, depois subtrai a âmbar.',
+ conta:'$$\\vec i:\\quad\\underbrace{\\frac{\\partial(-y^2)}{\\partial y}}_{-2y}-\\underbrace{\\frac{\\partial(xyz)}{\\partial z}}_{xy}=-2y-xy$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides',
+ dado:'$\\vec F=xz\\,\\vec i+xyz\\,\\vec j-y^2\\,\\vec k$',
+ fala:'Agora a coluna $\\vec j$, a do sinal trocado. Qual é a componente $\\vec j$?',g2:true,
+ fig:{jan:[0,3,-.6,3],eixos:false,extra:function(g){matriz(g,A7,1,g.st.fim?'j:  x':'coluna j: âmbar menos azul',g.st.fim?'ok':'muted')}},
+ opcoes:['$-x$','$z$','$x$','$0$'],certa:2,
+ porque:'O xis normal daria $0-x=-x$. Na coluna $\\vec j$ o determinante troca o sinal, e fica $+x$.',
+ conta:'$$\\vec j:\\quad\\underbrace{\\frac{\\partial(xz)}{\\partial z}}_{x}-\\underbrace{\\frac{\\partial(-y^2)}{\\partial x}}_{0}=x$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides',
+ dado:'$\\vec F=xz\\,\\vec i+xyz\\,\\vec j-y^2\\,\\vec k$',
+ fala:'Por último a coluna $\\vec k$. Qual é a componente $\\vec k$?',g2:true,
+ fig:{jan:[0,3,-.6,3],eixos:false,extra:function(g){matriz(g,A7,2,g.st.fim?'k:  yz':XIS,g.st.fim?'ok':'muted')}},
+ opcoes:['$yz$','$-yz$','$yz-x$','$xz$'],certa:0,
+ porque:'$xz$ não tem $y$, então a segunda derivada é zero.',
+ conta:'$$\\vec k:\\quad\\underbrace{\\frac{\\partial(xyz)}{\\partial x}}_{yz}-\\underbrace{\\frac{\\partial(xz)}{\\partial y}}_{0}=yz$$$$\\nabla\\times\\vec F=(-2y-xy,\\ x,\\ yz)$$'},
+
+{tipo:'escolha',rot:'Na prova · avaliação pontual',
+ dado:'$\\nabla\\times\\vec F=(-2y-xy,\\ x,\\ yz)$ (Atividade 7)',
+ fala:'Quanto vale o rotacional no ponto $(1,\\,1,\\,2)$?',g2:true,
+ opcoes:['$(-1,\\,1,\\,2)$','$(-3,\\,-1,\\,2)$','$(3,\\,1,\\,2)$','$(-3,\\,1,\\,2)$'],certa:3,
+ porque:'Deriva tudo com letras, troca os números só no fim. A resposta continua sendo um vetor.',
+ conta:'$$(-2\\cdot1-1\\cdot1,\\ \\ 1,\\ \\ 1\\cdot2)=(-3,\\ 1,\\ 2)$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4b dos slides',
+ dado:'$\\vec F(x,y)=-y\\,\\vec i+x\\,\\vec j$',
+ fala:'Rotacional só existe em 3D. Complete o campo com componente $z$ igual a zero. Quanto dá?',g2:true,
+ fig:{f:giro,N:11,fColor:'muted',anima:true,extra:function(g){rodinha(g,0,0,g.W*.1,g.st.fim?avanca(g.st,'w',2):0);
+   if(g.st.fim)g.texto(0,0,'⊙ sai da tela','rot',16,g.W*.1+8,-g.W*.1)}},
+ opcoes:['$2$','$(0,\\,0,\\,2)$','$(0,\\,0,\\,0)$','$(2,\\,0,\\,0)$'],certa:1,
+ porque:'Campo no plano gira em torno de $z$: só a componente $\\vec k$ sobra. E rotacional é sempre vetor, nunca um número solto.',
+ conta:'$$\\begin{vmatrix}\\vec i&\\vec j&\\vec k\\\\[3pt]\\frac{\\partial}{\\partial x}&\\frac{\\partial}{\\partial y}&\\frac{\\partial}{\\partial z}\\\\[5pt]-y&x&0\\end{vmatrix}=\\Big(0-0,\\ \\ 0-0,\\ \\ \\underbrace{\\frac{\\partial x}{\\partial x}}_{1}-\\underbrace{\\frac{\\partial(-y)}{\\partial y}}_{-1}\\Big)=(0,\\,0,\\,2)$$'},
+
+{tipo:'escolha',rot:'Na prova · rotacional nulo',
+ dado:'$\\vec F=(yz,\\ xz,\\ xy)$',
+ fala:'Qual é o rotacional?',g2:true,
+ fig:{jan:[0,3,-.6,3],eixos:false,extra:function(g){matriz(g,['yz','xz','xy'],null,g.st.fim?'(x − x,  y − y,  z − z)':'três colunas, três xis',g.st.fim?'ok':'muted')}},
+ opcoes:['$(2x,\\,2y,\\,2z)$','$(x,\\,y,\\,z)$','$(0,\\,0,\\,0)$','$(0,\\,2y,\\,0)$'],certa:2,
+ porque:'As três componentes zeram em todo ponto: o campo é irrotacional. Uma rodinha solta nele não gira em torno de nenhum eixo.',
+ conta:'$$\\vec i:\\ \\underbrace{\\frac{\\partial(xy)}{\\partial y}}_{x}-\\underbrace{\\frac{\\partial(xz)}{\\partial z}}_{x}=0\\qquad\\vec j:\\ \\underbrace{\\frac{\\partial(yz)}{\\partial z}}_{y}-\\underbrace{\\frac{\\partial(xy)}{\\partial x}}_{y}=0$$$$\\vec k:\\ \\underbrace{\\frac{\\partial(xz)}{\\partial x}}_{z}-\\underbrace{\\frac{\\partial(yz)}{\\partial y}}_{z}=0$$'},
+
+{tipo:'escolha',rot:'Rotação local · regra da mão direita',
+ dado:'Num ponto, $\\nabla\\times\\vec F=(0,\\,0,\\,-4)$',
+ fala:'Olhando de cima, com o eixo $z$ apontando para você, como a rodinha gira?',
+ fig:{f:function(x,y){return[2*y,-2*x]},N:11,fColor:'muted',anima:true,extra:function(g){rodinha(g,0,0,g.W*.1,g.st.fim?avanca(g.st,'w',-4):0);
+   if(g.st.fim)g.texto(0,0,'⊗ entra na tela','rot',16,g.W*.1+8,-g.W*.1)}},
+ opcoes:['Anti-horário','Horário','Não gira','Gira em torno do eixo $x$'],certa:1,
+ porque:'Mão direita: polegar no vetor rotacional, dedos mostram o giro. Polegar em $-z$ (entrando na tela) dá sentido horário. O tamanho 4 é a intensidade do giro.',
+ guarda:{nome:'Mão direita',tex:'$$\\nabla\\times\\vec F\\ \\parallel\\ \\text{eixo do giro}$$',nota:'Polegar no rotacional, dedos no sentido do giro. Módulo: intensidade da rotação local.'}},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'$\\vec F=(yz,\\ xz^2,\\ x^2y)$',
+ fala:'Qual é a componente $\\vec j$ do rotacional?',g2:true,
+ opcoes:['$2xy-y$','$y-2xy$','$x^2-2xz$','$z^2-z$'],certa:1,
+ porque:'A componente $\\vec j$ é a do sinal trocado: $\\partial F_x/\\partial z$ vem primeiro.',
+ conta:'$$\\vec j:\\quad\\underbrace{\\frac{\\partial F_x}{\\partial z}}_{\\partial(yz)/\\partial z\\,=\\,y}-\\underbrace{\\frac{\\partial F_z}{\\partial x}}_{\\partial(x^2y)/\\partial x\\,=\\,2xy}=y-2xy$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$\\vec F=(3y,\\ 5x,\\ 0)$',
+ fala:'Quanto vale a componente $\\vec k$ do rotacional?',
+ resposta:2,porque:'Positivo: a rodinha gira no sentido anti-horário.',
+ conta:'$$\\underbrace{\\frac{\\partial(5x)}{\\partial x}}_{5}-\\underbrace{\\frac{\\partial(3y)}{\\partial y}}_{3}=2$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'O rotacional recebe o quê e devolve o quê?',
+ opcoes:['Recebe campo vetorial, devolve campo escalar','Recebe campo escalar, devolve campo vetorial','Recebe campo vetorial em 3D, devolve campo vetorial em 3D','Recebe campo escalar, devolve campo escalar'],certa:2,
+ porque:'Vetor entra, vetor sai: o eixo e a intensidade do giro. Vetor que vira número é o divergente.'}
+]});
+})();
+
+</script>
+</body>
+</html>

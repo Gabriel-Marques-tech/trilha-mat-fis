@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lição</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Motor de lição: uma ideia por tela, figura grande, uma frase, uma ação. */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#16202e; --muted:#566376; --line:#d7deea;
+  --accent:#1c4fd6; --grad:#a85a00; --div:#0a6f82; --rot:#8f2fb0; --ok:#1f8a3b; --bad:#c0392b;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+    --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+  --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--cor:var(--accent)}
+
+/* topo */
+.top{display:flex;align-items:center;gap:1rem;padding:.9rem clamp(16px,3vw,48px)}
+.top .ic{flex:none;border:0;background:none;color:var(--muted);font-size:1.35rem;line-height:1;padding:.3rem .5rem;border-radius:8px}
+.top .ic:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.prog{flex:1;height:14px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:var(--cor);transition:width .35s ease}
+.top .cad{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.3rem .8rem;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.top .cad b{color:var(--cor)}
+.top .seq{flex:none;font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:right}
+.top .seq b{color:var(--ok)}
+
+a.ic{text-decoration:none}
+.volta{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.volta:hover{color:var(--ink)}
+/* palco */
+.stage{min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,5rem);
+  align-items:center;padding:0 clamp(16px,4vw,72px);max-width:1700px;width:100%;margin:0 auto}
+.stage.solo{grid-template-columns:minmax(0,1fr);max-width:900px}
+.figcol{min-width:0;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.figbox{width:min(100%,calc((100dvh - 300px) * var(--asp,1)))}
+canvas.fig{display:block;width:100%;aspect-ratio:var(--asp,1);background:var(--surface);border:2px solid var(--line);border-radius:18px;touch-action:none}
+canvas.fig.drag{cursor:grab}
+.read{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;min-height:2.2rem}
+.read span{font-family:var(--mono);font-size:.85rem;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:.25rem .65rem;color:var(--muted)}
+.read b{font-weight:500;color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:.8rem;width:min(100%,560px);font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.ctl input{flex:1;accent-color:var(--cor);height:28px}
+.ctl output{min-width:4rem;text-align:right;color:var(--ink)}
+
+.panel{min-width:0;display:flex;flex-direction:column;gap:1.1rem;max-height:100%;overflow:auto;padding-block:.5rem}
+.kick{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cor)}
+.fala{font-family:var(--display);font-weight:600;font-size:clamp(1.35rem,1.2vw + .9rem,2.05rem);line-height:1.25;text-wrap:balance}
+.fala small{display:block;font-family:var(--body);font-weight:400;font-size:.62em;color:var(--muted);margin-top:.6rem;line-height:1.4}
+.dado,.conta{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.55rem 1rem;font-size:1.25rem;overflow-x:auto;animation:entra .3s ease}
+.dado span,.conta span{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.dado{border-left:5px solid var(--cor)}
+.conta.ok{border-color:var(--ok)} .conta.bad{border-color:var(--bad)}
+.conta mjx-container[display="true"]{margin:.3em 0 !important;text-align:left !important}
+.ops{display:grid;gap:.65rem}
+.ops.g2{grid-template-columns:1fr 1fr}
+.op{display:flex;align-items:center;gap:.8rem;text-align:left;background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:.7rem 1rem;min-height:56px}
+.op:hover{border-color:color-mix(in srgb,var(--cor) 55%,var(--line))}
+.op .k{flex:none;font-family:var(--mono);font-size:.75rem;color:var(--muted);border:2px solid var(--line);border-radius:7px;width:1.6rem;height:1.6rem;display:grid;place-items:center}
+.op[aria-pressed="true"]{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 14%,var(--surface))}
+.op.certa{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.op.errada{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.op:disabled{cursor:default}
+.num{display:flex;align-items:center;gap:.7rem;font-family:var(--mono)}
+.num input{font:inherit;font-size:1.4rem;width:9rem;padding:.55rem .8rem;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink)}
+.num input:focus{outline:none;border-color:var(--cor)}
+.ded{display:grid;gap:.6rem}
+.ded .ln{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;background:var(--surface);border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.55rem .9rem;animation:entra .3s ease}
+.ded .ln .por{font-size:.82rem;color:var(--muted)}
+.ded .ln.nova{border-color:var(--cor)}
+.ded .eq{overflow-x:auto}
+.ded mjx-container[display="true"]{margin:.25em 0 !important;text-align:left !important}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* barra de baixo */
+.bar{border-top:2px solid var(--line);padding:1rem clamp(16px,4vw,72px);transition:background .2s}
+.bar .in{max-width:1700px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;min-height:64px}
+.bar .fb{flex:1;min-width:0}
+.bar .fb h4{margin:0 0 .15rem;font-family:var(--display);font-size:1.35rem}
+.bar .fb p{margin:0;font-size:1.12rem;line-height:1.4}
+.bar.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg))} .bar.ok h4{color:var(--ok)}
+.bar.bad{background:color-mix(in srgb,var(--bad) 15%,var(--bg))} .bar.bad h4{color:var(--bad)}
+.go{flex:none;margin-left:auto;border:0;border-bottom:4px solid color-mix(in srgb,var(--cor) 60%,#000);background:var(--cor);color:var(--bg);
+  font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;border-radius:14px;padding:.8rem 2.2rem;min-width:190px}
+.go:active{transform:translateY(2px);border-bottom-width:2px}
+.go:disabled{background:color-mix(in srgb,var(--ink) 14%,transparent);border-bottom-color:transparent;color:var(--muted);cursor:default}
+.bar.ok .go{background:var(--ok);border-bottom-color:color-mix(in srgb,var(--ok) 60%,#000)}
+.bar.bad .go{background:var(--bad);border-bottom-color:color-mix(in srgb,var(--bad) 60%,#000)}
+
+/* caderno e fim */
+.gav{position:fixed;inset:0 0 0 auto;width:min(460px,92vw);background:var(--surface);border-left:2px solid var(--line);padding:1.4rem;overflow:auto;z-index:20;transform:translateX(105%);transition:transform .25s}
+.gav.on{transform:none}
+.gav h3,.fim h2{font-family:var(--display);margin:0 0 1rem}
+.fx{border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.5rem .9rem;margin-bottom:.6rem;background:var(--bg)}
+.fx{min-width:0;overflow:hidden}
+.fx mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.fx mjx-container[display="true"]{margin:.35em 0 !important;text-align:left !important}
+.fx .nt{font-size:.92rem;color:var(--muted);line-height:1.35;padding-bottom:.2rem}
+.fx .n{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fim{grid-column:1/-1;max-width:1100px;margin:0 auto;width:100%;max-height:100%;overflow:auto}
+.fim .pl{display:flex;gap:1rem;margin:0 0 1.4rem;flex-wrap:wrap}
+.fim .pl div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.6rem 1.2rem;font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.fim .pl b{display:block;font-family:var(--display);font-size:1.7rem;color:var(--ink)}
+.fim .fxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.7rem}
+.fim .fxs .fx{margin:0;background:var(--surface)}
+
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  .stage{grid-template-columns:minmax(0,1fr);align-items:start;gap:1rem}
+  .figbox{width:min(100%,calc(46dvh * var(--asp,1)))}
+  .bar{position:sticky;bottom:0;background:var(--bg)}
+  .bar .in{flex-direction:column;align-items:stretch;gap:.7rem}
+  .go{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]]},svg:{fontCache:"global"}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body>
+<script>
+/* Motor de lição passo a passo.
+   Uso: Licao({ titulo, cor, proxima, passos:[ ... ] })
+
+   Passo = {
+     tipo: 'ver' | 'meta' | 'escolha' | 'numero' | 'deducao',
+     rot:  rótulo curto acima da frase (opcional),
+     fala: UMA frase (HTML, fórmulas com $...$). <small> para um complemento curto.
+     fig:  figura (opcional, ver abaixo),
+     dado: função ou dados do problema (HTML). OBRIGATÓRIO em toda tela que usa uma função: nunca dependa da tela anterior.
+     porque: uma frase mostrada ao resolver (o motivo, não só "certo"),
+     conta: a conta completa, termo a termo ($$...$$), mostrada grande no painel ao resolver. OBRIGATÓRIO em toda questão de cálculo.
+     guarda: {nome, tex, nota} fórmula que entra no caderno. tex = SÓ a fórmula, curta ($$...$$, sem frases em \text). Palavras vão em nota (texto normal, quebra linha).
+
+     escolha: opcoes:[html], certa: índice, g2:true para duas colunas
+     numero:  resposta: número, tol (padrão 0.01), un: unidade
+     meta:    meta: function(st){ return true quando o aluno atingiu o objetivo mexendo na figura }
+     deducao: linhas:[{eq:'$$...$$', por:'motivo do passo'}]  (aparecem uma por clique)
+   }
+
+   fig = {
+     jan:[x0,x1,y0,y1] janela em coordenadas do mundo (padrão [-3,3,-3,3]), asp: largura/altura (padrão 1),
+     s:(x,y)=>número   campo escalar (mapa de cor + curvas de nível; levels, sColor),
+     f:(x,y)=>[u,v]    campo vetorial em setas (N, fColor),
+     eixos:false para esconder eixos, grade:true,
+     ponto:[x,y] ponto inicial; arrasta:true deixa o aluno mover (fica em st.p),
+     controles:[{k,rot,min,max,passo,v,un}] sliders (valor em st.v[k]),
+     anima:true redesenha a cada quadro (tempo em st.t, segundos),
+     extra:function(g){...} desenho livre por cima,
+     leitura:function(st){ return [[rótulo, valor], ...] } números ao vivo embaixo da figura
+   }
+   g = { c, W, H, T, st, X(x), Y(y), seta(x0,y0,x1,y1,cor,w), ponto(x,y,cor,rotulo), texto(x,y,s,cor,px),
+         linha([[x,y]...],cor,w,traco), curva(fn,cor,w,x0,x1), circ(x,y,rPx,cor,traco,fill), nivel(valor,cor,w) }
+   st = { p:[x,y], v:{}, t, fim (passo resolvido), ok (acertou), sel }
+   cor: nome de token ('ink','muted','accent','grad','div','rot','ok','bad') ou cor CSS. */
+(function(){
+'use strict';
+var T={},L,fila=[],i=0,P,st,raf=0,seq=0,nq=0,nok=0,caderno=[],D={},cv,t0=0,errs=[],soErros=false;
+function chave(){return 'trilha:'+location.pathname.split('/').slice(-2).join('/')}
+var KS=['ink','muted','line','accent','grad','div','rot','surface','ok','bad','bg'];
+function tok(){var cs=getComputedStyle(document.documentElement);KS.forEach(function(k){T[k]=cs.getPropertyValue('--'+k).trim()})}
+function C(k){return T[k]||k}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function fmt(v,d){d=d==null?2:d;var s=(Math.abs(v)<.5*Math.pow(10,-d)?0:v).toFixed(d);return s.replace('-','−').replace('.',',')}
+window.fmt=fmt;
+function mj(e){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([e]).catch(function(){})}
+
+/* ---------- desenho ---------- */
+function grade(F,J){
+  if(F._g&&F._g.s===F.s)return F._g;
+  var nx=60,ny=60,v=[],mn=1e9,mx=-1e9,hx=(J[1]-J[0])/nx,hy=(J[3]-J[2])/ny,a,b,q;
+  for(a=0;a<=nx;a++){v[a]=[];for(b=0;b<=ny;b++){q=F.s(J[0]+a*hx,J[2]+b*hy);v[a][b]=q;if(q<mn)mn=q;if(q>mx)mx=q}}
+  return F._g={s:F.s,v:v,mn:mn,mx:mx,nx:nx,ny:ny,hx:hx,hy:hy};
+}
+function contorno(c,G,J,X,Y,lv){
+  var v=G.v,p,a,b,e;
+  function ed(a0,b0,a1,b1){var A=v[a0][b0],B=v[a1][b1];if((A<lv)!==(B<lv)){var t=(lv-A)/(B-A);
+    p.push([X(J[0]+(a0+t*(a1-a0))*G.hx),Y(J[2]+(b0+t*(b1-b0))*G.hy)])}}
+  c.beginPath();
+  for(a=0;a<G.nx;a++)for(b=0;b<G.ny;b++){p=[];ed(a,b,a+1,b);ed(a+1,b,a+1,b+1);ed(a+1,b+1,a,b+1);ed(a,b+1,a,b);
+    for(e=0;e+1<p.length;e+=2){c.moveTo(p[e][0],p[e][1]);c.lineTo(p[e+1][0],p[e+1][1])}}
+  c.stroke();
+}
+function setaPx(c,x0,y0,x1,y1,w,col,head){
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  var a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);
+  c.lineTo(x1-head*Math.cos(a-.45),y1-head*Math.sin(a-.45));c.lineTo(x1-head*Math.cos(a+.45),y1-head*Math.sin(a+.45));c.closePath();c.fill();
+}
+function desenha(){
+  var F=P&&P.fig;if(!F||!cv)return;
+  var bb=cv.getBoundingClientRect(),W=Math.round(bb.width),H=Math.round(bb.height);if(W<30)return;
+  var dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  var J=F.jan||[-3,3,-3,3];
+  var X=function(x){return (x-J[0])/(J[1]-J[0])*W},Y=function(y){return (J[3]-y)/(J[3]-J[2])*H},a,b,k;
+  var G=F.s?grade(F,J):null;
+  if(G){
+    var col=C(F.sColor||'grad');
+    if(!G.img||G.col!==col){var oc=document.createElement('canvas');oc.width=G.nx+1;oc.height=G.ny+1;var ox=oc.getContext('2d');
+      ox.fillStyle=col;ox.fillRect(0,0,1,1);var rgb=ox.getImageData(0,0,1,1).data,im=ox.createImageData(G.nx+1,G.ny+1),o;
+      for(a=0;a<=G.nx;a++)for(b=0;b<=G.ny;b++){o=((G.ny-b)*(G.nx+1)+a)*4;im.data[o]=rgb[0];im.data[o+1]=rgb[1];im.data[o+2]=rgb[2];
+        im.data[o+3]=255*(.03+.5*(G.v[a][b]-G.mn)/((G.mx-G.mn)||1))}
+      ox.putImageData(im,0,0);G.img=oc;G.col=col}
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(G.img,.5,.5,G.nx,G.ny,0,0,W,H);
+    c.globalAlpha=.8;c.strokeStyle=col;c.lineWidth=1.1;var Lv=F.levels==null?8:F.levels;
+    for(k=1;k<=Lv;k++)contorno(c,G,J,X,Y,G.mn+(G.mx-G.mn)*k/(Lv+1));
+    c.globalAlpha=1;
+  }
+  if(F.grade){c.strokeStyle=C('line');c.lineWidth=1;c.beginPath();
+    for(a=Math.ceil(J[0]);a<=J[1];a++){c.moveTo(X(a),0);c.lineTo(X(a),H)}
+    for(b=Math.ceil(J[2]);b<=J[3];b++){c.moveTo(0,Y(b));c.lineTo(W,Y(b))}c.stroke()}
+  if(F.eixos!==false){c.strokeStyle=C('muted');c.globalAlpha=.55;c.lineWidth=1;c.beginPath();
+    c.moveTo(X(0),0);c.lineTo(X(0),H);c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.stroke();c.globalAlpha=1;
+    c.fillStyle=C('muted');c.font='12px ui-monospace,Menlo,monospace';c.fillText(F.ex||'x',W-14,Y(0)-7);c.fillText(F.ey||'y',X(0)+7,14)}
+  if(F.f){
+    var N=F.N||11,sx=(J[1]-J[0])/N,sy=(J[3]-J[2])/N,pts=[],max=0,cell=Math.min(W,H)/N,fc=C(F.fColor||'ink');
+    for(a=0;a<N;a++)for(b=0;b<N;b++){var x=J[0]+sx*(a+.5),y=J[2]+sy*(b+.5),w=F.f(x,y),mg=Math.hypot(w[0],w[1]);pts.push([x,y,w,mg]);if(mg>max)max=mg}
+    pts.forEach(function(q){if(q[3]<1e-9){c.fillStyle=fc;c.beginPath();c.arc(X(q[0]),Y(q[1]),1.5,0,7);c.fill();return}
+      var kk=Math.sqrt(q[3]/max),Ln=cell*(.28+.62*kk),ux=q[2][0]/q[3],uy=q[2][1]/q[3],cx=X(q[0]),cy=Y(q[1]);
+      c.globalAlpha=.35+.6*kk;setaPx(c,cx-ux*Ln/2,cy+uy*Ln/2,cx+ux*Ln/2,cy-uy*Ln/2,1.5,fc,Math.max(4,cell*.14));c.globalAlpha=1});
+  }
+  var g={c:c,W:W,H:H,T:T,st:st,X:X,Y:Y,
+    seta:function(x0,y0,x1,y1,cor,w){setaPx(c,X(x0),Y(y0),X(x1),Y(y1),w||3,C(cor||'accent'),Math.max(8,(w||3)*3.2))},
+    ponto:function(x,y,cor,rot){c.fillStyle=C(cor||'accent');c.beginPath();c.arc(X(x),Y(y),6,0,7);c.fill();c.strokeStyle=C('surface');c.lineWidth=2;c.stroke();
+      if(rot)g.texto(x,y,rot,cor,15,12,-10)},
+    texto:function(x,y,s,cor,px,dx,dy){c.font='600 '+(px||14)+'px "Space Grotesk",system-ui,sans-serif';var tx=X(x)+(dx||0),ty=Y(y)+(dy||0);
+      c.lineWidth=4;c.strokeStyle=C('surface');c.lineJoin='round';c.strokeText(s,tx,ty);c.fillStyle=C(cor||'ink');c.fillText(s,tx,ty)},
+    linha:function(ps,cor,w,tr){c.strokeStyle=C(cor||'ink');c.lineWidth=w||2;c.setLineDash(tr||[]);c.beginPath();
+      ps.forEach(function(p,n){n?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))});c.stroke();c.setLineDash([])},
+    curva:function(fn,cor,w,x0,x1){var ps=[],n=240;x0=x0==null?J[0]:x0;x1=x1==null?J[1]:x1;for(var q=0;q<=n;q++){var xx=x0+(x1-x0)*q/n;ps.push([xx,fn(xx)])}g.linha(ps,cor,w)},
+    circ:function(x,y,r,cor,tr,fill){c.setLineDash(tr||[]);c.strokeStyle=C(cor||'ink');c.lineWidth=2;c.beginPath();c.arc(X(x),Y(y),r,0,7);
+      if(fill){c.fillStyle=C(fill);c.fill()}c.stroke();c.setLineDash([])},
+    nivel:function(lv,cor,w){if(!G)return;c.strokeStyle=C(cor||'ink');c.lineWidth=w||2.5;contorno(c,G,J,X,Y,lv)}
+  };
+  if(F.extra)F.extra(g);
+  if(st.p&&F.arrasta){c.fillStyle=C('surface');c.strokeStyle=C(F.pCor||'accent');c.lineWidth=4;c.beginPath();c.arc(X(st.p[0]),Y(st.p[1]),8,0,7);c.fill();c.stroke()}
+  if(F.leitura&&D.read){var rs=F.leitura(st)||[];D.read.innerHTML=rs.map(function(r){return '<span>'+r[0]+' <b>'+r[1]+'</b></span>'}).join('')}
+}
+
+/* ---------- fluxo ---------- */
+function barra(estado,tit,txt){
+  D.bar.className='bar'+(estado?' '+estado:'');
+  D.fb.innerHTML=tit?'<h4>'+tit+'</h4>'+(txt?'<p>'+txt+'</p>':''):'';
+  if(tit)mj(D.fb);
+}
+function botao(txt,on,fn){D.go.textContent=txt;D.go.disabled=!on;D.go.onclick=fn}
+function resolve(ok){
+  if(st.fim)return;st.fim=true;st.ok=ok;
+  if(P.tipo!=='ver'&&P.tipo!=='deducao'){nq++;if(ok){nok++;seq++}else{seq=0;var ix=L.passos.indexOf(P);if(ix>=0&&errs.indexOf(ix)<0)errs.push(ix);if(!P._rev)fila.push(Object.assign({},P,{_rev:true}))}}
+  if(P.guarda&&!caderno.some(function(f){return f.nome===P.guarda.nome})){caderno.push(P.guarda);D.cadn.textContent=caderno.length}
+  D.seq.innerHTML=seq>1?'<b>'+seq+'</b> seguidas':'';
+  if(P.tipo==='ver'||P.tipo==='deducao')return;
+  barra(ok?'ok':'bad',ok?(P.meta?'Achou.':'Isso.'):'Quase.',P.porque||'');
+  if(P.conta){var pn=D.stage.querySelector('.panel'),ct=el('div','conta '+(ok?'ok':'bad'),'<span>a conta</span>'+P.conta);pn.appendChild(ct);mj(ct);pn.scrollTop=pn.scrollHeight}
+  botao('Continuar',true,prox);desenha();
+}
+function checaMeta(){if(P.tipo==='meta'&&!st.fim&&P.meta(st))resolve(true)}
+function prox(){i++;mostra()}
+function mostra(){
+  cancelAnimationFrame(raf);
+  D.prog.style.width=(100*i/fila.length)+'%';
+  if(i>=fila.length)return fim();
+  P=fila[i];var F=P.fig;
+  st={p:F&&F.ponto?F.ponto.slice():null,v:{},t:0,fim:false,ok:false,sel:null,n:1};
+  D.stage.innerHTML='';D.stage.className='stage'+(F?'':' solo');cv=null;D.read=null;barra('');
+  if(F){
+    var col=el('div','figcol'),box=el('div','figbox');box.style.setProperty('--asp',F.asp||1);
+    cv=el('canvas','fig'+(F.arrasta?' drag':''));box.appendChild(cv);col.appendChild(box);
+    if(F.leitura){D.read=el('div','read');col.appendChild(D.read)}
+    (F.controles||[]).forEach(function(k){
+      st.v[k.k]=k.v;var r=el('label','ctl','<span>'+k.rot+'</span>'),inp=el('input'),out=el('output');
+      inp.type='range';inp.min=k.min;inp.max=k.max;inp.step=k.passo||1;inp.value=k.v;
+      var sh=function(){out.textContent=fmt(+inp.value,k.d==null?0:k.d)+(k.un||'')};sh();
+      inp.oninput=function(){st.v[k.k]=+inp.value;sh();desenha();checaMeta()};
+      r.appendChild(inp);r.appendChild(out);col.appendChild(r)});
+    if(F.arrasta){var mv=function(e){if(e.type==='pointermove'&&!e.buttons&&e.pointerType==='mouse')return;
+        var b=cv.getBoundingClientRect(),J=F.jan||[-3,3,-3,3];
+        st.p=[Math.max(J[0],Math.min(J[1],J[0]+(e.clientX-b.left)/b.width*(J[1]-J[0]))),Math.max(J[2],Math.min(J[3],J[3]-(e.clientY-b.top)/b.height*(J[3]-J[2])))];
+        desenha();checaMeta()};
+      cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',mv)}
+    D.stage.appendChild(col);
+  }
+  var pn=el('div','panel');D.stage.appendChild(pn);
+  var rot=P.rot||{ver:'Observe',meta:'Mexa na figura',escolha:'Preveja',numero:'Calcule',deducao:'De onde vem'}[P.tipo];
+  pn.appendChild(el('div','kick',(P._rev?'Revisão · ':'')+rot));
+  if(P.dado)pn.appendChild(el('div','dado','<span>dado</span>'+P.dado));
+  pn.appendChild(el('div','fala',P.fala));
+  if(P.tipo==='escolha'){
+    var ops=el('div','ops'+(P.g2?' g2':''));
+    P.opcoes.forEach(function(o,n){var b=el('button','op','<span class="k">'+(n+1)+'</span><span>'+o+'</span>');b.type='button';
+      b.onclick=function(){if(st.fim)return;st.sel=n;[].forEach.call(ops.children,function(ch,j){ch.setAttribute('aria-pressed',j===n?'true':'false')});botao('Conferir',true,conf)};
+      ops.appendChild(b)});
+    var conf=function(){var ok=st.sel===P.certa;[].forEach.call(ops.children,function(ch,j){ch.disabled=true;if(j===P.certa)ch.classList.add('certa');else if(j===st.sel)ch.classList.add('errada')});resolve(ok)};
+    pn.appendChild(ops);botao('Conferir',false,conf);
+  }else if(P.tipo==='numero'){
+    var bx=el('div','num'),inp=el('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='?';inp.autocomplete='off';
+    bx.appendChild(inp);if(P.un)bx.appendChild(el('span',null,P.un));pn.appendChild(bx);
+    var cf=function(){var v=parseFloat(inp.value.replace(',','.').replace('−','-'));if(isNaN(v))return;inp.disabled=true;
+      var ok=Math.abs(v-P.resposta)<=(P.tol==null?.01:P.tol);if(!ok)P._txt=inp.value;resolve(ok);
+      if(!ok)D.fb.querySelector('h4').textContent='Quase. Resposta: '+fmt(P.resposta,P.d==null?(Number.isInteger(P.resposta)?0:2):P.d)+(P.un?' '+P.un:'')};
+    inp.oninput=function(){botao('Conferir',inp.value.trim()!=='',cf)};botao('Conferir',false,cf);
+    setTimeout(function(){inp.focus()},50);
+  }else if(P.tipo==='deducao'){
+    var dd=el('div','ded');pn.appendChild(dd);
+    var poe=function(){var l=P.linhas[st.n-1],ln=el('div','ln nova','<div class="eq">'+l.eq+'</div>'+(l.por?'<div class="por">'+l.por+'</div>':''));
+      [].forEach.call(dd.children,function(ch){ch.classList.remove('nova')});dd.appendChild(ln);mj(ln);pn.scrollTop=pn.scrollHeight;desenha();
+      if(st.n>=P.linhas.length){resolve(true);botao('Continuar',true,prox)}else botao('Próximo passo',true,function(){st.n++;poe()})};
+    poe();
+  }else if(P.tipo==='meta'){
+    botao('Continuar',false,prox);if(P.dica)barra('','',''),D.fb.innerHTML='<p style="color:var(--muted)">'+P.dica+'</p>';
+  }else{botao('Continuar',true,function(){resolve(true);prox()})}
+  mj(pn);
+  desenha();
+  if(F&&F.anima&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t0=performance.now();
+    var lp=function(now){st.t=(now-t0)/1000;desenha();raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)}
+}
+function fxHtml(){return caderno.map(function(f){return '<div class="fx"><div class="n">'+f.nome+'</div>'+f.tex+(f.nota?'<div class="nt">'+f.nota+'</div>':'')+'</div>'}).join('')||'<p style="color:var(--muted)">Vazio por enquanto. As fórmulas entram aqui conforme você as descobre.</p>'}
+function fim(){
+  try{if(location.hash!=='#fim'){var old=JSON.parse(localStorage.getItem(chave())||'null');
+    localStorage.setItem(chave(),JSON.stringify(soErros&&old?Object.assign(old,{err:errs,t:Date.now()}):{ok:nok,q:nq,t:Date.now(),err:errs}))}}catch(e){}
+  cv=null;D.stage.className='stage';barra('');
+  D.stage.innerHTML='<div class="fim"><div class="kick">'+(soErros?'Treino de erros concluído'+(errs.length?' · ainda '+errs.length+' para rever':' · tudo certo agora'):'Lição concluída')+'</div><h2>'+L.titulo+'</h2>'+
+    '<div class="pl"><div><b>'+nok+'/'+nq+'</b>acertos de primeira</div><div><b>'+caderno.length+'</b>fórmulas no caderno</div></div>'+
+    '<div class="fxs">'+fxHtml()+'</div><p><a class="volta" href="../index.html">← Trilha com todas as lições</a></p></div>';
+  mj(D.stage);
+  if(L.proxima)botao('Próxima lição',true,function(){location.href=L.proxima});
+  else botao('Refazer',true,function(){location.reload()});
+}
+window.Licao=function(def){
+  L=def;fila=def.passos.slice();document.title=def.titulo;
+  var app=el('div','app');if(def.cor)app.style.setProperty('--cor','var(--'+def.cor+')');
+  app.innerHTML='<div class="top"><a class="ic" href="../index.html" title="Trilha" aria-label="Voltar para a trilha">⌂</a><button class="ic" id="bk" title="Voltar um passo" aria-label="Voltar um passo">←</button><div class="prog"><i></i></div>'+
+    '<div class="seq"></div><button class="cad" id="cd">Caderno <b>0</b></button></div><div class="stage"></div>'+
+    '<div class="bar"><div class="in"><div class="fb"></div><button class="go"></button></div></div><aside class="gav"></aside>';
+  document.body.appendChild(app);
+  D={stage:app.querySelector('.stage'),bar:app.querySelector('.bar'),fb:app.querySelector('.fb'),go:app.querySelector('.go'),
+     prog:app.querySelector('.prog i'),seq:app.querySelector('.seq'),cadn:app.querySelector('#cd b'),gav:app.querySelector('.gav')};
+  app.querySelector('#bk').onclick=function(){if(i>0){i--;mostra()}};
+  app.querySelector('#cd').onclick=function(){var on=D.gav.classList.toggle('on');if(on){D.gav.innerHTML='<h3>Caderno de fórmulas</h3>'+fxHtml();mj(D.gav)}};
+  D.stage.addEventListener('pointerdown',function(){D.gav.classList.remove('on')});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!D.go.disabled){e.preventDefault();D.go.click()}
+    else if(e.key==='Escape')D.gav.classList.remove('on')
+    else if(P&&P.tipo==='escolha'&&!st.fim&&/^[1-9]$/.test(e.key)){var b=D.stage.querySelectorAll('.op')[+e.key-1];if(b)b.click()}
+  });
+  tok();
+  if(location.hash==='#erros'){try{var o=JSON.parse(localStorage.getItem(chave())||'null'),fe=((o&&o.err)||[]).map(function(x){return def.passos[x]}).filter(Boolean);if(fe.length){fila=fe;soErros=true}}catch(e){}}
+  var h=parseInt(location.hash.slice(1),10);if(h>0&&h<=fila.length)i=h-1;
+  if(location.hash==='#fim'){fila.forEach(function(q){if(q.guarda)caderno.push(q.guarda)});D.cadn.textContent=caderno.length;i=fila.length}
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){tok();desenha()});
+  window.addEventListener('resize',desenha);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(desenha);
+  mostra();
+  if(/^#\d+r$/.test(location.hash)&&P){if(P.tipo==='deducao'){var g=0;while(st.n<P.linhas.length&&g++<50)D.go.click()}else if(P.tipo!=='ver'){nq--;resolve(true)}}
+};
+})();
+
+</script>
+<script>
+// Sem07 · Lição 3 · Descrição matemática da onda
+(function(){
+var PI=Math.PI;
+function dseta(g,x0,y0,x1,y1,cor,w){g.seta(x0,y0,x1,y1,cor,w||2);g.seta(x1,y1,x0,y0,cor,w||2)}
+function regua(g,y,x0,x1,un,cada,h){h=h||.22;for(var i=x0;i<=x1;i++){g.linha([[i,y],[i,y-h]],'muted',1.5);
+  if((i-x0)%(cada||2)===0)g.texto(i,y-h,i+(un||''),'muted',12,-8,16)}g.linha([[x0,y],[x1,y]],'muted',1.5)}
+
+// onda progressiva com sliders (ym, lam, f) ou valores fixos. vfix: velocidade imposta pelo meio (lam = v/f)
+function figLivre(g,o){
+  var st=g.st,v=st.v,ym=o.ym||v.ym,f=o.f||v.f,lam=o.vfix?o.vfix/f:(o.lam||v.lam);
+  st.ph=(st.ph||0)+2*PI*f*(st.t-(st.lt||0));st.lt=st.t;
+  var y=function(x){return ym*Math.sin(2*PI*x/lam-st.ph)};
+  g.linha([[0,0],[12,0]],'line',1,[4,5]);
+  g.linha([[6,-ym],[6,ym]],'grad',2,[4,4]);
+  g.curva(y,'ink',3);g.ponto(6,y(6),'grad');
+  dseta(g,1,2.5,1+lam,2.5,'accent');g.texto(1,2.5,'λ = '+fmt(lam,1)+' m','accent',13,10,-9);
+  dseta(g,11.2,0,11.2,ym,'div');g.texto(11.2,ym,'amplitude','div',13,-66,-8);
+  g.seta(1,-2.5,3,-2.5,'ink',2.5);g.texto(3,-2.5,'v = '+fmt(lam*f,1)+' m/s','ink',13,10,5);
+}
+// deslocamento de UM ponto ao longo do tempo
+function figT(g){
+  var T=g.st.v.T,c=g.c;
+  c.fillStyle=g.T.accent;c.globalAlpha=.13;c.fillRect(g.X(0),g.Y(1.2),g.X(1)-g.X(0),g.Y(-1.2)-g.Y(1.2));c.globalAlpha=1;
+  g.linha([[0,0],[2.05,0]],'line',1,[4,5]);g.linha([[0,-1.35],[0,1.5]],'muted',1.5);g.linha([[0,-1.35],[2.05,-1.35]],'muted',1.5);
+  [0,.5,1,1.5,2].forEach(function(k){g.linha([[k,-1.35],[k,-1.45]],'muted',1.5);g.texto(k,-1.45,fmt(k,1)+' s','muted',12,-14,16)});
+  g.curva(function(t){return Math.sin(2*PI*t/T)},'ink',3,0,2);
+  dseta(g,0,1.38,T,1.38,'grad');g.texto(T/2,1.38,'T','grad',16,-5,-9);
+  g.texto(1,1.75,'janela de 1 segundo','accent',13,-128,0);
+  g.texto(0,1.75,'y do ponto','muted',12,-4,0);
+}
+// cronômetro + régua: lambda = 4 m, T = 2 s, crista sai de x = 2
+function figCron(g,t){
+  var k=PI/2,w=PI,y=function(x){return Math.cos(k*(x-2)-w*t)},xc=2+2*t,c=g.c;
+  g.linha([[0,0],[12,0]],'line',1,[4,5]);g.linha([[2,-1],[2,1]],'grad',2,[4,4]);
+  g.curva(y,'ink',3,0,12);regua(g,-1.6,0,12,' m',2);
+  g.linha([[2,1],[2,1.8]],'accent',1.5,[3,3]);
+  if(xc<=12){g.linha([[xc,1],[xc,1.8]],'accent',1.5,[3,3]);g.ponto(xc,1,'accent')}
+  if(t>.2)g.seta(2,1.65,Math.min(xc,12),1.65,'accent',2.5);
+  g.texto(2,1.65,'crista andou '+fmt(2*t,1)+' m','accent',14,4,-11);
+  g.ponto(2,y(2),'grad');
+  var cx=g.X(10.9),cy=g.Y(2.45),r=17;c.strokeStyle=g.T.ink;c.lineWidth=2.5;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();
+  c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+r*.8*Math.sin(w*t),cy-r*.8*Math.cos(w*t));c.stroke();
+  g.texto(10.9,2.45,fmt(t,2)+' s','ink',14,-80,5);
+}
+// foto da onda: y = sen(0,5π x + fi)
+function figFoto(g,o){
+  var fi=o.fi||0,y=function(x){return Math.sin(PI*x/2+fi)},un=o.eixo==='t'?' s':' m';
+  g.linha([[0,0],[8.3,0]],'line',1,[4,5]);g.linha([[0,-1.3],[0,1.5]],'muted',1.5);
+  regua(g,-1.3,0,8,un,2,.12);
+  g.curva(y,'ink',3,0,8);
+  if(o.rep){dseta(g,0,1.35,4,1.35,'accent');g.texto(2,1.35,o.rep,'accent',14,-60,-10)}
+  if(o.x!=null){g.linha([[o.x,-1.3],[o.x,y(o.x)]],'grad',1.5,[3,3]);g.ponto(0,y(0),'muted');g.ponto(o.x,y(o.x),'grad')}
+  if(o.zero){g.ponto(0,y(0),'grad');g.texto(0,y(0),'y(0,0)','grad',13,12,22)}
+}
+// seguir uma crista. s = +1: sen(kx - wt), anda para +x. s = -1: sen(kx + wt), anda para -x
+function figCrista(g,t,s){
+  var k=PI/2,w=PI,y=function(x){return Math.sin(k*x-s*w*t)},xc=s>0?1+2*t:9-2*t;
+  g.linha([[0,0],[12,0]],'line',1,[4,5]);
+  g.curva(y,'ink',3,0,12);regua(g,-1.6,0,12,' m',2);
+  g.linha([[xc,-1.6],[xc,1]],'grad',1.5,[3,3]);g.ponto(xc,1,'grad');
+  g.seta(xc-.7*s,1.7,xc+.7*s,1.7,'grad',2.5);g.texto(xc,1.7,'crista','grad',14,-20,-11);
+  g.texto(.2,2.6,s>0?'y = sen(kx − ωt)':'y = sen(kx + ωt)','ink',15);
+}
+// Atividade 3: y = 6,0 sen(0,020π x + 4,0π t), cm e s. Câmera lenta 4x.
+function uA3(st){return 24*PI*Math.cos(.02*PI*125+4*PI*st.t*.25)}
+function figA3(g,o){
+  var tt=g.st.t*.25,y=function(x){return 6*Math.sin(.02*PI*x+4*PI*tt)},i;
+  g.linha([[0,0],[250,0]],'line',1,[4,5]);
+  g.linha([[0,-8.4],[250,-8.4]],'muted',1.5);
+  for(i=0;i<=250;i+=50){g.linha([[i,-8.4],[i,-9]],'muted',1.5);g.texto(i,-9,i+(i===250?' cm':''),'muted',12,i===250?-22:-6,16)}
+  if(o.amp){g.linha([[0,6],[250,6]],'div',1.5,[5,5]);g.linha([[0,-6],[250,-6]],'div',1.5,[5,5]);
+    g.texto(4,6,'+6,0 cm','div',13,0,-6);g.texto(4,-6,'−6,0 cm','div',13,0,16)}
+  g.curva(y,'ink',3,0,250);
+  if(o.lam){dseta(g,50,9.6,150,9.6,'accent');g.texto(100,9.6,'λ = 100 cm','accent',13,-36,-9)}
+  if(o.sent){g.seta(240,9.6,190,9.6,'grad',3);g.texto(190,9.6,'onda','grad',13,14,-9)}
+  if(o.part){var u=uA3(g.st);g.linha([[125,-6],[125,6]],'grad',1.5,[4,4]);
+    if(Math.abs(u)>6)g.seta(125,y(125),125,y(125)+u/75.4*3.5,'bad',3);g.ponto(125,y(125),'grad');
+    g.texto(125,-6,'partícula','grad',13,8,-2)}
+  g.texto(0,10.6,'câmera lenta 4×','muted',12,0,0);
+}
+var JA=[-10,264,-11.5,12],J1=[0,12,-3,3],JC=[-.5,12.6,-2.6,3],JFo=[-.4,8.5,-1.9,2];
+var EQ3='$y(x,t)=6{,}0\\operatorname{sen}(0{,}020\\pi x+4{,}0\\pi t)$, com $x$ e $y$ em cm e $t$ em s';
+var EQS='$y(x,t)=0{,}5\\operatorname{sen}(\\pi x-10\\pi t)$, com $x$ e $y$ em m e $t$ em s';
+var MOLDE='<br>Molde: $y_m\\operatorname{sen}(kx\\pm\\omega t)$';
+function a3(o){return{jan:JA,asp:1.6,eixos:false,anima:true,extra:function(g){figA3(g,g.st.fim?o:{})}}}
+
+Licao({
+titulo:'Descrição matemática da onda',cor:'grad',proxima:'04-eletromagneticas.html',
+passos:[
+{tipo:'ver',
+ fala:'Mexa nos três controles e veja o que cada um muda. <small>O ponto laranja é um pedaço da corda: ele só sobe e desce.</small>',
+ fig:{jan:J1,asp:1.6,eixos:false,anima:true,
+  controles:[{k:'ym',rot:'amplitude',min:.5,max:2,passo:.5,v:1,d:1,un:' m'},{k:'lam',rot:'λ',min:2,max:6,passo:1,v:4,un:' m'},{k:'f',rot:'frequência',min:.25,max:1,passo:.25,v:.5,d:2,un:' Hz'}],
+  extra:function(g){figLivre(g,{})},
+  leitura:function(st){return[['período T',fmt(1/st.v.f,2)+' s'],['velocidade da onda',fmt(st.v.lam*st.v.f,2)+' m/s']]}}},
+
+{tipo:'meta',rot:'De onde vem · f = 1/T',
+ dado:'O gráfico mostra a altura de UM ponto da corda ao longo do tempo. $T$ é o tempo de uma oscilação completa.',
+ fala:'Ajuste o período para caberem 4 oscilações em 1 segundo.',
+ fig:{jan:[-.14,2.14,-1.9,2],asp:1.6,eixos:false,controles:[{k:'T',rot:'período T',min:.25,max:1,passo:.25,v:.5,d:2,un:' s'}],extra:figT,
+  leitura:function(st){return[['oscilações em 1 s',fmt(1/st.v.T,2)]]}},
+ meta:function(st){return st.v.T===.25},
+ porque:'Se cada oscilação gasta $T$ segundos, em 1 segundo cabem $1/T$ oscilações. Esse número é a frequência.',
+ conta:'$$f=\\frac{1}{T}=\\frac{1}{0{,}25\\ \\text{s}}=4\\ \\text{Hz}$$',
+ guarda:{nome:'Frequência e período',tex:'$$f=\\frac{1}{T}$$',nota:'$T$: tempo de uma oscilação (s). $f$: oscilações por segundo (Hz). $\\lambda$: distância de uma oscilação completa (m). $y_m$: amplitude, deslocamento máximo.'}},
+
+{tipo:'escolha',
+ fala:'Enquanto o ponto laranja faz UMA oscilação completa, quanto a crista azul anda?',
+ fig:{jan:JC,asp:1.6,eixos:false,anima:true,extra:function(g){figCron(g,g.st.t%4)}},
+ opcoes:['Meio comprimento de onda','Exatamente um comprimento de onda','Depende da amplitude'],certa:1,
+ porque:'Quando o ponto volta ao topo, é a crista de trás que chegou nele. A da frente já está um $\\lambda$ adiante.'},
+
+{tipo:'meta',rot:'De onde vem · 1',
+ dado:'Onda com $\\lambda=4$ m e $T=2$ s. O ponteiro do cronômetro dá uma volta por período.',
+ fala:'Avance o cronômetro até o ponto laranja completar exatamente uma oscilação.',
+ fig:{jan:JC,asp:1.6,eixos:false,controles:[{k:'t',rot:'cronômetro',min:0,max:3,passo:.25,v:0,d:2,un:' s'}],
+  extra:function(g){figCron(g,g.st.v.t)},
+  leitura:function(st){return[['oscilações do ponto',fmt(st.v.t/2,3)],['régua: crista andou',fmt(2*st.v.t,1)+' m']]}},
+ meta:function(st){return st.v.t===2},
+ porque:'Em um período ($2$ s) a crista andou exatamente um comprimento de onda ($4$ m).'},
+
+{tipo:'deducao',rot:'De onde vem · 2',
+ dado:'Cronômetro: $2$ s (um período). Régua: a crista andou $4$ m (um comprimento de onda).',
+ fala:'Velocidade é distância sobre tempo, com os números que você mediu.',
+ fig:{jan:JC,asp:1.6,eixos:false,extra:function(g){figCron(g,2)}},
+ linhas:[
+  {eq:'$$v=\\frac{\\Delta x}{\\Delta t}=\\frac{4\\ \\text{m}}{2\\ \\text{s}}=2\\ \\text{m/s}$$',por:'Régua dividida por cronômetro.'},
+  {eq:'$$v=\\frac{\\lambda}{T}$$',por:'Os $4$ m são um comprimento de onda e os $2$ s são um período. Vale para qualquer onda.'},
+  {eq:'$$v=\\lambda\\cdot\\frac{1}{T}=\\lambda f$$',por:'Porque $f=1/T$. Confira: $4\\cdot0{,}5=2$ m/s.'}],
+ guarda:{nome:'Velocidade da onda',tex:'$$v=\\frac{\\lambda}{T}=\\lambda f$$',nota:'Em um período a onda anda um comprimento de onda. O valor de $v$ é determinado pelo meio.'}},
+
+{tipo:'escolha',
+ dado:'Mesma corda, $v=4$ m/s. Você balança a ponta com $f=0{,}5$ Hz e depois dobra para $f=1$ Hz.',
+ fala:'O que acontece ao dobrar a frequência?',
+ fig:{jan:J1,asp:1.6,eixos:false,anima:true,controles:[{k:'f',rot:'frequência',min:.5,max:2,passo:.5,v:.5,d:1,un:' Hz'}],
+  extra:function(g){figLivre(g,{ym:1,vfix:4})},leitura:function(st){return[['v (a corda é a mesma)','4,0 m/s'],['λ',fmt(4/st.v.f,2)+' m']]}},
+ opcoes:['A velocidade dobra','O comprimento de onda cai pela metade','O comprimento de onda dobra'],certa:1,
+ porque:'A velocidade é determinada pelas propriedades do meio. Com $v$ travado, dobrar $f$ obriga $\\lambda$ a cair pela metade.',
+ conta:'$$\\lambda=\\frac{v}{f}:\\qquad\\frac{4}{0{,}5}=8\\ \\text{m}\\quad\\longrightarrow\\quad\\frac{4}{1}=4\\ \\text{m}$$'},
+
+{tipo:'meta',rot:'De onde vem · k',
+ dado:'Foto da onda: $y=\\operatorname{sen}(kx)$ com $k=0{,}5\\pi$ rad/m. O número dentro do seno é a fase.',
+ fala:'Ande com o ponto até a onda voltar, pela primeira vez, ao mesmo estado de $x=0$.',
+ fig:{jan:JFo,asp:1.6,eixos:false,controles:[{k:'x',rot:'x',min:0,max:8,passo:.5,v:1,d:1,un:' m'}],
+  extra:function(g){figFoto(g,{x:g.st.v.x,rep:g.st.fim?'λ = 4 m':null})},
+  leitura:function(st){return[['fase k·x','0,5π × '+fmt(st.v.x,1)+' = '+fmt(st.v.x/2,2)+'π rad'],['y',fmt(Math.sin(PI*st.v.x/2),2)]]}},
+ meta:function(st){return st.v.x===4},
+ porque:'Em $x=2$ m a altura também é zero, mas a onda está descendo. Ela só se repete de verdade em $x=4$ m, onde a fase vale exatamente $2\\pi$.',
+ conta:'$$k\\,x=0{,}5\\pi\\cdot4=2\\pi$$'},
+
+{tipo:'deducao',rot:'De onde vem · k e ω',
+ dado:'O seno se repete a cada $2\\pi$. A onda se repete a cada $\\lambda$ no espaço e a cada $T$ no tempo.',
+ fala:'Andar um $\\lambda$ tem que somar exatamente $2\\pi$ na fase.',
+ fig:{jan:JFo,asp:1.6,eixos:false,extra:function(g){var n=g.st.n;figFoto(g,n>=3?{eixo:'t',rep:'um período T'}:{rep:'λ = 4 m'})}},
+ linhas:[
+  {eq:'$$\\underbrace{0{,}5\\pi}_{k}\\cdot\\underbrace{4}_{\\lambda}=2\\pi$$',por:'O que você achou: a onda repetiu em $x=4$ m, com fase $2\\pi$.'},
+  {eq:'$$k\\,\\lambda=2\\pi\\ \\Rightarrow\\ k=\\frac{2\\pi}{\\lambda}$$',por:'Número de onda angular, em rad/m. Diz quantos radianos de fase cabem em cada metro.'},
+  {eq:'$$\\omega\\,T=2\\pi$$',por:'Mesma ideia no tempo: parado num ponto, esperar um período $T$ tem que somar $2\\pi$ na fase.'},
+  {eq:'$$\\omega=\\frac{2\\pi}{T}=2\\pi f$$',por:'Frequência angular, em rad/s.'}],
+ guarda:{nome:'k e ω',tex:'$$k=\\frac{2\\pi}{\\lambda}\\qquad\\omega=\\frac{2\\pi}{T}=2\\pi f$$',nota:'$k$ em rad/m, $\\omega$ em rad/s. Vêm de: um $\\lambda$ (ou um $T$) soma $2\\pi$ na fase.'}},
+
+{tipo:'meta',rot:'De onde vem · sentido · 1',
+ dado:'$y=\\operatorname{sen}(kx-\\omega t)$ com $k=0{,}5\\pi$ rad/m e $\\omega=\\pi$ rad/s. A crista é o ponto onde a fase vale $0{,}5\\pi$.',
+ fala:'Avance o tempo até $4$ s e acompanhe a crista. <small>Veja o que acontece com cada pedaço da fase.</small>',
+ fig:{jan:JC,asp:1.6,eixos:false,controles:[{k:'t',rot:'tempo',min:0,max:4,passo:.5,v:0,d:1,un:' s'}],
+  extra:function(g){figCrista(g,g.st.v.t,1)},
+  leitura:function(st){var t=st.v.t,x=1+2*t;return[['crista em x',fmt(x,1)+' m'],['k·x',fmt(x/2,1)+'π'],['ω·t',fmt(t,1)+'π'],['fase k·x − ω·t',fmt(x/2-t,1)+'π']]}},
+ meta:function(st){return st.v.t===4},
+ porque:'A fase da crista ficou sempre em $0{,}5\\pi$. Como $\\omega t$ cresceu, $kx$ teve que crescer igual: a crista foi para a direita.'},
+
+{tipo:'deducao',rot:'De onde vem · sentido · 2',
+ dado:'$k=0{,}5\\pi$ rad/m, $\\omega=\\pi$ rad/s. Seguir uma crista é manter a fase constante.',
+ fala:'O sinal dentro do seno decide para onde a crista tem que ir.',
+ fig:{jan:JC,asp:1.6,eixos:false,anima:true,extra:function(g){figCrista(g,g.st.t%4,g.st.n>=4?-1:1)}},
+ linhas:[
+  {eq:'$$\\underbrace{0{,}5\\pi\\cdot9}_{kx\\,=\\,4{,}5\\pi}-\\underbrace{\\pi\\cdot4}_{\\omega t\\,=\\,4\\pi}=0{,}5\\pi$$',por:'Em $t=4$ s a crista estava em $x=9$ m, com a mesma fase $0{,}5\\pi$ que tinha em $t=0$ ($x=1$ m).'},
+  {eq:'$$kx-\\omega t=\\text{constante}$$',por:'$t$ cresce, então $\\omega t$ cresce. Para a conta não mudar, $kx$ tem que crescer: $x$ aumenta, a onda vai para $+x$.'},
+  {eq:'$$x=\\frac{\\text{const}}{k}+\\frac{\\omega}{k}\\,t\\ \\Rightarrow\\ v=\\frac{\\omega}{k}=\\frac{\\pi}{0{,}5\\pi}=2\\ \\text{m/s}$$',por:'Isolando $x$: a crista anda $\\omega/k$ metros por segundo. Bate com a régua: de $1$ m a $9$ m em $4$ s.'},
+  {eq:'$$kx+\\omega t=\\text{constante}\\ \\Rightarrow\\ x=\\frac{\\text{const}}{k}-\\frac{\\omega}{k}\\,t$$',por:'Com sinal de mais, quando $t$ cresce $x$ tem que diminuir: a onda vai para $-x$, com a mesma rapidez $\\omega/k$.'}],
+ guarda:{nome:'Sentido e velocidade',tex:'$$v=\\frac{\\omega}{k}$$',nota:'$(kx-\\omega t)$: vai para $+x$. $(kx+\\omega t)$: vai para $-x$. Vem de seguir uma crista: fase constante.'}},
+
+{tipo:'ver',rot:'A equação completa',
+ dado:'$y(x,t)=y_m\\operatorname{sen}(kx\\pm\\omega t+\\phi_0)$',
+ fala:'Falta só $\\phi_0$, a fase inicial. Gire e veja a foto em $t=0$. <small>Ela só diz em que ponto do ciclo a onda está em $x=0$, $t=0$.</small>',
+ fig:{jan:JFo,asp:1.6,eixos:false,controles:[{k:'fi',rot:'φ₀',min:-180,max:180,passo:45,v:0,un:'°'}],
+  extra:function(g){figFoto(g,{fi:g.st.v.fi*PI/180,zero:true})},
+  leitura:function(st){return[['φ₀',fmt(st.v.fi/180,2)+'π rad'],['y(0,0) = sen φ₀',fmt(Math.sin(st.v.fi*PI/180),2)]]}},
+ guarda:{nome:'Onda progressiva',tex:'$$y(x,t)=y_m\\operatorname{sen}(kx\\pm\\omega t+\\phi_0)$$',nota:'$y_m$ amplitude, $k$ número de onda angular, $\\omega$ frequência angular, $\\phi_0$ fase inicial (rad). Sinal $-$: vai para $+x$. Sinal $+$: vai para $-x$.'}},
+
+{tipo:'numero',rot:'Na prova · Atividade 3a dos slides',
+ dado:EQ3+MOLDE,
+ fala:'Qual a amplitude?',
+ fig:a3({amp:1}),resposta:6,un:'cm',
+ porque:'A amplitude é o número que multiplica o seno. O seno vai de $-1$ a $1$, então $y$ vai de $-6$ a $6$.',
+ conta:'$$y=\\underbrace{6{,}0}_{y_m}\\operatorname{sen}(\\dots)\\ \\Rightarrow\\ y_m=6{,}0\\ \\text{cm}$$'},
+
+{tipo:'numero',rot:'Na prova · Atividade 3a dos slides',
+ dado:EQ3+MOLDE,
+ fala:'Qual o comprimento de onda, em cm?',
+ fig:a3({lam:1}),resposta:100,un:'cm',
+ porque:'O número que multiplica $x$ é $k$. A unidade sai em cm porque $x$ está em cm.',
+ conta:'$$k=0{,}020\\pi\\ \\text{rad/cm}\\qquad\\lambda=\\frac{2\\pi}{k}=\\frac{2\\pi}{0{,}020\\pi}=\\frac{2}{0{,}020}=100\\ \\text{cm}$$'},
+
+{tipo:'numero',rot:'Na prova · Atividade 3a dos slides',
+ dado:EQ3+MOLDE,
+ fala:'Qual a frequência?',
+ fig:a3({}),resposta:2,un:'Hz',
+ porque:'O número que multiplica $t$ é $\\omega$, e $\\omega=2\\pi f$.',
+ conta:'$$\\omega=4{,}0\\pi\\ \\text{rad/s}\\qquad f=\\frac{\\omega}{2\\pi}=\\frac{4{,}0\\pi}{2\\pi}=2\\ \\text{Hz}$$'},
+
+{tipo:'numero',rot:'Na prova · mesma equação',
+ dado:EQ3+'<br>Já achado: $f=2$ Hz',
+ fala:'Qual o período?',
+ fig:a3({}),resposta:.5,un:'s',
+ porque:'Duas oscilações por segundo, meio segundo para cada uma.',
+ conta:'$$T=\\frac{1}{f}=\\frac{1}{2}=0{,}5\\ \\text{s}\\qquad\\text{ou}\\qquad T=\\frac{2\\pi}{\\omega}=\\frac{2\\pi}{4{,}0\\pi}=0{,}5\\ \\text{s}$$'},
+
+{tipo:'numero',rot:'Na prova · Atividade 3b dos slides',
+ dado:EQ3+'<br>Já achado: $\\lambda=100$ cm, $f=2$ Hz',
+ fala:'Qual a velocidade de propagação, em cm/s?',
+ fig:a3({lam:1,sent:1}),resposta:200,un:'cm/s',
+ porque:'Um comprimento de onda por período. Em metros: $2{,}0$ m/s.',
+ conta:'$$v=\\lambda f=100\\cdot2=200\\ \\text{cm/s}\\qquad\\text{ou}\\qquad v=\\frac{\\omega}{k}=\\frac{4{,}0\\pi}{0{,}020\\pi}=200\\ \\text{cm/s}$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 3b dos slides',
+ dado:EQ3,
+ fala:'Para que lado a onda se propaga?',g2:true,
+ fig:a3({sent:1}),
+ opcoes:['$+x$ (direita)','$-x$ (esquerda)'],certa:1,
+ porque:'Sinal de mais entre $kx$ e $\\omega t$: para a fase ficar constante, $x$ tem que diminuir quando $t$ cresce.'},
+
+{tipo:'ver',rot:'De onde vem · velocidade da partícula · 1',
+ dado:EQ3,
+ fala:'A onda corre para o lado. A partícula só sobe e desce. <small>Compare as duas velocidades na leitura. A seta vermelha é a velocidade da partícula.</small>',
+ fig:{jan:JA,asp:1.6,eixos:false,anima:true,extra:function(g){figA3(g,{part:1,sent:1,amp:1})},
+  leitura:function(st){return[['onda (horizontal)','200 cm/s, sempre'],['partícula (vertical) agora',fmt(uA3(st),1)+' cm/s']]}}},
+
+{tipo:'deducao',rot:'De onde vem · velocidade da partícula · 2',
+ dado:'$y(x,t)=y_m\\operatorname{sen}(kx+\\omega t)$, com $y_m=6{,}0$ cm e $\\omega=4{,}0\\pi$ rad/s',
+ fala:'A velocidade da partícula é o quanto $y$ muda com o tempo, com $x$ parado.',
+ fig:{jan:JA,asp:1.6,eixos:false,anima:true,extra:function(g){figA3(g,{part:1,amp:1})}},
+ linhas:[
+  {eq:'$$v_{\\text{onda}}=200\\ \\text{cm/s (fixa)}\\qquad u_{\\text{partícula}}:\\ \\text{de }-75{,}4\\text{ a }+75{,}4\\ \\text{cm/s}$$',por:'O que a leitura mostrou: são duas velocidades diferentes. Uma é do desenho da onda, a outra é de um pedaço de corda.'},
+  {eq:'$$u(x,t)=\\frac{\\partial y}{\\partial t}$$',por:'A partícula não sai do seu $x$. Derivada parcial em $t$: trata $x$ como número.'},
+  {eq:'$$u=y_m\\cos(kx+\\omega t)\\cdot\\underbrace{\\omega}_{\\partial(kx+\\omega t)/\\partial t}$$',por:'Regra da cadeia: derivada do seno é cosseno, vezes a derivada do que está dentro em relação a $t$.'},
+  {eq:'$$u_m=\\omega\\,y_m$$',por:'O cosseno vale no máximo $1$, então a maior velocidade da partícula é $\\omega y_m$. Não confunda com $v=\\omega/k$.'}],
+ guarda:{nome:'Velocidade da partícula',tex:'$$u=\\frac{\\partial y}{\\partial t}\\qquad u_m=\\omega\\,y_m$$',nota:'Transversal (sobe e desce) e varia no tempo. A velocidade da onda é outra coisa: $v=\\omega/k=\\lambda f$.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 3c dos slides',
+ dado:EQ3,
+ fala:'Qual a velocidade transversal máxima de uma partícula da corda?',g2:true,
+ fig:{jan:JA,asp:1.6,eixos:false,anima:true,extra:function(g){figA3(g,{part:1})}},
+ opcoes:['$200$ cm/s','$24\\pi\\approx75{,}4$ cm/s','$6{,}0$ cm/s','$0{,}12\\pi\\approx0{,}38$ cm/s'],certa:1,
+ porque:'Derivar em $t$ faz descer o $\\omega$ (não o $k$). $200$ cm/s é a velocidade da onda, não da partícula.',
+ conta:'$$u=\\frac{\\partial y}{\\partial t}=6{,}0\\cos(0{,}020\\pi x+4{,}0\\pi t)\\cdot4{,}0\\pi=24\\pi\\cos(\\dots)$$$$u_m=\\underbrace{4{,}0\\pi}_{\\omega}\\cdot\\underbrace{6{,}0}_{y_m}=24\\pi\\approx75{,}4\\ \\text{cm/s}$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 3d dos slides',
+ dado:EQ3+'<br>Use $\\operatorname{sen}(0{,}11\\pi)\\approx0{,}34$',
+ fala:'Qual o deslocamento em $x=3{,}5$ cm e $t=0{,}26$ s?',g2:true,
+ opcoes:['$+2{,}0$ cm','$-2{,}0$ cm','$+6{,}0$ cm','$-6{,}0$ cm'],certa:1,
+ porque:'A fase deu um pouco mais que $\\pi$: o seno já passou do zero e está negativo.',
+ conta:'$$\\underbrace{0{,}020\\pi\\cdot3{,}5}_{0{,}07\\pi}+\\underbrace{4{,}0\\pi\\cdot0{,}26}_{1{,}04\\pi}=1{,}11\\pi$$$$y=6{,}0\\operatorname{sen}(1{,}11\\pi)=6{,}0\\cdot\\underbrace{\\left(-\\operatorname{sen}0{,}11\\pi\\right)}_{-0{,}34}\\approx-2{,}0\\ \\text{cm}$$'},
+
+{tipo:'deducao',rot:'Na prova · Atividade 4 dos slides',
+ dado:'Prove que $y=y_m\\operatorname{sen}(kx-\\omega t)$ satisfaz $\\dfrac{\\partial^2y}{\\partial x^2}=\\dfrac{1}{v^2}\\dfrac{\\partial^2y}{\\partial t^2}$',
+ fala:'Derive duas vezes em $x$, duas vezes em $t$, e compare. <small>Nunca parta da igualdade que quer provar.</small>',
+ linhas:[
+  {eq:'$$\\frac{\\partial y}{\\partial x}=k\\,y_m\\cos(kx-\\omega t)\\quad\\Rightarrow\\quad\\frac{\\partial^2y}{\\partial x^2}=-k^2y_m\\operatorname{sen}(kx-\\omega t)$$',por:'Cada derivada em $x$ faz descer um $k$ (regra da cadeia). Seno vira cosseno, cosseno vira menos seno.'},
+  {eq:'$$\\frac{\\partial y}{\\partial t}=-\\omega\\,y_m\\cos(kx-\\omega t)\\quad\\Rightarrow\\quad\\frac{\\partial^2y}{\\partial t^2}=-\\omega^2y_m\\operatorname{sen}(kx-\\omega t)$$',por:'Cada derivada em $t$ faz descer um $-\\omega$, e $(-\\omega)^2=\\omega^2$. O sinal de menos que sobra vem do cosseno virar menos seno.'},
+  {eq:'$$\\frac{\\partial^2y/\\partial t^2}{\\partial^2y/\\partial x^2}=\\frac{-\\omega^2y_m\\operatorname{sen}(\\dots)}{-k^2y_m\\operatorname{sen}(\\dots)}=\\left(\\frac{\\omega}{k}\\right)^2=v^2$$',por:'Dividindo uma pela outra, o seno e a amplitude cancelam. Sobra $\\omega/k$, que é a velocidade da onda.'},
+  {eq:'$$\\frac{\\partial^2y}{\\partial x^2}=\\frac{1}{v^2}\\frac{\\partial^2y}{\\partial t^2}\\qquad\\text{c.q.d.}$$',por:'Passando $v^2$ para o outro lado. Curvatura no espaço igual a aceleração no tempo dividida por $v^2$.'}],
+ guarda:{nome:'Equação geral da onda',tex:'$$\\frac{\\partial^2y}{\\partial x^2}=\\frac{1}{v^2}\\frac{\\partial^2y}{\\partial t^2}$$',nota:'Vale para qualquer onda (som, luz). Liga a curvatura no espaço com a aceleração no tempo.'}},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:EQS,
+ fala:'Qual o comprimento de onda?',
+ resposta:2,un:'m',
+ porque:'O número que multiplica $x$ é $k$, e um $\\lambda$ soma $2\\pi$ na fase.',
+ conta:'$$k=\\pi\\ \\text{rad/m}\\qquad\\lambda=\\frac{2\\pi}{k}=\\frac{2\\pi}{\\pi}=2\\ \\text{m}$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:EQS,
+ fala:'Qual a frequência?',
+ resposta:5,un:'Hz',
+ porque:'O número que multiplica $t$ é $\\omega=2\\pi f$.',
+ conta:'$$\\omega=10\\pi\\ \\text{rad/s}\\qquad f=\\frac{\\omega}{2\\pi}=\\frac{10\\pi}{2\\pi}=5\\ \\text{Hz}$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:EQS,
+ fala:'Qual a velocidade da onda e para onde ela vai?',g2:true,
+ opcoes:['$10$ m/s para $+x$','$10$ m/s para $-x$','$5\\pi$ m/s para $+x$','$0{,}1$ m/s para $+x$'],certa:0,
+ porque:'Sinal de menos: vai para $+x$. $5\\pi$ m/s é a velocidade máxima da partícula, não da onda.',
+ conta:'$$v=\\frac{\\omega}{k}=\\frac{10\\pi}{\\pi}=10\\ \\text{m/s}\\qquad(\\text{ou }\\lambda f=2\\cdot5)$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:EQS,
+ fala:'Qual a velocidade transversal máxima de uma partícula do meio?',g2:true,
+ opcoes:['$10$ m/s','$0{,}5\\pi$ m/s','$5\\pi\\approx15{,}7$ m/s','$10\\pi$ m/s'],certa:2,
+ porque:'Derivando em $t$ desce o $\\omega$, e o cosseno vale no máximo $1$.',
+ conta:'$$u_m=\\omega\\,y_m=10\\pi\\cdot0{,}5=5\\pi\\approx15{,}7\\ \\text{m/s}$$'}
+]});
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lição</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Motor de lição: uma ideia por tela, figura grande, uma frase, uma ação. */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#16202e; --muted:#566376; --line:#d7deea;
+  --accent:#1c4fd6; --grad:#a85a00; --div:#0a6f82; --rot:#8f2fb0; --ok:#1f8a3b; --bad:#c0392b;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+    --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+  --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--cor:var(--accent)}
+
+/* topo */
+.top{display:flex;align-items:center;gap:1rem;padding:.9rem clamp(16px,3vw,48px)}
+.top .ic{flex:none;border:0;background:none;color:var(--muted);font-size:1.35rem;line-height:1;padding:.3rem .5rem;border-radius:8px}
+.top .ic:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.prog{flex:1;height:14px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:var(--cor);transition:width .35s ease}
+.top .cad{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.3rem .8rem;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.top .cad b{color:var(--cor)}
+.top .seq{flex:none;font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:right}
+.top .seq b{color:var(--ok)}
+
+a.ic{text-decoration:none}
+.volta{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.volta:hover{color:var(--ink)}
+/* palco */
+.stage{min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,5rem);
+  align-items:center;padding:0 clamp(16px,4vw,72px);max-width:1700px;width:100%;margin:0 auto}
+.stage.solo{grid-template-columns:minmax(0,1fr);max-width:900px}
+.figcol{min-width:0;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.figbox{width:min(100%,calc((100dvh - 300px) * var(--asp,1)))}
+canvas.fig{display:block;width:100%;aspect-ratio:var(--asp,1);background:var(--surface);border:2px solid var(--line);border-radius:18px;touch-action:none}
+canvas.fig.drag{cursor:grab}
+.read{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;min-height:2.2rem}
+.read span{font-family:var(--mono);font-size:.85rem;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:.25rem .65rem;color:var(--muted)}
+.read b{font-weight:500;color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:.8rem;width:min(100%,560px);font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.ctl input{flex:1;accent-color:var(--cor);height:28px}
+.ctl output{min-width:4rem;text-align:right;color:var(--ink)}
+
+.panel{min-width:0;display:flex;flex-direction:column;gap:1.1rem;max-height:100%;overflow:auto;padding-block:.5rem}
+.kick{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cor)}
+.fala{font-family:var(--display);font-weight:600;font-size:clamp(1.35rem,1.2vw + .9rem,2.05rem);line-height:1.25;text-wrap:balance}
+.fala small{display:block;font-family:var(--body);font-weight:400;font-size:.62em;color:var(--muted);margin-top:.6rem;line-height:1.4}
+.dado,.conta{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.55rem 1rem;font-size:1.25rem;overflow-x:auto;animation:entra .3s ease}
+.dado span,.conta span{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.dado{border-left:5px solid var(--cor)}
+.conta.ok{border-color:var(--ok)} .conta.bad{border-color:var(--bad)}
+.conta mjx-container[display="true"]{margin:.3em 0 !important;text-align:left !important}
+.ops{display:grid;gap:.65rem}
+.ops.g2{grid-template-columns:1fr 1fr}
+.op{display:flex;align-items:center;gap:.8rem;text-align:left;background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:.7rem 1rem;min-height:56px}
+.op:hover{border-color:color-mix(in srgb,var(--cor) 55%,var(--line))}
+.op .k{flex:none;font-family:var(--mono);font-size:.75rem;color:var(--muted);border:2px solid var(--line);border-radius:7px;width:1.6rem;height:1.6rem;display:grid;place-items:center}
+.op[aria-pressed="true"]{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 14%,var(--surface))}
+.op.certa{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.op.errada{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.op:disabled{cursor:default}
+.num{display:flex;align-items:center;gap:.7rem;font-family:var(--mono)}
+.num input{font:inherit;font-size:1.4rem;width:9rem;padding:.55rem .8rem;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink)}
+.num input:focus{outline:none;border-color:var(--cor)}
+.ded{display:grid;gap:.6rem}
+.ded .ln{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;background:var(--surface);border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.55rem .9rem;animation:entra .3s ease}
+.ded .ln .por{font-size:.82rem;color:var(--muted)}
+.ded .ln.nova{border-color:var(--cor)}
+.ded .eq{overflow-x:auto}
+.ded mjx-container[display="true"]{margin:.25em 0 !important;text-align:left !important}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* barra de baixo */
+.bar{border-top:2px solid var(--line);padding:1rem clamp(16px,4vw,72px);transition:background .2s}
+.bar .in{max-width:1700px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;min-height:64px}
+.bar .fb{flex:1;min-width:0}
+.bar .fb h4{margin:0 0 .15rem;font-family:var(--display);font-size:1.35rem}
+.bar .fb p{margin:0;font-size:1.12rem;line-height:1.4}
+.bar.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg))} .bar.ok h4{color:var(--ok)}
+.bar.bad{background:color-mix(in srgb,var(--bad) 15%,var(--bg))} .bar.bad h4{color:var(--bad)}
+.go{flex:none;margin-left:auto;border:0;border-bottom:4px solid color-mix(in srgb,var(--cor) 60%,#000);background:var(--cor);color:var(--bg);
+  font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;border-radius:14px;padding:.8rem 2.2rem;min-width:190px}
+.go:active{transform:translateY(2px);border-bottom-width:2px}
+.go:disabled{background:color-mix(in srgb,var(--ink) 14%,transparent);border-bottom-color:transparent;color:var(--muted);cursor:default}
+.bar.ok .go{background:var(--ok);border-bottom-color:color-mix(in srgb,var(--ok) 60%,#000)}
+.bar.bad .go{background:var(--bad);border-bottom-color:color-mix(in srgb,var(--bad) 60%,#000)}
+
+/* caderno e fim */
+.gav{position:fixed;inset:0 0 0 auto;width:min(460px,92vw);background:var(--surface);border-left:2px solid var(--line);padding:1.4rem;overflow:auto;z-index:20;transform:translateX(105%);transition:transform .25s}
+.gav.on{transform:none}
+.gav h3,.fim h2{font-family:var(--display);margin:0 0 1rem}
+.fx{border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.5rem .9rem;margin-bottom:.6rem;background:var(--bg)}
+.fx{min-width:0;overflow:hidden}
+.fx mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.fx mjx-container[display="true"]{margin:.35em 0 !important;text-align:left !important}
+.fx .nt{font-size:.92rem;color:var(--muted);line-height:1.35;padding-bottom:.2rem}
+.fx .n{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fim{grid-column:1/-1;max-width:1100px;margin:0 auto;width:100%;max-height:100%;overflow:auto}
+.fim .pl{display:flex;gap:1rem;margin:0 0 1.4rem;flex-wrap:wrap}
+.fim .pl div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.6rem 1.2rem;font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.fim .pl b{display:block;font-family:var(--display);font-size:1.7rem;color:var(--ink)}
+.fim .fxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.7rem}
+.fim .fxs .fx{margin:0;background:var(--surface)}
+
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  .stage{grid-template-columns:minmax(0,1fr);align-items:start;gap:1rem}
+  .figbox{width:min(100%,calc(46dvh * var(--asp,1)))}
+  .bar{position:sticky;bottom:0;background:var(--bg)}
+  .bar .in{flex-direction:column;align-items:stretch;gap:.7rem}
+  .go{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]]},svg:{fontCache:"global"}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body>
+<script>
+/* Motor de lição passo a passo.
+   Uso: Licao({ titulo, cor, proxima, passos:[ ... ] })
+
+   Passo = {
+     tipo: 'ver' | 'meta' | 'escolha' | 'numero' | 'deducao',
+     rot:  rótulo curto acima da frase (opcional),
+     fala: UMA frase (HTML, fórmulas com $...$). <small> para um complemento curto.
+     fig:  figura (opcional, ver abaixo),
+     dado: função ou dados do problema (HTML). OBRIGATÓRIO em toda tela que usa uma função: nunca dependa da tela anterior.
+     porque: uma frase mostrada ao resolver (o motivo, não só "certo"),
+     conta: a conta completa, termo a termo ($$...$$), mostrada grande no painel ao resolver. OBRIGATÓRIO em toda questão de cálculo.
+     guarda: {nome, tex, nota} fórmula que entra no caderno. tex = SÓ a fórmula, curta ($$...$$, sem frases em \text). Palavras vão em nota (texto normal, quebra linha).
+
+     escolha: opcoes:[html], certa: índice, g2:true para duas colunas
+     numero:  resposta: número, tol (padrão 0.01), un: unidade
+     meta:    meta: function(st){ return true quando o aluno atingiu o objetivo mexendo na figura }
+     deducao: linhas:[{eq:'$$...$$', por:'motivo do passo'}]  (aparecem uma por clique)
+   }
+
+   fig = {
+     jan:[x0,x1,y0,y1] janela em coordenadas do mundo (padrão [-3,3,-3,3]), asp: largura/altura (padrão 1),
+     s:(x,y)=>número   campo escalar (mapa de cor + curvas de nível; levels, sColor),
+     f:(x,y)=>[u,v]    campo vetorial em setas (N, fColor),
+     eixos:false para esconder eixos, grade:true,
+     ponto:[x,y] ponto inicial; arrasta:true deixa o aluno mover (fica em st.p),
+     controles:[{k,rot,min,max,passo,v,un}] sliders (valor em st.v[k]),
+     anima:true redesenha a cada quadro (tempo em st.t, segundos),
+     extra:function(g){...} desenho livre por cima,
+     leitura:function(st){ return [[rótulo, valor], ...] } números ao vivo embaixo da figura
+   }
+   g = { c, W, H, T, st, X(x), Y(y), seta(x0,y0,x1,y1,cor,w), ponto(x,y,cor,rotulo), texto(x,y,s,cor,px),
+         linha([[x,y]...],cor,w,traco), curva(fn,cor,w,x0,x1), circ(x,y,rPx,cor,traco,fill), nivel(valor,cor,w) }
+   st = { p:[x,y], v:{}, t, fim (passo resolvido), ok (acertou), sel }
+   cor: nome de token ('ink','muted','accent','grad','div','rot','ok','bad') ou cor CSS. */
+(function(){
+'use strict';
+var T={},L,fila=[],i=0,P,st,raf=0,seq=0,nq=0,nok=0,caderno=[],D={},cv,t0=0,errs=[],soErros=false;
+function chave(){return 'trilha:'+location.pathname.split('/').slice(-2).join('/')}
+var KS=['ink','muted','line','accent','grad','div','rot','surface','ok','bad','bg'];
+function tok(){var cs=getComputedStyle(document.documentElement);KS.forEach(function(k){T[k]=cs.getPropertyValue('--'+k).trim()})}
+function C(k){return T[k]||k}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function fmt(v,d){d=d==null?2:d;var s=(Math.abs(v)<.5*Math.pow(10,-d)?0:v).toFixed(d);return s.replace('-','−').replace('.',',')}
+window.fmt=fmt;
+function mj(e){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([e]).catch(function(){})}
+
+/* ---------- desenho ---------- */
+function grade(F,J){
+  if(F._g&&F._g.s===F.s)return F._g;
+  var nx=60,ny=60,v=[],mn=1e9,mx=-1e9,hx=(J[1]-J[0])/nx,hy=(J[3]-J[2])/ny,a,b,q;
+  for(a=0;a<=nx;a++){v[a]=[];for(b=0;b<=ny;b++){q=F.s(J[0]+a*hx,J[2]+b*hy);v[a][b]=q;if(q<mn)mn=q;if(q>mx)mx=q}}
+  return F._g={s:F.s,v:v,mn:mn,mx:mx,nx:nx,ny:ny,hx:hx,hy:hy};
+}
+function contorno(c,G,J,X,Y,lv){
+  var v=G.v,p,a,b,e;
+  function ed(a0,b0,a1,b1){var A=v[a0][b0],B=v[a1][b1];if((A<lv)!==(B<lv)){var t=(lv-A)/(B-A);
+    p.push([X(J[0]+(a0+t*(a1-a0))*G.hx),Y(J[2]+(b0+t*(b1-b0))*G.hy)])}}
+  c.beginPath();
+  for(a=0;a<G.nx;a++)for(b=0;b<G.ny;b++){p=[];ed(a,b,a+1,b);ed(a+1,b,a+1,b+1);ed(a+1,b+1,a,b+1);ed(a,b+1,a,b);
+    for(e=0;e+1<p.length;e+=2){c.moveTo(p[e][0],p[e][1]);c.lineTo(p[e+1][0],p[e+1][1])}}
+  c.stroke();
+}
+function setaPx(c,x0,y0,x1,y1,w,col,head){
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  var a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);
+  c.lineTo(x1-head*Math.cos(a-.45),y1-head*Math.sin(a-.45));c.lineTo(x1-head*Math.cos(a+.45),y1-head*Math.sin(a+.45));c.closePath();c.fill();
+}
+function desenha(){
+  var F=P&&P.fig;if(!F||!cv)return;
+  var bb=cv.getBoundingClientRect(),W=Math.round(bb.width),H=Math.round(bb.height);if(W<30)return;
+  var dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  var J=F.jan||[-3,3,-3,3];
+  var X=function(x){return (x-J[0])/(J[1]-J[0])*W},Y=function(y){return (J[3]-y)/(J[3]-J[2])*H},a,b,k;
+  var G=F.s?grade(F,J):null;
+  if(G){
+    var col=C(F.sColor||'grad');
+    if(!G.img||G.col!==col){var oc=document.createElement('canvas');oc.width=G.nx+1;oc.height=G.ny+1;var ox=oc.getContext('2d');
+      ox.fillStyle=col;ox.fillRect(0,0,1,1);var rgb=ox.getImageData(0,0,1,1).data,im=ox.createImageData(G.nx+1,G.ny+1),o;
+      for(a=0;a<=G.nx;a++)for(b=0;b<=G.ny;b++){o=((G.ny-b)*(G.nx+1)+a)*4;im.data[o]=rgb[0];im.data[o+1]=rgb[1];im.data[o+2]=rgb[2];
+        im.data[o+3]=255*(.03+.5*(G.v[a][b]-G.mn)/((G.mx-G.mn)||1))}
+      ox.putImageData(im,0,0);G.img=oc;G.col=col}
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(G.img,.5,.5,G.nx,G.ny,0,0,W,H);
+    c.globalAlpha=.8;c.strokeStyle=col;c.lineWidth=1.1;var Lv=F.levels==null?8:F.levels;
+    for(k=1;k<=Lv;k++)contorno(c,G,J,X,Y,G.mn+(G.mx-G.mn)*k/(Lv+1));
+    c.globalAlpha=1;
+  }
+  if(F.grade){c.strokeStyle=C('line');c.lineWidth=1;c.beginPath();
+    for(a=Math.ceil(J[0]);a<=J[1];a++){c.moveTo(X(a),0);c.lineTo(X(a),H)}
+    for(b=Math.ceil(J[2]);b<=J[3];b++){c.moveTo(0,Y(b));c.lineTo(W,Y(b))}c.stroke()}
+  if(F.eixos!==false){c.strokeStyle=C('muted');c.globalAlpha=.55;c.lineWidth=1;c.beginPath();
+    c.moveTo(X(0),0);c.lineTo(X(0),H);c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.stroke();c.globalAlpha=1;
+    c.fillStyle=C('muted');c.font='12px ui-monospace,Menlo,monospace';c.fillText(F.ex||'x',W-14,Y(0)-7);c.fillText(F.ey||'y',X(0)+7,14)}
+  if(F.f){
+    var N=F.N||11,sx=(J[1]-J[0])/N,sy=(J[3]-J[2])/N,pts=[],max=0,cell=Math.min(W,H)/N,fc=C(F.fColor||'ink');
+    for(a=0;a<N;a++)for(b=0;b<N;b++){var x=J[0]+sx*(a+.5),y=J[2]+sy*(b+.5),w=F.f(x,y),mg=Math.hypot(w[0],w[1]);pts.push([x,y,w,mg]);if(mg>max)max=mg}
+    pts.forEach(function(q){if(q[3]<1e-9){c.fillStyle=fc;c.beginPath();c.arc(X(q[0]),Y(q[1]),1.5,0,7);c.fill();return}
+      var kk=Math.sqrt(q[3]/max),Ln=cell*(.28+.62*kk),ux=q[2][0]/q[3],uy=q[2][1]/q[3],cx=X(q[0]),cy=Y(q[1]);
+      c.globalAlpha=.35+.6*kk;setaPx(c,cx-ux*Ln/2,cy+uy*Ln/2,cx+ux*Ln/2,cy-uy*Ln/2,1.5,fc,Math.max(4,cell*.14));c.globalAlpha=1});
+  }
+  var g={c:c,W:W,H:H,T:T,st:st,X:X,Y:Y,
+    seta:function(x0,y0,x1,y1,cor,w){setaPx(c,X(x0),Y(y0),X(x1),Y(y1),w||3,C(cor||'accent'),Math.max(8,(w||3)*3.2))},
+    ponto:function(x,y,cor,rot){c.fillStyle=C(cor||'accent');c.beginPath();c.arc(X(x),Y(y),6,0,7);c.fill();c.strokeStyle=C('surface');c.lineWidth=2;c.stroke();
+      if(rot)g.texto(x,y,rot,cor,15,12,-10)},
+    texto:function(x,y,s,cor,px,dx,dy){c.font='600 '+(px||14)+'px "Space Grotesk",system-ui,sans-serif';var tx=X(x)+(dx||0),ty=Y(y)+(dy||0);
+      c.lineWidth=4;c.strokeStyle=C('surface');c.lineJoin='round';c.strokeText(s,tx,ty);c.fillStyle=C(cor||'ink');c.fillText(s,tx,ty)},
+    linha:function(ps,cor,w,tr){c.strokeStyle=C(cor||'ink');c.lineWidth=w||2;c.setLineDash(tr||[]);c.beginPath();
+      ps.forEach(function(p,n){n?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))});c.stroke();c.setLineDash([])},
+    curva:function(fn,cor,w,x0,x1){var ps=[],n=240;x0=x0==null?J[0]:x0;x1=x1==null?J[1]:x1;for(var q=0;q<=n;q++){var xx=x0+(x1-x0)*q/n;ps.push([xx,fn(xx)])}g.linha(ps,cor,w)},
+    circ:function(x,y,r,cor,tr,fill){c.setLineDash(tr||[]);c.strokeStyle=C(cor||'ink');c.lineWidth=2;c.beginPath();c.arc(X(x),Y(y),r,0,7);
+      if(fill){c.fillStyle=C(fill);c.fill()}c.stroke();c.setLineDash([])},
+    nivel:function(lv,cor,w){if(!G)return;c.strokeStyle=C(cor||'ink');c.lineWidth=w||2.5;contorno(c,G,J,X,Y,lv)}
+  };
+  if(F.extra)F.extra(g);
+  if(st.p&&F.arrasta){c.fillStyle=C('surface');c.strokeStyle=C(F.pCor||'accent');c.lineWidth=4;c.beginPath();c.arc(X(st.p[0]),Y(st.p[1]),8,0,7);c.fill();c.stroke()}
+  if(F.leitura&&D.read){var rs=F.leitura(st)||[];D.read.innerHTML=rs.map(function(r){return '<span>'+r[0]+' <b>'+r[1]+'</b></span>'}).join('')}
+}
+
+/* ---------- fluxo ---------- */
+function barra(estado,tit,txt){
+  D.bar.className='bar'+(estado?' '+estado:'');
+  D.fb.innerHTML=tit?'<h4>'+tit+'</h4>'+(txt?'<p>'+txt+'</p>':''):'';
+  if(tit)mj(D.fb);
+}
+function botao(txt,on,fn){D.go.textContent=txt;D.go.disabled=!on;D.go.onclick=fn}
+function resolve(ok){
+  if(st.fim)return;st.fim=true;st.ok=ok;
+  if(P.tipo!=='ver'&&P.tipo!=='deducao'){nq++;if(ok){nok++;seq++}else{seq=0;var ix=L.passos.indexOf(P);if(ix>=0&&errs.indexOf(ix)<0)errs.push(ix);if(!P._rev)fila.push(Object.assign({},P,{_rev:true}))}}
+  if(P.guarda&&!caderno.some(function(f){return f.nome===P.guarda.nome})){caderno.push(P.guarda);D.cadn.textContent=caderno.length}
+  D.seq.innerHTML=seq>1?'<b>'+seq+'</b> seguidas':'';
+  if(P.tipo==='ver'||P.tipo==='deducao')return;
+  barra(ok?'ok':'bad',ok?(P.meta?'Achou.':'Isso.'):'Quase.',P.porque||'');
+  if(P.conta){var pn=D.stage.querySelector('.panel'),ct=el('div','conta '+(ok?'ok':'bad'),'<span>a conta</span>'+P.conta);pn.appendChild(ct);mj(ct);pn.scrollTop=pn.scrollHeight}
+  botao('Continuar',true,prox);desenha();
+}
+function checaMeta(){if(P.tipo==='meta'&&!st.fim&&P.meta(st))resolve(true)}
+function prox(){i++;mostra()}
+function mostra(){
+  cancelAnimationFrame(raf);
+  D.prog.style.width=(100*i/fila.length)+'%';
+  if(i>=fila.length)return fim();
+  P=fila[i];var F=P.fig;
+  st={p:F&&F.ponto?F.ponto.slice():null,v:{},t:0,fim:false,ok:false,sel:null,n:1};
+  D.stage.innerHTML='';D.stage.className='stage'+(F?'':' solo');cv=null;D.read=null;barra('');
+  if(F){
+    var col=el('div','figcol'),box=el('div','figbox');box.style.setProperty('--asp',F.asp||1);
+    cv=el('canvas','fig'+(F.arrasta?' drag':''));box.appendChild(cv);col.appendChild(box);
+    if(F.leitura){D.read=el('div','read');col.appendChild(D.read)}
+    (F.controles||[]).forEach(function(k){
+      st.v[k.k]=k.v;var r=el('label','ctl','<span>'+k.rot+'</span>'),inp=el('input'),out=el('output');
+      inp.type='range';inp.min=k.min;inp.max=k.max;inp.step=k.passo||1;inp.value=k.v;
+      var sh=function(){out.textContent=fmt(+inp.value,k.d==null?0:k.d)+(k.un||'')};sh();
+      inp.oninput=function(){st.v[k.k]=+inp.value;sh();desenha();checaMeta()};
+      r.appendChild(inp);r.appendChild(out);col.appendChild(r)});
+    if(F.arrasta){var mv=function(e){if(e.type==='pointermove'&&!e.buttons&&e.pointerType==='mouse')return;
+        var b=cv.getBoundingClientRect(),J=F.jan||[-3,3,-3,3];
+        st.p=[Math.max(J[0],Math.min(J[1],J[0]+(e.clientX-b.left)/b.width*(J[1]-J[0]))),Math.max(J[2],Math.min(J[3],J[3]-(e.clientY-b.top)/b.height*(J[3]-J[2])))];
+        desenha();checaMeta()};
+      cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',mv)}
+    D.stage.appendChild(col);
+  }
+  var pn=el('div','panel');D.stage.appendChild(pn);
+  var rot=P.rot||{ver:'Observe',meta:'Mexa na figura',escolha:'Preveja',numero:'Calcule',deducao:'De onde vem'}[P.tipo];
+  pn.appendChild(el('div','kick',(P._rev?'Revisão · ':'')+rot));
+  if(P.dado)pn.appendChild(el('div','dado','<span>dado</span>'+P.dado));
+  pn.appendChild(el('div','fala',P.fala));
+  if(P.tipo==='escolha'){
+    var ops=el('div','ops'+(P.g2?' g2':''));
+    P.opcoes.forEach(function(o,n){var b=el('button','op','<span class="k">'+(n+1)+'</span><span>'+o+'</span>');b.type='button';
+      b.onclick=function(){if(st.fim)return;st.sel=n;[].forEach.call(ops.children,function(ch,j){ch.setAttribute('aria-pressed',j===n?'true':'false')});botao('Conferir',true,conf)};
+      ops.appendChild(b)});
+    var conf=function(){var ok=st.sel===P.certa;[].forEach.call(ops.children,function(ch,j){ch.disabled=true;if(j===P.certa)ch.classList.add('certa');else if(j===st.sel)ch.classList.add('errada')});resolve(ok)};
+    pn.appendChild(ops);botao('Conferir',false,conf);
+  }else if(P.tipo==='numero'){
+    var bx=el('div','num'),inp=el('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='?';inp.autocomplete='off';
+    bx.appendChild(inp);if(P.un)bx.appendChild(el('span',null,P.un));pn.appendChild(bx);
+    var cf=function(){var v=parseFloat(inp.value.replace(',','.').replace('−','-'));if(isNaN(v))return;inp.disabled=true;
+      var ok=Math.abs(v-P.resposta)<=(P.tol==null?.01:P.tol);if(!ok)P._txt=inp.value;resolve(ok);
+      if(!ok)D.fb.querySelector('h4').textContent='Quase. Resposta: '+fmt(P.resposta,P.d==null?(Number.isInteger(P.resposta)?0:2):P.d)+(P.un?' '+P.un:'')};
+    inp.oninput=function(){botao('Conferir',inp.value.trim()!=='',cf)};botao('Conferir',false,cf);
+    setTimeout(function(){inp.focus()},50);
+  }else if(P.tipo==='deducao'){
+    var dd=el('div','ded');pn.appendChild(dd);
+    var poe=function(){var l=P.linhas[st.n-1],ln=el('div','ln nova','<div class="eq">'+l.eq+'</div>'+(l.por?'<div class="por">'+l.por+'</div>':''));
+      [].forEach.call(dd.children,function(ch){ch.classList.remove('nova')});dd.appendChild(ln);mj(ln);pn.scrollTop=pn.scrollHeight;desenha();
+      if(st.n>=P.linhas.length){resolve(true);botao('Continuar',true,prox)}else botao('Próximo passo',true,function(){st.n++;poe()})};
+    poe();
+  }else if(P.tipo==='meta'){
+    botao('Continuar',false,prox);if(P.dica)barra('','',''),D.fb.innerHTML='<p style="color:var(--muted)">'+P.dica+'</p>';
+  }else{botao('Continuar',true,function(){resolve(true);prox()})}
+  mj(pn);
+  desenha();
+  if(F&&F.anima&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t0=performance.now();
+    var lp=function(now){st.t=(now-t0)/1000;desenha();raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)}
+}
+function fxHtml(){return caderno.map(function(f){return '<div class="fx"><div class="n">'+f.nome+'</div>'+f.tex+(f.nota?'<div class="nt">'+f.nota+'</div>':'')+'</div>'}).join('')||'<p style="color:var(--muted)">Vazio por enquanto. As fórmulas entram aqui conforme você as descobre.</p>'}
+function fim(){
+  try{if(location.hash!=='#fim'){var old=JSON.parse(localStorage.getItem(chave())||'null');
+    localStorage.setItem(chave(),JSON.stringify(soErros&&old?Object.assign(old,{err:errs,t:Date.now()}):{ok:nok,q:nq,t:Date.now(),err:errs}))}}catch(e){}
+  cv=null;D.stage.className='stage';barra('');
+  D.stage.innerHTML='<div class="fim"><div class="kick">'+(soErros?'Treino de erros concluído'+(errs.length?' · ainda '+errs.length+' para rever':' · tudo certo agora'):'Lição concluída')+'</div><h2>'+L.titulo+'</h2>'+
+    '<div class="pl"><div><b>'+nok+'/'+nq+'</b>acertos de primeira</div><div><b>'+caderno.length+'</b>fórmulas no caderno</div></div>'+
+    '<div class="fxs">'+fxHtml()+'</div><p><a class="volta" href="../index.html">← Trilha com todas as lições</a></p></div>';
+  mj(D.stage);
+  if(L.proxima)botao('Próxima lição',true,function(){location.href=L.proxima});
+  else botao('Refazer',true,function(){location.reload()});
+}
+window.Licao=function(def){
+  L=def;fila=def.passos.slice();document.title=def.titulo;
+  var app=el('div','app');if(def.cor)app.style.setProperty('--cor','var(--'+def.cor+')');
+  app.innerHTML='<div class="top"><a class="ic" href="../index.html" title="Trilha" aria-label="Voltar para a trilha">⌂</a><button class="ic" id="bk" title="Voltar um passo" aria-label="Voltar um passo">←</button><div class="prog"><i></i></div>'+
+    '<div class="seq"></div><button class="cad" id="cd">Caderno <b>0</b></button></div><div class="stage"></div>'+
+    '<div class="bar"><div class="in"><div class="fb"></div><button class="go"></button></div></div><aside class="gav"></aside>';
+  document.body.appendChild(app);
+  D={stage:app.querySelector('.stage'),bar:app.querySelector('.bar'),fb:app.querySelector('.fb'),go:app.querySelector('.go'),
+     prog:app.querySelector('.prog i'),seq:app.querySelector('.seq'),cadn:app.querySelector('#cd b'),gav:app.querySelector('.gav')};
+  app.querySelector('#bk').onclick=function(){if(i>0){i--;mostra()}};
+  app.querySelector('#cd').onclick=function(){var on=D.gav.classList.toggle('on');if(on){D.gav.innerHTML='<h3>Caderno de fórmulas</h3>'+fxHtml();mj(D.gav)}};
+  D.stage.addEventListener('pointerdown',function(){D.gav.classList.remove('on')});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!D.go.disabled){e.preventDefault();D.go.click()}
+    else if(e.key==='Escape')D.gav.classList.remove('on')
+    else if(P&&P.tipo==='escolha'&&!st.fim&&/^[1-9]$/.test(e.key)){var b=D.stage.querySelectorAll('.op')[+e.key-1];if(b)b.click()}
+  });
+  tok();
+  if(location.hash==='#erros'){try{var o=JSON.parse(localStorage.getItem(chave())||'null'),fe=((o&&o.err)||[]).map(function(x){return def.passos[x]}).filter(Boolean);if(fe.length){fila=fe;soErros=true}}catch(e){}}
+  var h=parseInt(location.hash.slice(1),10);if(h>0&&h<=fila.length)i=h-1;
+  if(location.hash==='#fim'){fila.forEach(function(q){if(q.guarda)caderno.push(q.guarda)});D.cadn.textContent=caderno.length;i=fila.length}
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){tok();desenha()});
+  window.addEventListener('resize',desenha);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(desenha);
+  mostra();
+  if(/^#\d+r$/.test(location.hash)&&P){if(P.tipo==='deducao'){var g=0;while(st.n<P.linhas.length&&g++<50)D.go.click()}else if(P.tipo!=='ver'){nq--;resolve(true)}}
+};
+})();
+
+</script>
+<script>
+// Sem05 · Lição 2 · Campo elétrico e superposição
+// Unidades das figuras: posição em m, carga em nC, campo em N/C. Com K = 9·10⁹, E = 9·Q/r².
+(function(){
+function carga(g,x,y,q,rot,dx,dy){var c=g.c,cor=q>0?'bad':(q<0?'accent':'muted');
+  g.circ(x,y,13,cor,null,cor);
+  c.fillStyle=g.T.surface;c.font='700 18px "Space Grotesk",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(q>0?'+':(q<0?'−':'?'),g.X(x),g.Y(y)+1);c.textAlign='start';c.textBaseline='alphabetic';
+  if(rot)g.texto(x,y,rot,cor,14,dx==null?-rot.length*3.8:dx,dy==null?-22:dy)}
+// campo de carga pontual Q (nC) em (cx,cy). rmin limita o valor perto da carga.
+function Ept(Q,cx,cy,x,y,rmin){var dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy);if(r<1e-6)return[0,0];var rc=Math.max(r,rmin||.05),m=9*Q/(rc*rc);return[m*dx/r,m*dy/r]}
+function soma(a,b){return[a[0]+b[0],a[1]+b[1]]}
+function mod(a){return Math.hypot(a[0],a[1])}
+function par2(v){return '('+fmt(v[0],1)+' ; '+fmt(v[1],1)+')'}
+// seta de campo com comprimento limitado
+function vet(g,p,E,esc,cor,w,rot,max){var m=mod(E);if(m<1e-3)return;var k=Math.min(m,max||10)/m*esc,x=p[0]+E[0]*k,y=p[1]+E[1]*k;
+  g.seta(p[0],p[1],x,y,cor,w||4);if(rot)g.texto(x,y,rot,cor,15,E[0]>=0?8:-26,E[1]>=0?-8:18);return[x,y]}
+// paralelogramo: E1, E2 e a soma em p
+function parale(g,p,E1,E2,esc,max,so){
+  var a=vet(g,p,E1,esc,'grad',3.5,'E₁',max),b=vet(g,p,E2,esc,'rot',3.5,'E₂',max);
+  if(so===false||!a||!b)return;
+  var s=[a[0]+b[0]-p[0],a[1]+b[1]-p[1]];
+  g.linha([a,s],'muted',1.5,[5,5]);g.linha([b,s],'muted',1.5,[5,5]);
+  if(Math.hypot(s[0]-p[0],s[1]-p[1])>.04){g.seta(p[0],p[1],s[0],s[1],'ink',4.5);g.texto(s[0],s[1],'E','ink',16,8,-8)}
+}
+var Qa=4; // carga geradora das primeiras telas, na origem
+var fA=function(x,y){return Ept(Qa,0,0,x,y,.6)};
+// cenário da superposição: Q1 = +4 nC em (0,0), Q2 = −3 nC em (3,3)
+var S1=[4,0,0],S2=[-3,3,3],JS=[-1.5,5.5,-2.5,4.5];
+function campos(p,A,B){return[Ept(A[0],A[1],A[2],p[0],p[1]),Ept(B[0],B[1],B[2],p[0],p[1])]}
+function cenaS(g,p,so){var E=campos(p,S1,S2);
+  g.linha([[0,0],p],'muted',1,[3,5]);g.linha([[3,3],p],'muted',1,[3,5]);
+  parale(g,p,E[0],E[1],.25,8,so);
+  carga(g,0,0,1,'Q₁ = +4 nC',-30,34);carga(g,3,3,-1,'Q₂ = −3 nC');}
+// cenário do ponto de campo nulo: +4 nC em (0,0), +1 nC em (3,0)
+var Z1=[4,0,0],Z2=[1,3,0];
+// eixo x em cm da Atividade 4
+function eixo4(g){
+  g.seta(-48,0,97,0,'muted',1.5);g.texto(97,0,'x (cm)','muted',13,-44,-12);
+  [0,20,70].forEach(function(x){g.linha([[x,-2.5],[x,2.5]],'muted',1.5);g.texto(x,0,''+x,'muted',13,-8,36)});
+  carga(g,20,0,1,'q₁ = +21 nC',-40,-24);carga(g,70,0,-1,'q₂ = −84 nC',-40,-24);
+}
+var J4=[-50,100,-30,30];
+var dado4='$q_1=+21$ nC em $x=20$ cm<br>$q_2=-4q_1=-84$ nC em $x=70$ cm';
+
+Licao({
+titulo:'Campo elétrico e superposição',cor:'div',proxima:'03-potencial-gradiente.html',
+passos:[
+{tipo:'ver',
+ fala:'A carga $Q$ cria um campo elétrico em todo o espaço ao redor. <small>Arraste a carga de teste $q$: ela não toca em $Q$, sente o campo no ponto onde está.</small>',
+ fig:{f:fA,N:9,fColor:'muted',eixos:false,ponto:[1.2,1.6],arrasta:true,pCor:'div',
+  extra:function(g){var p=g.st.p,E=Ept(Qa,0,0,p[0],p[1],.3);
+    vet(g,p,E,.12,'div',4.5,'F',14);carga(g,0,0,1,'Q = +4 nC',-34,36);g.texto(p[0],p[1],'q = +1 nC','div',13,12,22)},
+  leitura:function(st){var r=Math.max(.3,mod(st.p));return[['distância r',fmt(r,2)+' m'],['força em q',fmt(36/(r*r),1)+' nN']]}}},
+
+{tipo:'ver',rot:'De onde vem · 1',
+ dado:'$Q=+4$ nC, ponto $P$ a $2$ m de $Q$',
+ fala:'Troque a carga de teste, sem sair do ponto $P$. <small>A força muda. A força por unidade de carga, não.</small>',
+ fig:{jan:[-1,4,-1.5,1.5],asp:5/3,eixos:false,controles:[{k:'q',rot:'carga de teste q',min:1,max:4,passo:1,v:1,un:' nC'}],
+  extra:function(g){var q=g.st.v.q;
+    g.linha([[0,-.5],[2,-.5]],'muted',1.5,[5,5]);g.texto(1,-.5,'r = 2 m','muted',14,-26,20);
+    g.seta(2.12,0,2.12+.045*9*q,0,'div',4.5);g.texto(2.12+.045*9*q,0,'F','div',16,8,6);
+    carga(g,0,0,1,'Q = +4 nC');g.ponto(2,0,'div');g.texto(2,0,'P','ink',15,-5,-16);g.texto(2,0,'q = '+q+' nC','div',13,-28,30)},
+  leitura:function(st){var q=st.v.q;return[['força F',9*q+' nN'],['F ÷ q',9*q+' ÷ '+q+' = 9 N/C']]}}},
+
+{tipo:'deducao',rot:'De onde vem · 2',
+ dado:'$Q=+4$ nC, ponto $P$ a $2$ m de $Q$',
+ fala:'Esse número que não muda tem nome.',
+ fig:{jan:[-1,4,-1.5,1.5],asp:5/3,eixos:false,extra:function(g){var n=g.st.n;
+    g.linha([[0,-.5],[2,-.5]],'muted',1.5,[5,5]);g.texto(1,-.5,'r = 2 m','muted',14,-26,20);
+    if(n>=2){g.seta(2.12,0,3.2,0,'div',4.5);g.texto(3.2,0,n>=4?'E = 9 N/C':'E','div',16,-20,-14)}
+    carga(g,0,0,1,'Q = +4 nC');g.ponto(2,0,'ink');g.texto(2,0,'P','ink',15,-5,-16)}},
+ linhas:[
+  {eq:'$$\\frac{F}{q}=\\frac{9\\ \\text{nN}}{1\\ \\text{nC}}=\\frac{18\\ \\text{nN}}{2\\ \\text{nC}}=\\frac{36\\ \\text{nN}}{4\\ \\text{nC}}=9\\ \\frac{\\text{N}}{\\text{C}}$$',por:'São as leituras do slider: a força dobra junto com a carga de teste, a razão fica igual.'},
+  {eq:'$$\\vec E=\\frac{\\vec F}{q}$$',por:'Campo elétrico: força por unidade de carga de teste. Pertence ao ponto, não à carga que você põe lá. Unidade N/C, que é o mesmo que V/m.'},
+  {eq:'$$E=\\frac{F}{q}=\\frac{1}{q}\\cdot\\frac{K\\,|Q|\\,q}{r^2}=\\frac{K\\,|Q|}{r^2}$$',por:'Lei de Coulomb no lugar de $F$: a carga de teste $q$ cancela. Sobra só a carga que cria o campo e a distância.'},
+  {eq:'$$E=\\frac{9\\cdot10^{9}\\cdot4\\cdot10^{-9}}{2^2}=\\frac{36}{4}=9\\ \\text{N/C}$$',por:'Confere com o 9 N/C da tela anterior.'}],
+ guarda:{nome:'Campo elétrico',tex:'$$\\vec E=\\frac{\\vec F}{q}$$',nota:'Força por unidade de carga de teste. Vetor. Unidade: N/C = V/m.'}},
+
+{tipo:'numero',
+ dado:'$Q=+4$ nC$\\qquad K=9\\cdot10^{9}$ N·m²/C²',
+ fala:'Qual é o módulo do campo a 3 m de $Q$?',
+ fig:{jan:[-1,4,-1.5,1.5],asp:5/3,eixos:false,extra:function(g){
+    g.linha([[0,-.5],[3,-.5]],'muted',1.5,[5,5]);g.texto(1.5,-.5,'r = 3 m','muted',14,-26,20);
+    g.seta(3.12,0,3.7,0,'div',4.5);g.texto(3.2,0,g.st.fim?'E = 4 N/C':'E = ?','div',15,-16,-16);
+    carga(g,0,0,1,'Q = +4 nC');g.ponto(3,0,'ink');g.texto(3,0,'P','ink',15,-5,26)}},
+ resposta:4,un:'N/C',tol:.01,
+ porque:'Mesmo $1/r^2$ da Lei de Coulomb: de 2 m para 3 m o campo caiu de 9 para 4 N/C.',
+ conta:'$$E=\\frac{K\\,|Q|}{r^2}=\\frac{9\\cdot10^{9}\\cdot4\\cdot10^{-9}}{3^2}=\\frac{36}{9}=4\\ \\text{N/C}$$',
+ guarda:{nome:'Campo de carga pontual',tex:'$$E=\\frac{K\\,|Q|}{r^2}$$',nota:'Vetor: $\\vec E=\\dfrac{KQ}{r^2}\\,\\hat r$. Aponta para fora da carga positiva e para dentro da negativa.'}},
+
+{tipo:'escolha',rot:'Linhas de campo',
+ fala:'As setas mostram o campo de duas cargas. Qual delas é a <b>negativa</b>?',g2:true,
+ fig:{jan:[-3,3,-3,3],eixos:false,N:11,fColor:'muted',
+  f:function(x,y){return soma(Ept(1,-1.5,0,x,y,.7),Ept(-1,1.5,0,x,y,.7))},
+  extra:function(g){var f=g.st.fim;carga(g,-1.5,0,f?1:0,'A',-5,-22);carga(g,1.5,0,f?-1:0,'B',-5,-22)}},
+ opcoes:['A','B'],certa:1,
+ porque:'As linhas de campo saem da carga positiva e terminam na negativa. As setas entram em B.',
+ guarda:{nome:'Linhas de campo',tex:'$$(+)\\ \\text{saem}\\qquad(-)\\ \\text{entram}$$',nota:'$\\vec E$ é tangente à linha em cada ponto. Linhas mais juntas: campo mais forte.'}},
+
+{tipo:'escolha',rot:'Força sobre carga de teste',
+ dado:'No ponto $P$ o campo $\\vec E$ aponta para a direita. Coloco em $P$ uma carga $q=-2$ nC.',
+ fala:'Para onde aponta a força sobre ela?',
+ fig:{jan:[-1,4,-1.5,1.5],asp:5/3,eixos:false,extra:function(g){
+    g.seta(2.14,0,3.3,0,'div',4.5);g.texto(3.3,0,'E','div',16,-4,-14);
+    if(g.st.fim){g.seta(1.86,0,.9,0,'ink',4.5);g.texto(.9,0,'F','ink',16,-4,-14)}
+    carga(g,0,0,1,'Q');carga(g,2,0,-1,'q = −2 nC',-30,36)}},
+ opcoes:['Para a direita, junto com $\\vec E$','Para a esquerda, contra $\\vec E$','Força nula'],certa:1,
+ porque:'$\\vec F=q\\vec E$ com $q$ negativo inverte o sentido. O campo não muda: ele é do ponto, não da carga de teste.',
+ guarda:{nome:'Força sobre carga de teste',tex:'$$\\vec F=q\\,\\vec E$$',nota:'$q&gt;0$: força no sentido de $\\vec E$. $q&lt;0$: sentido contrário.'}},
+
+{tipo:'numero',rot:'Força sobre carga de teste',
+ dado:'Num ponto, $E=200$ N/C. Coloco ali uma carga $q=3\\ \\mu$C.',
+ fala:'Qual o módulo da força sobre ela? <small>Responda em milinewtons.</small>',
+ resposta:.6,un:'mN',tol:.005,d:1,
+ porque:'Com o campo em mãos, a força sai por multiplicação. Não precisa saber quem criou o campo.',
+ conta:'$$F=|q|\\,E=3\\cdot10^{-6}\\cdot200=600\\cdot10^{-6}\\ \\text{N}=0{,}6\\cdot10^{-3}\\ \\text{N}=0{,}6\\ \\text{mN}$$'},
+
+{tipo:'ver',rot:'De onde vem · superposição 1',
+ dado:'$Q_1=+4$ nC em $(0\\,;\\,0)\\qquad Q_2=-3$ nC em $(3\\,;\\,3)$<br>Distâncias em m, campos em N/C',
+ fala:'Duas cargas, dois campos no mesmo ponto. <small>Arraste $P$: o campo total (preto) é a diagonal do paralelogramo de $\\vec E_1$ e $\\vec E_2$.</small>',
+ fig:{jan:JS,grade:true,ponto:[3,0],arrasta:true,pCor:'ink',
+  extra:function(g){cenaS(g,g.st.p)},
+  leitura:function(st){var E=campos(st.p,S1,S2),s=soma(E[0],E[1]);return[['E₁',par2(E[0])],['E₂',par2(E[1])],['soma',par2(s)],['|E|',fmt(mod(s),1)+' N/C']]}}},
+
+{tipo:'deducao',rot:'De onde vem · superposição 2',
+ dado:'$Q_1=+4$ nC em $(0\\,;\\,0)\\qquad Q_2=-3$ nC em $(3\\,;\\,3)$<br>Ponto $P=(3\\,;\\,0)$, distâncias em m',
+ fala:'A soma que a figura fez em $P$, agora no papel.',
+ fig:{jan:JS,grade:true,extra:function(g){cenaS(g,[3,0],g.st.n>=2);g.ponto(3,0,'ink');g.texto(3,0,'P','ink',15,-6,26)}},
+ linhas:[
+  {eq:'$$E_1=\\frac{9\\cdot4}{3^2}=4\\qquad E_2=\\frac{9\\cdot3}{3^2}=3\\quad\\text{N/C}$$',por:'Cada carga sozinha, a 3 m de $P$. São os módulos lidos na tela anterior.'},
+  {eq:'$$\\vec E_1=(4\\,;\\,0)\\qquad\\vec E_2=(0\\,;\\,3)$$',por:'$\\vec E_1$ foge da carga positiva (para a direita). $\\vec E_2$ vai para a carga negativa (para cima).'},
+  {eq:'$$\\vec E=\\vec E_1+\\vec E_2=(4+0\\,;\\,0+3)=(4\\,;\\,3)$$',por:'Superposição: cada carga cria o seu campo como se a outra não existisse. Somam-se os vetores, componente a componente.'},
+  {eq:'$$|\\vec E|=\\sqrt{4^2+3^2}=5\\ \\text{N/C}$$',por:'Não é $4+3=7$. Módulos só se somam direto quando os vetores têm a mesma direção e sentido.'}],
+ guarda:{nome:'Superposição',tex:'$$\\vec E=\\vec E_1+\\vec E_2+\\dots$$',nota:'Soma vetorial, componente a componente. Vale igual para forças: $\\vec F=\\vec F_1+\\vec F_2+\\dots$'}},
+
+{tipo:'meta',rot:'Teste a dedução',
+ dado:'$Q_1=+4$ nC em $x=0\\qquad Q_2=+1$ nC em $x=3$ m',
+ fala:'Duas cargas positivas. Arraste $P$ até o campo total zerar.',
+ fig:{jan:[-1.5,4.5,-3,3],grade:true,eixos:false,ponto:[1,1.5],arrasta:true,pCor:'ink',
+  extra:function(g){var p=g.st.p;if(Math.hypot(p[0]-2,p[1])<.15){p[0]=2;p[1]=0}
+    var E=campos(p,Z1,Z2);parale(g,p,E[0],E[1],.15,10);
+    carga(g,0,0,1,'+4 nC');carga(g,3,0,1,'+1 nC');
+    if(g.st.fim){g.texto(1,0,'2 m','muted',14,-12,24);g.texto(2.5,0,'1 m','muted',14,-12,24)}},
+  leitura:function(st){var E=campos(st.p,Z1,Z2),s=soma(E[0],E[1]);return[['E₁',par2(E[0])],['E₂',par2(E[1])],['|E| total',fmt(mod(s),1)+' N/C']]}},
+ meta:function(st){return Math.hypot(st.p[0]-2,st.p[1])<.15},
+ porque:'Entre cargas de mesmo sinal os campos são opostos. O empate fica mais perto da carga menor: a 2 m da de 4 nC e a 1 m da de 1 nC.',
+ conta:'$$E_1=\\frac{9\\cdot4}{2^2}=9\\ \\text{N/C}\\ (\\to)\\qquad E_2=\\frac{9\\cdot1}{1^2}=9\\ \\text{N/C}\\ (\\leftarrow)$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4a dos slides',
+ dado:'O campo de uma carga pontual vale $2{,}0$ N/C a $50$ cm dela.$\\quad K=9\\cdot10^{9}$ N·m²/C²',
+ fala:'Qual é o módulo dessa carga?',g2:true,
+ fig:{jan:[-1,4,-1.5,1.5],asp:5/3,eixos:false,extra:function(g){
+    g.linha([[0,-.5],[2.5,-.5]],'muted',1.5,[5,5]);g.texto(1.25,-.5,'r = 0,5 m','muted',14,-30,20);
+    g.seta(2.62,0,3.4,0,'div',4.5);g.texto(2.62,0,'E = 2,0 N/C','div',14,-10,-16);
+    carga(g,0,0,0,g.st.fim?'|q| = 56 pC':'|q| = ?');g.ponto(2.5,0,'ink')}},
+ opcoes:['$56$ pC','$110$ pC','$0{,}56\\ \\mu$C','$7{,}2\\cdot10^{10}$ C'],certa:0,
+ porque:'Isole $|q|$ em $E=K|q|/r^2$. $110$ pC esquece o quadrado do $r$, $0{,}56\\ \\mu$C usa $r$ em cm.',
+ conta:'$$|q|=\\frac{E\\,r^2}{K}=\\frac{2{,}0\\cdot\\overbrace{(0{,}5)^2}^{0{,}25}}{9\\cdot10^{9}}=\\frac{0{,}5}{9}\\cdot10^{-9}\\ \\text{C}$$$$|q|\\approx0{,}056\\cdot10^{-9}\\ \\text{C}=56\\cdot10^{-12}\\ \\text{C}=56\\ \\text{pC}$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4b dos slides',
+ dado:dado4,
+ fala:'Num ponto <b>entre</b> as duas cargas, os campos $\\vec E_1$ e $\\vec E_2$...',
+ fig:{jan:J4,asp:2.5,eixos:false,extra:function(g){eixo4(g);
+    if(g.st.fim){g.seta(45,7,58,7,'grad',3.5);g.texto(45,7,'E₁','grad',14,-6,-8);g.seta(45,-7,62,-7,'rot',3.5);g.texto(45,-7,'E₂','rot',14,-6,22)}
+    g.ponto(45,0,'ink')}},
+ opcoes:['apontam para o mesmo lado e se somam','apontam para lados opostos e podem se cancelar'],certa:0,
+ porque:'$\\vec E_1$ foge da carga positiva (direita) e $\\vec E_2$ vai para a negativa (direita também). Entre cargas de sinais opostos o campo nunca zera.'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4b dos slides',
+ dado:dado4,
+ fala:'Então o campo só pode zerar fora do intervalo. De que lado?',
+ fig:{jan:J4,asp:2.5,eixos:false,extra:function(g){eixo4(g);
+    if(g.st.fim){g.seta(-30,7,-42,7,'grad',3.5);g.texto(-42,7,'E₁','grad',14,-4,-8);g.seta(-30,-7,-18,-7,'rot',3.5);g.texto(-18,-7,'E₂','rot',14,-10,22);g.ponto(-30,0,'ink')}
+    else{g.texto(-30,0,'aqui?','muted',14,-18,-12);g.texto(88,0,'aqui?','muted',14,-18,-28)}}},
+ opcoes:['À esquerda de $q_1$, a carga mais fraca','À direita de $q_2$, a carga mais forte'],certa:0,
+ porque:'Para os módulos empatarem, o ponto tem de ficar mais perto da carga fraca e mais longe da forte. À direita de $q_2$ a carga forte está sempre mais perto e ganha.'},
+
+{tipo:'numero',rot:'Na prova · Atividade 4b dos slides',
+ dado:dado4+'<br>Ponto à esquerda de $q_1$: distância $d$ até $q_1$ e $d+0{,}50$ m até $q_2$.',
+ fala:'Em que $x$ o campo total é zero? <small>Responda em centímetros, com sinal.</small>',
+ fig:{jan:J4,asp:2.5,eixos:false,extra:function(g){eixo4(g);
+    if(g.st.fim){g.ponto(-30,0,'ok');g.texto(-30,0,'x = −30 cm','ok',14,-34,-14);g.linha([[-30,-12],[20,-12]],'muted',1.5,[5,5]);g.texto(-5,-12,'d = 50 cm','muted',13,-30,18)}}},
+ resposta:-30,un:'cm',tol:.5,
+ porque:'Iguale os módulos e tire a raiz dos dois lados. A outra raiz ($x\\approx36{,}7$ cm) cai entre as cargas, onde os campos se somam, e é descartada.',
+ conta:'$$\\frac{K|q_1|}{d^2}=\\frac{K\\cdot4|q_1|}{(d+0{,}50)^2}\\ \\Rightarrow\\ (d+0{,}50)^2=4d^2\\ \\Rightarrow\\ d+0{,}50=2d$$$$d=0{,}50\\ \\text{m}\\qquad x=0{,}20-0{,}50=-0{,}30\\ \\text{m}=-30\\ \\text{cm}$$'},
+
+{tipo:'numero',rot:'Na prova · força resultante (simulação da Atividade 3)',
+ dado:'Em $P$: $\\vec E_1=(4\\,;\\,0)$ e $\\vec E_2=(0\\,;\\,3)$ N/C. Coloco em $P$ uma carga de teste $q=2$ nC.',
+ fala:'Qual é o módulo da força resultante sobre ela? <small>Responda em nanonewtons.</small>',
+ fig:{jan:JS,grade:true,extra:function(g){cenaS(g,[3,0],g.st.fim);g.ponto(3,0,'ink');g.texto(3,0,'q = 2 nC','ink',14,-30,26)}},
+ resposta:10,un:'nN',tol:.05,
+ porque:'Some os campos como vetores e só depois multiplique por $q$. A resultante é a diagonal preta.',
+ conta:'$$\\vec E=(4\\,;\\,3)\\quad\\Rightarrow\\quad|\\vec E|=\\sqrt{16+9}=5\\ \\text{N/C}$$$$F=q\\,|\\vec E|=2\\cdot10^{-9}\\cdot5=10\\cdot10^{-9}\\ \\text{N}=10\\ \\text{nN}$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$Q=2$ nC$\\qquad r=3$ m$\\qquad K=9\\cdot10^{9}$ N·m²/C²',
+ fala:'Qual o módulo do campo elétrico nesse ponto?',
+ resposta:2,un:'N/C',tol:.01,
+ porque:'Campo de carga pontual: $K|Q|$ sobre $r^2$.',
+ conta:'$$E=\\frac{K|Q|}{r^2}=\\frac{9\\cdot10^{9}\\cdot2\\cdot10^{-9}}{3^2}=\\frac{18}{9}=2\\ \\text{N/C}$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'Carga $+Q$ à esquerda, carga $-Q$ à direita. No ponto médio, cada uma sozinha cria um campo de módulo $E_0$.',
+ fala:'Qual é o campo total no ponto médio?',
+ opcoes:['Zero, os dois se cancelam','$2E_0$, apontando para a carga negativa','$2E_0$, apontando para a carga positiva','$E_0$'],certa:1,
+ porque:'O campo da positiva foge dela (para a direita) e o da negativa vai até ela (para a direita também). Mesmo sentido: somam. Cancelar aconteceria com duas cargas iguais de mesmo sinal.',
+ conta:'$$\\vec E=(E_0\\,;\\,0)+(E_0\\,;\\,0)=(2E_0\\,;\\,0)$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$\\vec E_1=(6\\,;\\,0)$ N/C$\\qquad\\vec E_2=(0\\,;\\,-8)$ N/C',
+ fala:'Qual é o módulo do campo total?',
+ resposta:10,un:'N/C',tol:.01,
+ porque:'Soma componente a componente, depois Pitágoras. Somar os módulos direto (14) está errado.',
+ conta:'$$\\vec E=(6\\,;\\,-8)\\qquad|\\vec E|=\\sqrt{6^2+(-8)^2}=\\sqrt{100}=10\\ \\text{N/C}$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'Qual frase sobre o campo elétrico está certa?',
+ opcoes:['É a força por unidade de carga de teste, em N/C (ou V/m)','É a força vezes a carga de teste, em N·C','Seu valor num ponto depende da carga de teste usada','É um escalar, como o potencial'],certa:0,
+ porque:'$\\vec E=\\vec F/q$: dividir pela carga de teste é justamente o que a tira da conta. E é vetor, soma-se por componentes.'}
+]});
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+.vercel
+.env*
+node_modules
+*/estudo.html
+*/estudo-local.html

@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lição</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Motor de lição: uma ideia por tela, figura grande, uma frase, uma ação. */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#16202e; --muted:#566376; --line:#d7deea;
+  --accent:#1c4fd6; --grad:#a85a00; --div:#0a6f82; --rot:#8f2fb0; --ok:#1f8a3b; --bad:#c0392b;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+    --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+  --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--cor:var(--accent)}
+
+/* topo */
+.top{display:flex;align-items:center;gap:1rem;padding:.9rem clamp(16px,3vw,48px)}
+.top .ic{flex:none;border:0;background:none;color:var(--muted);font-size:1.35rem;line-height:1;padding:.3rem .5rem;border-radius:8px}
+.top .ic:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.prog{flex:1;height:14px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:var(--cor);transition:width .35s ease}
+.top .cad{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.3rem .8rem;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.top .cad b{color:var(--cor)}
+.top .seq{flex:none;font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:right}
+.top .seq b{color:var(--ok)}
+
+a.ic{text-decoration:none}
+.volta{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.volta:hover{color:var(--ink)}
+/* palco */
+.stage{min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,5rem);
+  align-items:center;padding:0 clamp(16px,4vw,72px);max-width:1700px;width:100%;margin:0 auto}
+.stage.solo{grid-template-columns:minmax(0,1fr);max-width:900px}
+.figcol{min-width:0;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.figbox{width:min(100%,calc((100dvh - 300px) * var(--asp,1)))}
+canvas.fig{display:block;width:100%;aspect-ratio:var(--asp,1);background:var(--surface);border:2px solid var(--line);border-radius:18px;touch-action:none}
+canvas.fig.drag{cursor:grab}
+.read{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;min-height:2.2rem}
+.read span{font-family:var(--mono);font-size:.85rem;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:.25rem .65rem;color:var(--muted)}
+.read b{font-weight:500;color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:.8rem;width:min(100%,560px);font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.ctl input{flex:1;accent-color:var(--cor);height:28px}
+.ctl output{min-width:4rem;text-align:right;color:var(--ink)}
+
+.panel{min-width:0;display:flex;flex-direction:column;gap:1.1rem;max-height:100%;overflow:auto;padding-block:.5rem}
+.kick{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cor)}
+.fala{font-family:var(--display);font-weight:600;font-size:clamp(1.35rem,1.2vw + .9rem,2.05rem);line-height:1.25;text-wrap:balance}
+.fala small{display:block;font-family:var(--body);font-weight:400;font-size:.62em;color:var(--muted);margin-top:.6rem;line-height:1.4}
+.dado,.conta{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.55rem 1rem;font-size:1.25rem;overflow-x:auto;animation:entra .3s ease}
+.dado span,.conta span{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.dado{border-left:5px solid var(--cor)}
+.conta.ok{border-color:var(--ok)} .conta.bad{border-color:var(--bad)}
+.conta mjx-container[display="true"]{margin:.3em 0 !important;text-align:left !important}
+.ops{display:grid;gap:.65rem}
+.ops.g2{grid-template-columns:1fr 1fr}
+.op{display:flex;align-items:center;gap:.8rem;text-align:left;background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:.7rem 1rem;min-height:56px}
+.op:hover{border-color:color-mix(in srgb,var(--cor) 55%,var(--line))}
+.op .k{flex:none;font-family:var(--mono);font-size:.75rem;color:var(--muted);border:2px solid var(--line);border-radius:7px;width:1.6rem;height:1.6rem;display:grid;place-items:center}
+.op[aria-pressed="true"]{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 14%,var(--surface))}
+.op.certa{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.op.errada{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.op:disabled{cursor:default}
+.num{display:flex;align-items:center;gap:.7rem;font-family:var(--mono)}
+.num input{font:inherit;font-size:1.4rem;width:9rem;padding:.55rem .8rem;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink)}
+.num input:focus{outline:none;border-color:var(--cor)}
+.ded{display:grid;gap:.6rem}
+.ded .ln{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;background:var(--surface);border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.55rem .9rem;animation:entra .3s ease}
+.ded .ln .por{font-size:.82rem;color:var(--muted)}
+.ded .ln.nova{border-color:var(--cor)}
+.ded .eq{overflow-x:auto}
+.ded mjx-container[display="true"]{margin:.25em 0 !important;text-align:left !important}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* barra de baixo */
+.bar{border-top:2px solid var(--line);padding:1rem clamp(16px,4vw,72px);transition:background .2s}
+.bar .in{max-width:1700px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;min-height:64px}
+.bar .fb{flex:1;min-width:0}
+.bar .fb h4{margin:0 0 .15rem;font-family:var(--display);font-size:1.35rem}
+.bar .fb p{margin:0;font-size:1.12rem;line-height:1.4}
+.bar.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg))} .bar.ok h4{color:var(--ok)}
+.bar.bad{background:color-mix(in srgb,var(--bad) 15%,var(--bg))} .bar.bad h4{color:var(--bad)}
+.go{flex:none;margin-left:auto;border:0;border-bottom:4px solid color-mix(in srgb,var(--cor) 60%,#000);background:var(--cor);color:var(--bg);
+  font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;border-radius:14px;padding:.8rem 2.2rem;min-width:190px}
+.go:active{transform:translateY(2px);border-bottom-width:2px}
+.go:disabled{background:color-mix(in srgb,var(--ink) 14%,transparent);border-bottom-color:transparent;color:var(--muted);cursor:default}
+.bar.ok .go{background:var(--ok);border-bottom-color:color-mix(in srgb,var(--ok) 60%,#000)}
+.bar.bad .go{background:var(--bad);border-bottom-color:color-mix(in srgb,var(--bad) 60%,#000)}
+
+/* caderno e fim */
+.gav{position:fixed;inset:0 0 0 auto;width:min(460px,92vw);background:var(--surface);border-left:2px solid var(--line);padding:1.4rem;overflow:auto;z-index:20;transform:translateX(105%);transition:transform .25s}
+.gav.on{transform:none}
+.gav h3,.fim h2{font-family:var(--display);margin:0 0 1rem}
+.fx{border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.5rem .9rem;margin-bottom:.6rem;background:var(--bg)}
+.fx{min-width:0;overflow:hidden}
+.fx mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.fx mjx-container[display="true"]{margin:.35em 0 !important;text-align:left !important}
+.fx .nt{font-size:.92rem;color:var(--muted);line-height:1.35;padding-bottom:.2rem}
+.fx .n{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fim{grid-column:1/-1;max-width:1100px;margin:0 auto;width:100%;max-height:100%;overflow:auto}
+.fim .pl{display:flex;gap:1rem;margin:0 0 1.4rem;flex-wrap:wrap}
+.fim .pl div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.6rem 1.2rem;font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.fim .pl b{display:block;font-family:var(--display);font-size:1.7rem;color:var(--ink)}
+.fim .fxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.7rem}
+.fim .fxs .fx{margin:0;background:var(--surface)}
+
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  .stage{grid-template-columns:minmax(0,1fr);align-items:start;gap:1rem}
+  .figbox{width:min(100%,calc(46dvh * var(--asp,1)))}
+  .bar{position:sticky;bottom:0;background:var(--bg)}
+  .bar .in{flex-direction:column;align-items:stretch;gap:.7rem}
+  .go{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]]},svg:{fontCache:"global"}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body>
+<script>
+/* Motor de lição passo a passo.
+   Uso: Licao({ titulo, cor, proxima, passos:[ ... ] })
+
+   Passo = {
+     tipo: 'ver' | 'meta' | 'escolha' | 'numero' | 'deducao',
+     rot:  rótulo curto acima da frase (opcional),
+     fala: UMA frase (HTML, fórmulas com $...$). <small> para um complemento curto.
+     fig:  figura (opcional, ver abaixo),
+     dado: função ou dados do problema (HTML). OBRIGATÓRIO em toda tela que usa uma função: nunca dependa da tela anterior.
+     porque: uma frase mostrada ao resolver (o motivo, não só "certo"),
+     conta: a conta completa, termo a termo ($$...$$), mostrada grande no painel ao resolver. OBRIGATÓRIO em toda questão de cálculo.
+     guarda: {nome, tex, nota} fórmula que entra no caderno. tex = SÓ a fórmula, curta ($$...$$, sem frases em \text). Palavras vão em nota (texto normal, quebra linha).
+
+     escolha: opcoes:[html], certa: índice, g2:true para duas colunas
+     numero:  resposta: número, tol (padrão 0.01), un: unidade
+     meta:    meta: function(st){ return true quando o aluno atingiu o objetivo mexendo na figura }
+     deducao: linhas:[{eq:'$$...$$', por:'motivo do passo'}]  (aparecem uma por clique)
+   }
+
+   fig = {
+     jan:[x0,x1,y0,y1] janela em coordenadas do mundo (padrão [-3,3,-3,3]), asp: largura/altura (padrão 1),
+     s:(x,y)=>número   campo escalar (mapa de cor + curvas de nível; levels, sColor),
+     f:(x,y)=>[u,v]    campo vetorial em setas (N, fColor),
+     eixos:false para esconder eixos, grade:true,
+     ponto:[x,y] ponto inicial; arrasta:true deixa o aluno mover (fica em st.p),
+     controles:[{k,rot,min,max,passo,v,un}] sliders (valor em st.v[k]),
+     anima:true redesenha a cada quadro (tempo em st.t, segundos),
+     extra:function(g){...} desenho livre por cima,
+     leitura:function(st){ return [[rótulo, valor], ...] } números ao vivo embaixo da figura
+   }
+   g = { c, W, H, T, st, X(x), Y(y), seta(x0,y0,x1,y1,cor,w), ponto(x,y,cor,rotulo), texto(x,y,s,cor,px),
+         linha([[x,y]...],cor,w,traco), curva(fn,cor,w,x0,x1), circ(x,y,rPx,cor,traco,fill), nivel(valor,cor,w) }
+   st = { p:[x,y], v:{}, t, fim (passo resolvido), ok (acertou), sel }
+   cor: nome de token ('ink','muted','accent','grad','div','rot','ok','bad') ou cor CSS. */
+(function(){
+'use strict';
+var T={},L,fila=[],i=0,P,st,raf=0,seq=0,nq=0,nok=0,caderno=[],D={},cv,t0=0,errs=[],soErros=false;
+function chave(){return 'trilha:'+location.pathname.split('/').slice(-2).join('/')}
+var KS=['ink','muted','line','accent','grad','div','rot','surface','ok','bad','bg'];
+function tok(){var cs=getComputedStyle(document.documentElement);KS.forEach(function(k){T[k]=cs.getPropertyValue('--'+k).trim()})}
+function C(k){return T[k]||k}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function fmt(v,d){d=d==null?2:d;var s=(Math.abs(v)<.5*Math.pow(10,-d)?0:v).toFixed(d);return s.replace('-','−').replace('.',',')}
+window.fmt=fmt;
+function mj(e){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([e]).catch(function(){})}
+
+/* ---------- desenho ---------- */
+function grade(F,J){
+  if(F._g&&F._g.s===F.s)return F._g;
+  var nx=60,ny=60,v=[],mn=1e9,mx=-1e9,hx=(J[1]-J[0])/nx,hy=(J[3]-J[2])/ny,a,b,q;
+  for(a=0;a<=nx;a++){v[a]=[];for(b=0;b<=ny;b++){q=F.s(J[0]+a*hx,J[2]+b*hy);v[a][b]=q;if(q<mn)mn=q;if(q>mx)mx=q}}
+  return F._g={s:F.s,v:v,mn:mn,mx:mx,nx:nx,ny:ny,hx:hx,hy:hy};
+}
+function contorno(c,G,J,X,Y,lv){
+  var v=G.v,p,a,b,e;
+  function ed(a0,b0,a1,b1){var A=v[a0][b0],B=v[a1][b1];if((A<lv)!==(B<lv)){var t=(lv-A)/(B-A);
+    p.push([X(J[0]+(a0+t*(a1-a0))*G.hx),Y(J[2]+(b0+t*(b1-b0))*G.hy)])}}
+  c.beginPath();
+  for(a=0;a<G.nx;a++)for(b=0;b<G.ny;b++){p=[];ed(a,b,a+1,b);ed(a+1,b,a+1,b+1);ed(a+1,b+1,a,b+1);ed(a,b+1,a,b);
+    for(e=0;e+1<p.length;e+=2){c.moveTo(p[e][0],p[e][1]);c.lineTo(p[e+1][0],p[e+1][1])}}
+  c.stroke();
+}
+function setaPx(c,x0,y0,x1,y1,w,col,head){
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  var a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);
+  c.lineTo(x1-head*Math.cos(a-.45),y1-head*Math.sin(a-.45));c.lineTo(x1-head*Math.cos(a+.45),y1-head*Math.sin(a+.45));c.closePath();c.fill();
+}
+function desenha(){
+  var F=P&&P.fig;if(!F||!cv)return;
+  var bb=cv.getBoundingClientRect(),W=Math.round(bb.width),H=Math.round(bb.height);if(W<30)return;
+  var dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  var J=F.jan||[-3,3,-3,3];
+  var X=function(x){return (x-J[0])/(J[1]-J[0])*W},Y=function(y){return (J[3]-y)/(J[3]-J[2])*H},a,b,k;
+  var G=F.s?grade(F,J):null;
+  if(G){
+    var col=C(F.sColor||'grad');
+    if(!G.img||G.col!==col){var oc=document.createElement('canvas');oc.width=G.nx+1;oc.height=G.ny+1;var ox=oc.getContext('2d');
+      ox.fillStyle=col;ox.fillRect(0,0,1,1);var rgb=ox.getImageData(0,0,1,1).data,im=ox.createImageData(G.nx+1,G.ny+1),o;
+      for(a=0;a<=G.nx;a++)for(b=0;b<=G.ny;b++){o=((G.ny-b)*(G.nx+1)+a)*4;im.data[o]=rgb[0];im.data[o+1]=rgb[1];im.data[o+2]=rgb[2];
+        im.data[o+3]=255*(.03+.5*(G.v[a][b]-G.mn)/((G.mx-G.mn)||1))}
+      ox.putImageData(im,0,0);G.img=oc;G.col=col}
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(G.img,.5,.5,G.nx,G.ny,0,0,W,H);
+    c.globalAlpha=.8;c.strokeStyle=col;c.lineWidth=1.1;var Lv=F.levels==null?8:F.levels;
+    for(k=1;k<=Lv;k++)contorno(c,G,J,X,Y,G.mn+(G.mx-G.mn)*k/(Lv+1));
+    c.globalAlpha=1;
+  }
+  if(F.grade){c.strokeStyle=C('line');c.lineWidth=1;c.beginPath();
+    for(a=Math.ceil(J[0]);a<=J[1];a++){c.moveTo(X(a),0);c.lineTo(X(a),H)}
+    for(b=Math.ceil(J[2]);b<=J[3];b++){c.moveTo(0,Y(b));c.lineTo(W,Y(b))}c.stroke()}
+  if(F.eixos!==false){c.strokeStyle=C('muted');c.globalAlpha=.55;c.lineWidth=1;c.beginPath();
+    c.moveTo(X(0),0);c.lineTo(X(0),H);c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.stroke();c.globalAlpha=1;
+    c.fillStyle=C('muted');c.font='12px ui-monospace,Menlo,monospace';c.fillText(F.ex||'x',W-14,Y(0)-7);c.fillText(F.ey||'y',X(0)+7,14)}
+  if(F.f){
+    var N=F.N||11,sx=(J[1]-J[0])/N,sy=(J[3]-J[2])/N,pts=[],max=0,cell=Math.min(W,H)/N,fc=C(F.fColor||'ink');
+    for(a=0;a<N;a++)for(b=0;b<N;b++){var x=J[0]+sx*(a+.5),y=J[2]+sy*(b+.5),w=F.f(x,y),mg=Math.hypot(w[0],w[1]);pts.push([x,y,w,mg]);if(mg>max)max=mg}
+    pts.forEach(function(q){if(q[3]<1e-9){c.fillStyle=fc;c.beginPath();c.arc(X(q[0]),Y(q[1]),1.5,0,7);c.fill();return}
+      var kk=Math.sqrt(q[3]/max),Ln=cell*(.28+.62*kk),ux=q[2][0]/q[3],uy=q[2][1]/q[3],cx=X(q[0]),cy=Y(q[1]);
+      c.globalAlpha=.35+.6*kk;setaPx(c,cx-ux*Ln/2,cy+uy*Ln/2,cx+ux*Ln/2,cy-uy*Ln/2,1.5,fc,Math.max(4,cell*.14));c.globalAlpha=1});
+  }
+  var g={c:c,W:W,H:H,T:T,st:st,X:X,Y:Y,
+    seta:function(x0,y0,x1,y1,cor,w){setaPx(c,X(x0),Y(y0),X(x1),Y(y1),w||3,C(cor||'accent'),Math.max(8,(w||3)*3.2))},
+    ponto:function(x,y,cor,rot){c.fillStyle=C(cor||'accent');c.beginPath();c.arc(X(x),Y(y),6,0,7);c.fill();c.strokeStyle=C('surface');c.lineWidth=2;c.stroke();
+      if(rot)g.texto(x,y,rot,cor,15,12,-10)},
+    texto:function(x,y,s,cor,px,dx,dy){c.font='600 '+(px||14)+'px "Space Grotesk",system-ui,sans-serif';var tx=X(x)+(dx||0),ty=Y(y)+(dy||0);
+      c.lineWidth=4;c.strokeStyle=C('surface');c.lineJoin='round';c.strokeText(s,tx,ty);c.fillStyle=C(cor||'ink');c.fillText(s,tx,ty)},
+    linha:function(ps,cor,w,tr){c.strokeStyle=C(cor||'ink');c.lineWidth=w||2;c.setLineDash(tr||[]);c.beginPath();
+      ps.forEach(function(p,n){n?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))});c.stroke();c.setLineDash([])},
+    curva:function(fn,cor,w,x0,x1){var ps=[],n=240;x0=x0==null?J[0]:x0;x1=x1==null?J[1]:x1;for(var q=0;q<=n;q++){var xx=x0+(x1-x0)*q/n;ps.push([xx,fn(xx)])}g.linha(ps,cor,w)},
+    circ:function(x,y,r,cor,tr,fill){c.setLineDash(tr||[]);c.strokeStyle=C(cor||'ink');c.lineWidth=2;c.beginPath();c.arc(X(x),Y(y),r,0,7);
+      if(fill){c.fillStyle=C(fill);c.fill()}c.stroke();c.setLineDash([])},
+    nivel:function(lv,cor,w){if(!G)return;c.strokeStyle=C(cor||'ink');c.lineWidth=w||2.5;contorno(c,G,J,X,Y,lv)}
+  };
+  if(F.extra)F.extra(g);
+  if(st.p&&F.arrasta){c.fillStyle=C('surface');c.strokeStyle=C(F.pCor||'accent');c.lineWidth=4;c.beginPath();c.arc(X(st.p[0]),Y(st.p[1]),8,0,7);c.fill();c.stroke()}
+  if(F.leitura&&D.read){var rs=F.leitura(st)||[];D.read.innerHTML=rs.map(function(r){return '<span>'+r[0]+' <b>'+r[1]+'</b></span>'}).join('')}
+}
+
+/* ---------- fluxo ---------- */
+function barra(estado,tit,txt){
+  D.bar.className='bar'+(estado?' '+estado:'');
+  D.fb.innerHTML=tit?'<h4>'+tit+'</h4>'+(txt?'<p>'+txt+'</p>':''):'';
+  if(tit)mj(D.fb);
+}
+function botao(txt,on,fn){D.go.textContent=txt;D.go.disabled=!on;D.go.onclick=fn}
+function resolve(ok){
+  if(st.fim)return;st.fim=true;st.ok=ok;
+  if(P.tipo!=='ver'&&P.tipo!=='deducao'){nq++;if(ok){nok++;seq++}else{seq=0;var ix=L.passos.indexOf(P);if(ix>=0&&errs.indexOf(ix)<0)errs.push(ix);if(!P._rev)fila.push(Object.assign({},P,{_rev:true}))}}
+  if(P.guarda&&!caderno.some(function(f){return f.nome===P.guarda.nome})){caderno.push(P.guarda);D.cadn.textContent=caderno.length}
+  D.seq.innerHTML=seq>1?'<b>'+seq+'</b> seguidas':'';
+  if(P.tipo==='ver'||P.tipo==='deducao')return;
+  barra(ok?'ok':'bad',ok?(P.meta?'Achou.':'Isso.'):'Quase.',P.porque||'');
+  if(P.conta){var pn=D.stage.querySelector('.panel'),ct=el('div','conta '+(ok?'ok':'bad'),'<span>a conta</span>'+P.conta);pn.appendChild(ct);mj(ct);pn.scrollTop=pn.scrollHeight}
+  botao('Continuar',true,prox);desenha();
+}
+function checaMeta(){if(P.tipo==='meta'&&!st.fim&&P.meta(st))resolve(true)}
+function prox(){i++;mostra()}
+function mostra(){
+  cancelAnimationFrame(raf);
+  D.prog.style.width=(100*i/fila.length)+'%';
+  if(i>=fila.length)return fim();
+  P=fila[i];var F=P.fig;
+  st={p:F&&F.ponto?F.ponto.slice():null,v:{},t:0,fim:false,ok:false,sel:null,n:1};
+  D.stage.innerHTML='';D.stage.className='stage'+(F?'':' solo');cv=null;D.read=null;barra('');
+  if(F){
+    var col=el('div','figcol'),box=el('div','figbox');box.style.setProperty('--asp',F.asp||1);
+    cv=el('canvas','fig'+(F.arrasta?' drag':''));box.appendChild(cv);col.appendChild(box);
+    if(F.leitura){D.read=el('div','read');col.appendChild(D.read)}
+    (F.controles||[]).forEach(function(k){
+      st.v[k.k]=k.v;var r=el('label','ctl','<span>'+k.rot+'</span>'),inp=el('input'),out=el('output');
+      inp.type='range';inp.min=k.min;inp.max=k.max;inp.step=k.passo||1;inp.value=k.v;
+      var sh=function(){out.textContent=fmt(+inp.value,k.d==null?0:k.d)+(k.un||'')};sh();
+      inp.oninput=function(){st.v[k.k]=+inp.value;sh();desenha();checaMeta()};
+      r.appendChild(inp);r.appendChild(out);col.appendChild(r)});
+    if(F.arrasta){var mv=function(e){if(e.type==='pointermove'&&!e.buttons&&e.pointerType==='mouse')return;
+        var b=cv.getBoundingClientRect(),J=F.jan||[-3,3,-3,3];
+        st.p=[Math.max(J[0],Math.min(J[1],J[0]+(e.clientX-b.left)/b.width*(J[1]-J[0]))),Math.max(J[2],Math.min(J[3],J[3]-(e.clientY-b.top)/b.height*(J[3]-J[2])))];
+        desenha();checaMeta()};
+      cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',mv)}
+    D.stage.appendChild(col);
+  }
+  var pn=el('div','panel');D.stage.appendChild(pn);
+  var rot=P.rot||{ver:'Observe',meta:'Mexa na figura',escolha:'Preveja',numero:'Calcule',deducao:'De onde vem'}[P.tipo];
+  pn.appendChild(el('div','kick',(P._rev?'Revisão · ':'')+rot));
+  if(P.dado)pn.appendChild(el('div','dado','<span>dado</span>'+P.dado));
+  pn.appendChild(el('div','fala',P.fala));
+  if(P.tipo==='escolha'){
+    var ops=el('div','ops'+(P.g2?' g2':''));
+    P.opcoes.forEach(function(o,n){var b=el('button','op','<span class="k">'+(n+1)+'</span><span>'+o+'</span>');b.type='button';
+      b.onclick=function(){if(st.fim)return;st.sel=n;[].forEach.call(ops.children,function(ch,j){ch.setAttribute('aria-pressed',j===n?'true':'false')});botao('Conferir',true,conf)};
+      ops.appendChild(b)});
+    var conf=function(){var ok=st.sel===P.certa;[].forEach.call(ops.children,function(ch,j){ch.disabled=true;if(j===P.certa)ch.classList.add('certa');else if(j===st.sel)ch.classList.add('errada')});resolve(ok)};
+    pn.appendChild(ops);botao('Conferir',false,conf);
+  }else if(P.tipo==='numero'){
+    var bx=el('div','num'),inp=el('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='?';inp.autocomplete='off';
+    bx.appendChild(inp);if(P.un)bx.appendChild(el('span',null,P.un));pn.appendChild(bx);
+    var cf=function(){var v=parseFloat(inp.value.replace(',','.').replace('−','-'));if(isNaN(v))return;inp.disabled=true;
+      var ok=Math.abs(v-P.resposta)<=(P.tol==null?.01:P.tol);if(!ok)P._txt=inp.value;resolve(ok);
+      if(!ok)D.fb.querySelector('h4').textContent='Quase. Resposta: '+fmt(P.resposta,P.d==null?(Number.isInteger(P.resposta)?0:2):P.d)+(P.un?' '+P.un:'')};
+    inp.oninput=function(){botao('Conferir',inp.value.trim()!=='',cf)};botao('Conferir',false,cf);
+    setTimeout(function(){inp.focus()},50);
+  }else if(P.tipo==='deducao'){
+    var dd=el('div','ded');pn.appendChild(dd);
+    var poe=function(){var l=P.linhas[st.n-1],ln=el('div','ln nova','<div class="eq">'+l.eq+'</div>'+(l.por?'<div class="por">'+l.por+'</div>':''));
+      [].forEach.call(dd.children,function(ch){ch.classList.remove('nova')});dd.appendChild(ln);mj(ln);pn.scrollTop=pn.scrollHeight;desenha();
+      if(st.n>=P.linhas.length){resolve(true);botao('Continuar',true,prox)}else botao('Próximo passo',true,function(){st.n++;poe()})};
+    poe();
+  }else if(P.tipo==='meta'){
+    botao('Continuar',false,prox);if(P.dica)barra('','',''),D.fb.innerHTML='<p style="color:var(--muted)">'+P.dica+'</p>';
+  }else{botao('Continuar',true,function(){resolve(true);prox()})}
+  mj(pn);
+  desenha();
+  if(F&&F.anima&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t0=performance.now();
+    var lp=function(now){st.t=(now-t0)/1000;desenha();raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)}
+}
+function fxHtml(){return caderno.map(function(f){return '<div class="fx"><div class="n">'+f.nome+'</div>'+f.tex+(f.nota?'<div class="nt">'+f.nota+'</div>':'')+'</div>'}).join('')||'<p style="color:var(--muted)">Vazio por enquanto. As fórmulas entram aqui conforme você as descobre.</p>'}
+function fim(){
+  try{if(location.hash!=='#fim'){var old=JSON.parse(localStorage.getItem(chave())||'null');
+    localStorage.setItem(chave(),JSON.stringify(soErros&&old?Object.assign(old,{err:errs,t:Date.now()}):{ok:nok,q:nq,t:Date.now(),err:errs}))}}catch(e){}
+  cv=null;D.stage.className='stage';barra('');
+  D.stage.innerHTML='<div class="fim"><div class="kick">'+(soErros?'Treino de erros concluído'+(errs.length?' · ainda '+errs.length+' para rever':' · tudo certo agora'):'Lição concluída')+'</div><h2>'+L.titulo+'</h2>'+
+    '<div class="pl"><div><b>'+nok+'/'+nq+'</b>acertos de primeira</div><div><b>'+caderno.length+'</b>fórmulas no caderno</div></div>'+
+    '<div class="fxs">'+fxHtml()+'</div><p><a class="volta" href="../index.html">← Trilha com todas as lições</a></p></div>';
+  mj(D.stage);
+  if(L.proxima)botao('Próxima lição',true,function(){location.href=L.proxima});
+  else botao('Refazer',true,function(){location.reload()});
+}
+window.Licao=function(def){
+  L=def;fila=def.passos.slice();document.title=def.titulo;
+  var app=el('div','app');if(def.cor)app.style.setProperty('--cor','var(--'+def.cor+')');
+  app.innerHTML='<div class="top"><a class="ic" href="../index.html" title="Trilha" aria-label="Voltar para a trilha">⌂</a><button class="ic" id="bk" title="Voltar um passo" aria-label="Voltar um passo">←</button><div class="prog"><i></i></div>'+
+    '<div class="seq"></div><button class="cad" id="cd">Caderno <b>0</b></button></div><div class="stage"></div>'+
+    '<div class="bar"><div class="in"><div class="fb"></div><button class="go"></button></div></div><aside class="gav"></aside>';
+  document.body.appendChild(app);
+  D={stage:app.querySelector('.stage'),bar:app.querySelector('.bar'),fb:app.querySelector('.fb'),go:app.querySelector('.go'),
+     prog:app.querySelector('.prog i'),seq:app.querySelector('.seq'),cadn:app.querySelector('#cd b'),gav:app.querySelector('.gav')};
+  app.querySelector('#bk').onclick=function(){if(i>0){i--;mostra()}};
+  app.querySelector('#cd').onclick=function(){var on=D.gav.classList.toggle('on');if(on){D.gav.innerHTML='<h3>Caderno de fórmulas</h3>'+fxHtml();mj(D.gav)}};
+  D.stage.addEventListener('pointerdown',function(){D.gav.classList.remove('on')});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!D.go.disabled){e.preventDefault();D.go.click()}
+    else if(e.key==='Escape')D.gav.classList.remove('on')
+    else if(P&&P.tipo==='escolha'&&!st.fim&&/^[1-9]$/.test(e.key)){var b=D.stage.querySelectorAll('.op')[+e.key-1];if(b)b.click()}
+  });
+  tok();
+  if(location.hash==='#erros'){try{var o=JSON.parse(localStorage.getItem(chave())||'null'),fe=((o&&o.err)||[]).map(function(x){return def.passos[x]}).filter(Boolean);if(fe.length){fila=fe;soErros=true}}catch(e){}}
+  var h=parseInt(location.hash.slice(1),10);if(h>0&&h<=fila.length)i=h-1;
+  if(location.hash==='#fim'){fila.forEach(function(q){if(q.guarda)caderno.push(q.guarda)});D.cadn.textContent=caderno.length;i=fila.length}
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){tok();desenha()});
+  window.addEventListener('resize',desenha);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(desenha);
+  mostra();
+  if(/^#\d+r$/.test(location.hash)&&P){if(P.tipo==='deducao'){var g=0;while(st.n<P.linhas.length&&g++<50)D.go.click()}else if(P.tipo!=='ver'){nq--;resolve(true)}}
+};
+})();
+
+</script>
+<script>
+// Sem05 · Lição 4 · Energia e trabalho eletrostático
+// Unidades das figuras: posição em m, carga em nC, potencial em V, energia em nJ. Q = +4 nC na origem: V = 36/r, E = 36/r².
+(function(){
+function carga(g,x,y,q,rot,dx,dy){var c=g.c,cor=q>0?'bad':(q<0?'accent':'muted');
+  g.circ(x,y,13,cor,null,cor);
+  c.fillStyle=g.T.surface;c.font='700 18px "Space Grotesk",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(q>0?'+':(q<0?'−':'?'),g.X(x),g.Y(y)+1);c.textAlign='start';c.textBaseline='alphabetic';
+  if(rot)g.texto(x,y,rot,cor,14,dx==null?-rot.length*3.8:dx,dy==null?-22:dy)}
+function Ept(x,y){var r=Math.hypot(x,y),m=36/(r*r);return[m*x/r,m*y/r]}
+var morro=function(x,y){return 36/Math.max(Math.hypot(x,y),.6)};
+var Vex=function(p){return 36/Math.max(.3,Math.hypot(p[0],p[1]))};
+// dois caminhos de A = (1,0), 36 V, até B = (0,2), 18 V
+var A=[1,0],B=[0,2],Cb=[4.5,3],JC=[-1.5,4,-2,3.5];
+function cam1(t){var s=t*(1+Math.PI);if(s<=1)return[1+s,0];var a=(s-1)/2;return[2*Math.cos(a),2*Math.sin(a)]} // reta radial, depois arco na equipotencial
+function cam2(t){var u=1-t;return[u*u*A[0]+2*t*u*Cb[0]+t*t*B[0],u*u*A[1]+2*t*u*Cb[1]+t*t*B[1]]}      // desvio curvo
+// trabalho acumulado somando E·Δl em passos pequenos (q = 1 nC, resultado em nJ)
+function tab(fn){var N=800,P=[fn(0)],W=[0],k,p=P[0],q,E;
+  for(k=1;k<=N;k++){q=fn(k/N);E=Ept((p[0]+q[0])/2,(p[1]+q[1])/2);W.push(W[k-1]+E[0]*(q[0]-p[0])+E[1]*(q[1]-p[1]));P.push(q);p=q}
+  return{P:P,W:W,N:N}}
+var T1=tab(cam1),T2=tab(cam2);
+function caminhos(g,fr,rot){
+  g.linha(T1.P,'accent',2.5);g.linha(T2.P,'div',2.5);
+  g.texto(2.08,.45,'caminho 1','accent',14,0,0);g.texto(2.6,2.1,'caminho 2','div',14,0,0);
+  carga(g,0,0,1,'Q',-5,34);
+  g.ponto(A[0],A[1],'ink');g.texto(A[0],A[1],'A (36 V)','ink',14,-66,22);
+  g.ponto(B[0],B[1],'ink');g.texto(B[0],B[1],'B (18 V)','ink',14,-70,-4);
+  if(fr!=null){var k=Math.round(fr*T1.N),a=T1.P[k],b=T2.P[k];
+    g.circ(a[0],a[1],8,'accent',null,'surface');g.circ(b[0],b[1],8,'div',null,'surface');
+    if(rot&&k>0){g.texto(a[0],a[1],fmt(T1.W[k],1)+' nJ','accent',13,12,24);g.texto(b[0],b[1],fmt(T2.W[k],1)+' nJ','div',13,14,-18)}}
+}
+// carga solta em A andando ao longo de x, com barra de energia
+function solta(g,r){var U=36/r,K=36-U,y=-1.45;
+  carga(g,0,0,1,'Q = +4 nC',-34,36);
+  g.linha([[1,0],[6.4,0]],'muted',1.2,[4,5]);g.ponto(1,0,'ink');g.texto(1,0,'A','ink',14,-5,-14);
+  if(K>.01)g.seta(r+.12,0,r+.12+.22*Math.sqrt(K),0,'accent',4);
+  g.circ(r,0,8,'ink',null,'surface');g.texto(r,0,'q','ink',14,-4,28);
+  var c=g.c,x0=g.X(.4),x1=g.X(6.4),xm=x0+(x1-x0)*U/36,h=18,yy=g.Y(y);
+  c.fillStyle=g.T.grad;c.fillRect(x0,yy,xm-x0,h);c.fillStyle=g.T.accent;c.fillRect(xm,yy,x1-xm,h);
+  g.texto(.4,y,'U = '+fmt(U,1)+' nJ','grad',14,0,-8);if(K>.01)g.texto(6.4,y,'K = '+fmt(K,1)+' nJ','accent',14,-96,36);
+}
+var JSo=[-1,7,-2,2];
+
+Licao({
+titulo:'Energia e trabalho eletrostático',cor:'rot',
+passos:[
+{tipo:'ver',
+ dado:'$Q=+4$ nC no centro, carga de teste $q=+1$ nC. Em $A$, $V_A=36$ V.',
+ fala:'Leve a carga de teste para onde quiser. <small>O número é o trabalho que a força elétrica fez desde $A$. Descer o morro rende trabalho, subir custa.</small>',
+ fig:{s:morro,levels:8,eixos:false,ponto:[2,0],arrasta:true,pCor:'rot',
+  extra:function(g){carga(g,0,0,1,'Q',-5,34);g.ponto(1,0,'ink');g.texto(1,0,'A','ink',15,-5,-14);g.texto(g.st.p[0],g.st.p[1],'q','rot',14,12,-8)},
+  leitura:function(st){var v=Vex(st.p);return[['V em A','36,0 V'],['V onde q está',fmt(v,1)+' V'],['trabalho desde A',fmt(36-v,1)+' nJ']]}}},
+
+{tipo:'escolha',
+ dado:'Carga de teste $q=+1$ nC vai de $A$ até $B$ por dois caminhos.',
+ fala:'Em qual caminho a força elétrica faz mais trabalho?',
+ fig:{jan:JC,s:morro,levels:8,eixos:false,extra:function(g){caminhos(g,g.st.fim?1:null,true)}},
+ opcoes:['No caminho 1, o mais curto','No caminho 2, o mais longo','O mesmo nos dois'],certa:2,
+ porque:'Trabalho não é força vezes comprimento do trajeto. Só conta o pedaço de cada passo na direção da força: o que o desvio ganha descendo a mais, devolve subindo de volta.'},
+
+{tipo:'meta',rot:'De onde vem · 1',
+ dado:'$q=+1$ nC$\\qquad V_A=36$ V$\\qquad V_B=18$ V',
+ fala:'Leve as duas cargas de teste de $A$ até $B$, cada uma pelo seu caminho. <small>Os rótulos somam força vezes passo, pedacinho por pedacinho.</small>',
+ fig:{jan:JC,s:morro,levels:8,eixos:false,controles:[{k:'t',rot:'avanço',min:0,max:100,passo:5,v:0,un:' %'}],
+  extra:function(g){caminhos(g,g.st.v.t/100,true)},
+  leitura:function(st){var k=Math.round(st.v.t/100*T1.N);return[['trabalho no caminho 1',fmt(T1.W[k],1)+' nJ'],['trabalho no caminho 2',fmt(T2.W[k],1)+' nJ']]}},
+ meta:function(st){return st.v.t>=100},
+ porque:'Os dois chegam com 18 nJ. No caminho 1 dá para ver o motivo: o trecho reto desce de 36 V para 18 V, e o arco anda sobre a equipotencial, onde a força é perpendicular ao passo e não trabalha.'},
+
+{tipo:'deducao',rot:'De onde vem · 2',
+ dado:'$q=+1$ nC$\\qquad V_A=36$ V$\\qquad V_B=18$ V<br>Trabalho medido: $18$ nJ nos dois caminhos',
+ fala:'Por que o caminho não importa.',
+ fig:{jan:JC,s:morro,levels:8,eixos:false,extra:function(g){caminhos(g,1,true)}},
+ linhas:[
+  {eq:'$$18\\ \\text{nJ}=\\underbrace{1\\ \\text{nC}}_{q}\\cdot\\big(\\underbrace{36}_{V_A}-\\underbrace{18}_{V_B}\\big)\\ \\text{V}$$',por:'O número medido bate com carga vezes a queda de potencial.'},
+  {eq:'$$W=\\int_A^B\\vec F\\cdot d\\vec l=q\\int_A^B\\vec E\\cdot d\\vec l$$',por:'Trabalho é força vezes passo, somado ao longo do caminho. E a força é $\\vec F=q\\vec E$.'},
+  {eq:'$$\\vec E=-\\nabla V\\quad\\Rightarrow\\quad\\vec E\\cdot d\\vec l=-\\nabla V\\cdot d\\vec l=-dV$$',por:'Da lição do gradiente: $\\nabla V\\cdot\\text{passo}$ é quanto $V$ muda naquele passo.'},
+  {eq:'$$W=-q\\int_A^B dV=-q\\,(V_B-V_A)=q\\,(V_A-V_B)$$',por:'Somar todas as variações de $V$ dá só $V$ final menos $V$ inicial. O caminho sumiu da conta.'}],
+ guarda:{nome:'Trabalho da força elétrica',tex:'$$W=q\\,(V_A-V_B)$$',nota:'De $A$ até $B$. Só depende dos pontos inicial e final, nunca do caminho.'}},
+
+{tipo:'ver',rot:'De onde vem · energia 1',
+ dado:'$Q=+4$ nC, carga de teste $q=+1$ nC solta parada em $A$ ($r=1$ m)',
+ fala:'Deixe o campo empurrar a carga para longe. <small>A energia potencial $U$ cai, a cinética $K$ sobe, e a soma não muda.</small>',
+ fig:{jan:JSo,asp:2,s:morro,levels:8,eixos:false,controles:[{k:'r',rot:'posição r',min:1,max:6,passo:.5,v:1,d:1,un:' m'}],
+  extra:function(g){solta(g,g.st.v.r)},
+  leitura:function(st){var r=st.v.r,U=36/r;return[['V',fmt(U,1)+' V'],['U = q × V',fmt(U,1)+' nJ'],['K',fmt(36-U,1)+' nJ'],['U + K','36,0 nJ']]}}},
+
+{tipo:'deducao',rot:'De onde vem · energia 2',
+ dado:'$q=+1$ nC solta parada em $A$ ($V_A=36$ V). Em $r=2$ m, $V=18$ V.',
+ fala:'O trabalho do campo sai da energia potencial.',
+ fig:{jan:JSo,asp:2,s:morro,levels:8,eixos:false,extra:function(g){solta(g,2)}},
+ linhas:[
+  {eq:'$$\\underbrace{36}_{U_A}+\\underbrace{0}_{K_A}=\\underbrace{18}_{U}+\\underbrace{18}_{K}\\quad\\text{nJ}$$',por:'Leitura do slider em $r=2$ m: a soma continua 36 nJ.'},
+  {eq:'$$U=q\\,V$$',por:'Da definição $V=U/q$. Em $A$: $1\\ \\text{nC}\\cdot36\\ \\text{V}=36$ nJ.'},
+  {eq:'$$\\Delta U=q\\,(V_B-V_A)=-W$$',por:'O campo fez $W=+18$ nJ e a energia potencial caiu 18 nJ. O que um ganha, o outro perde.'},
+  {eq:'$$K_i+U_i=K_f+U_f$$',por:'Esse trabalho vira energia cinética. Com só a força elétrica atuando, $K+U$ se conserva.'}],
+ guarda:{nome:'Energia potencial elétrica',tex:'$$U=q\\,V\\qquad\\Delta U=-W$$',nota:'Energia de uma carga de teste $q$ num ponto de potencial $V$. Entra o sinal de $q$.'}},
+
+{tipo:'escolha',rot:'Energia de um par de cargas',
+ dado:'Carga $q_2$ a uma distância $r$ de $q_1$. Potencial criado por $q_1$ nesse ponto: $V_1=\\dfrac{Kq_1}{r}$',
+ fala:'Qual é a energia potencial do par?',g2:true,
+ fig:{jan:[-3,3,-1.5,1.5],asp:2,eixos:false,extra:function(g){
+    g.linha([[-1.5,-.5],[1.5,-.5]],'muted',1.5,[5,5]);g.texto(0,-.5,'r','muted',15,-4,20);
+    carga(g,-1.5,0,1,'q₁');carga(g,1.5,0,1,'q₂')}},
+ opcoes:['$\\dfrac{Kq_1q_2}{r}$','$\\dfrac{Kq_1q_2}{r^2}$','$\\dfrac{Kq_1}{r}$','$\\dfrac{K(q_1+q_2)}{r}$'],certa:0,
+ porque:'É $U=q_2V_1$. Com $r^2$ embaixo é a força de Coulomb, não a energia.',
+ conta:'$$U=q_2\\,V_1=q_2\\cdot\\frac{Kq_1}{r}=\\frac{Kq_1q_2}{r}$$',
+ guarda:{nome:'Energia de um par',tex:'$$U=\\frac{Kq_1q_2}{r}$$',nota:'Com os sinais: positiva se as cargas se repelem, negativa se se atraem. Zero no infinito.'}},
+
+{tipo:'numero',rot:'Trabalho com sinal',
+ dado:'$q=+2\\ \\mu$C vai de $A$ ($V_A=20$ V) até $B$ ($V_B=50$ V).',
+ fala:'Qual é o trabalho da força elétrica? <small>Em µJ, com sinal.</small>',
+ fig:{s:function(x){return x},levels:7,eixos:false,extra:function(g){
+    g.seta(-1.3,0,1.3,0,'ink',3);g.ponto(-1.5,0,'ink');g.ponto(1.5,0,'ink');
+    g.texto(-1.5,0,'A (20 V)','ink',14,-30,-14);g.texto(1.5,0,'B (50 V)','ink',14,-30,-14);g.texto(0,0,'q = +2 µC','ink',13,-34,24);
+    if(g.st.fim){g.seta(0,1,-1.2,1,'rot',4.5);g.texto(-1.2,1,'força elétrica','rot',14,0,-12)}}},
+ resposta:-60,un:'µJ',tol:.5,
+ porque:'A carga positiva subiu o morro de potencial: a força elétrica aponta contra o movimento, trabalho negativo. A energia potencial aumentou 60 µJ.',
+ conta:'$$W=q\\,(V_A-V_B)=2\\cdot10^{-6}\\cdot(20-50)$$$$W=-60\\cdot10^{-6}\\ \\text{J}=-60\\ \\mu\\text{J}$$'},
+
+{tipo:'numero',rot:'Energia de carga de teste',
+ dado:'$q=+2$ nC é solta parada num ponto com $V=50$ V e passa por um ponto com $V=20$ V. Só a força elétrica atua.',
+ fala:'Qual a energia cinética dela nesse segundo ponto? <small>Em nJ.</small>',
+ fig:{s:function(x){return -x},levels:7,eixos:false,extra:function(g){
+    g.seta(-1.3,0,1.3,0,'ink',3);g.ponto(-1.5,0,'ink');g.ponto(1.5,0,'ink');
+    g.texto(-1.5,0,'50 V, K = 0','ink',14,-40,-14);g.texto(1.5,0,g.st.fim?'20 V, K = 60 nJ':'20 V, K = ?','ink',14,-50,-14)}},
+ resposta:60,un:'nJ',tol:.5,
+ porque:'A energia potencial que a carga perde vira energia cinética.',
+ conta:'$$K_f=\\underbrace{K_i}_{0}+U_i-U_f=q\\,(V_i-V_f)$$$$K_f=2\\cdot10^{-9}\\cdot(50-20)=60\\cdot10^{-9}\\ \\text{J}$$'},
+
+{tipo:'escolha',rot:'Equipotencial',
+ dado:'A carga de teste anda de $C$ até $D$, dois pontos da mesma equipotencial ($V=18$ V).',
+ fala:'Qual é o trabalho da força elétrica nesse trajeto?',g2:true,
+ fig:{s:morro,levels:8,eixos:false,extra:function(g){g.nivel(18,'ink',2.5);
+    carga(g,0,0,1,'Q',-5,34);g.ponto(2,0,'ink');g.texto(2,0,'C','ink',15,10,-8);g.ponto(-1.2,1.6,'ink');g.texto(-1.2,1.6,'D','ink',15,-20,-10);
+    if(g.st.fim){g.seta(1.2,1.6,1.2+.6*.8,1.6+.8*.8,'ink',4);g.texto(1.68,2.24,'E','ink',15,8,0);g.seta(1.2,1.6,1.2-.8*.7,1.6+.6*.7,'accent',4);g.texto(.64,2.02,'passo','accent',14,-46,-6)}}},
+ opcoes:['Zero','Positivo','Negativo','Depende do caminho'],certa:0,
+ porque:'Mesmo potencial no começo e no fim. Sobre a equipotencial $\\vec E$ é perpendicular ao passo, então $\\vec E\\cdot d\\vec l=0$.',
+ conta:'$$W=q\\,(V_C-V_D)=q\\,(18-18)=0$$'},
+
+{tipo:'escolha',rot:'Caráter conservativo',
+ dado:'A carga sai de $A$, dá um passeio qualquer e volta para $A$.',
+ fala:'Qual é o trabalho total da força elétrica?',
+ fig:{jan:JC,s:morro,levels:8,eixos:false,extra:function(g){
+    g.linha(T1.P,'rot',2.5);g.linha(T2.P,'rot',2.5);g.seta(1.5,0,1.75,0,'rot',3);var m=T2.P[380],m2=T2.P[360];g.seta(m[0],m[1],m2[0],m2[1],'rot',3);
+    carga(g,0,0,1,'Q',-5,34);g.ponto(A[0],A[1],'ink');g.texto(A[0],A[1],'A','ink',15,-5,26)}},
+ opcoes:['Zero','Positivo: o campo empurra o tempo todo','Depende do tamanho da volta'],certa:0,
+ porque:'Começo e fim iguais: mesma altura no morro. Força cujo trabalho em qualquer volta fechada é zero se chama conservativa.',
+ conta:'$$W=q\\,(V_A-V_A)=0$$',
+ guarda:{nome:'Campo conservativo',tex:'$$\\oint\\vec E\\cdot d\\vec l=0$$',nota:'Trabalho independe do caminho. Equivale a $\\nabla\\times\\vec E=\\vec 0$ e a existir $V$ com $\\vec E=-\\nabla V$.'}},
+
+{tipo:'escolha',rot:'Caráter conservativo · rotacional',
+ dado:'Semana 4: campo conservativo tem rotacional nulo. Em 2D: $\\ \\text{rot}=\\dfrac{\\partial E_y}{\\partial x}-\\dfrac{\\partial E_x}{\\partial y}$',
+ fala:'Qual destes pode ser um campo eletrostático?',g2:true,
+ fig:{f:function(x,y){return[-y,x]},N:9,fColor:'muted',extra:function(g){
+    g.circ(0,0,(g.X(1.8)-g.X(0)),'rot',[6,5]);g.texto(-2.8,2.6,'campo (−y ; x)','muted',14,0,0);
+    if(g.st.fim)g.texto(-2.8,-2.6,'cada volta daria trabalho de graça','rot',14,0,0)}},
+ opcoes:['$\\vec E=(y\\,;\\,x)$','$\\vec E=(-y\\,;\\,x)$'],certa:0,
+ porque:'No redemoinho $(-y\\,;\\,x)$ a força acompanha a volta inteira e o trabalho num circuito fechado não é zero. Campo eletrostático nunca faz isso. Já $(y\\,;\\,x)$ vem do potencial $V=-xy$.',
+ conta:'$$(y\\,;\\,x):\\ \\frac{\\partial(x)}{\\partial x}-\\frac{\\partial(y)}{\\partial y}=1-1=0$$$$(-y\\,;\\,x):\\ \\frac{\\partial(x)}{\\partial x}-\\frac{\\partial(-y)}{\\partial y}=1-(-1)=2$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides',
+ dado:'Partícula alfa (2 prótons, 2 nêutrons) vem de muito longe contra um núcleo de ouro parado (79 prótons). Ela para a $r_f=9{,}23$ fm do núcleo e volta.',
+ fala:'O que a conservação de energia dá para a energia cinética inicial $K_i$?',g2:true,
+ fig:{jan:[-3,3,-1.5,1.5],asp:2,eixos:false,extra:function(g){
+    g.seta(-2.8,0,-1.6,0,'ink',3);g.texto(-2.8,0,'Kᵢ = ?','ink',14,0,-12);
+    g.linha([[-.3,-.6],[1.6,-.6]],'muted',1.5,[5,5]);g.texto(.65,-.6,'r = 9,23 fm','muted',14,-36,20);
+    g.circ(1.6,0,24,'bad',null,'bad');g.texto(1.6,0,'ouro, +79e','bad',14,-34,-34);
+    g.circ(-.3,0,11,'bad',null,'bad');g.texto(-.3,0,'alfa, +2e (parada)','bad',14,-60,-22)}},
+ opcoes:['$K_i=\\dfrac{Kq_1q_2}{r_f}$','$K_i=\\dfrac{Kq_1q_2}{r_f^2}$','$K_i=0$','$K_i=-\\dfrac{Kq_1q_2}{r_f}$'],certa:0,
+ porque:'Longe, só energia cinética. No ponto de retorno, só potencial. Toda a cinética virou $U$ do par.',
+ conta:'$$\\underbrace{K_i}_{?}+\\underbrace{U_i}_{0\\ (r\\to\\infty)}=\\underbrace{K_f}_{0\\ (\\text{parada})}+\\underbrace{U_f}_{Kq_1q_2/r_f}$$',
+ guarda:{nome:'Conservação de energia',tex:'$$K_i+U_i=K_f+U_f$$',nota:'Só força eletrostática atuando. Muito longe: $U=0$. Parada: $K=0$.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides',
+ dado:'Alfa: 2 prótons e 2 nêutrons. Ouro: 79 prótons.$\\quad e=1{,}602\\cdot10^{-19}$ C',
+ fala:'Quais são as cargas $q_1$ (alfa) e $q_2$ (ouro)?',
+ opcoes:['$3{,}2\\cdot10^{-19}$ C e $1{,}27\\cdot10^{-17}$ C','$1{,}6\\cdot10^{-19}$ C e $1{,}27\\cdot10^{-17}$ C','$6{,}4\\cdot10^{-19}$ C e $1{,}27\\cdot10^{-17}$ C','$3{,}2\\cdot10^{-19}$ C e $1{,}27\\cdot10^{-19}$ C'],certa:0,
+ porque:'Só os prótons têm carga, cada um $+e$. Nêutrons não entram na conta.',
+ conta:'$$q_1=2e=2\\cdot1{,}602\\cdot10^{-19}=3{,}204\\cdot10^{-19}\\ \\text{C}$$$$q_2=79e=79\\cdot1{,}602\\cdot10^{-19}=126{,}6\\cdot10^{-19}=1{,}266\\cdot10^{-17}\\ \\text{C}$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides',
+ dado:'$q_1=3{,}204\\cdot10^{-19}$ C$\\quad q_2=1{,}266\\cdot10^{-17}$ C$\\quad r_f=9{,}23\\cdot10^{-15}$ m$\\quad K=9\\cdot10^{9}$ N·m²/C²',
+ fala:'Quanto vale $K_i=\\dfrac{Kq_1q_2}{r_f}$?',g2:true,
+ opcoes:['$3{,}95\\cdot10^{-12}$ J','$3{,}65\\cdot10^{-26}$ J','$4{,}3\\cdot10^{2}$ J','$3{,}95\\cdot10^{-15}$ J'],certa:0,
+ porque:'Confira pela potência de 10: $9-19-17+15=-12$. $3{,}65\\cdot10^{-26}$ esquece de dividir por $r_f$, $4{,}3\\cdot10^{2}$ divide por $r_f^2$ (isso é a força, em N), e $10^{-15}$ erra o femto.',
+ conta:'$$K_i=\\frac{9\\cdot10^{9}\\cdot3{,}204\\cdot10^{-19}\\cdot1{,}266\\cdot10^{-17}}{9{,}23\\cdot10^{-15}}=\\frac{3{,}65\\cdot10^{-26}}{9{,}23\\cdot10^{-15}}\\approx3{,}95\\cdot10^{-12}\\ \\text{J}$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$q=2\\ \\mu$C vai de $A$ ($V_A=100$ V) até $B$ ($V_B=40$ V).',
+ fala:'Qual o trabalho da força elétrica? <small>Em µJ.</small>',
+ resposta:120,un:'µJ',tol:.5,
+ porque:'Carga vezes potencial inicial menos potencial final.',
+ conta:'$$W=q\\,(V_A-V_B)=2\\cdot10^{-6}\\cdot(100-40)$$$$W=120\\cdot10^{-6}\\ \\text{J}=120\\ \\mu\\text{J}$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'Carga de teste $q=-3$ nC num ponto onde $V=12$ V.',
+ fala:'Qual é a energia potencial dela? <small>Em nJ, com sinal.</small>',
+ resposta:-36,un:'nJ',tol:.5,
+ porque:'O sinal da carga entra na conta: carga negativa em potencial positivo tem energia negativa.',
+ conta:'$$U=q\\,V=(-3\\cdot10^{-9})\\cdot12=-36\\cdot10^{-9}\\ \\text{J}=-36\\ \\text{nJ}$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'A força elétrica fez um trabalho de $+5$ J sobre uma carga.',
+ fala:'Quanto variou a energia potencial elétrica dela?',g2:true,
+ opcoes:['$-5$ J','$+5$ J','Zero','Depende do caminho'],certa:0,
+ porque:'Para força conservativa, a variação da energia potencial é o negativo do trabalho.',
+ conta:'$$\\Delta U=-W=-5\\ \\text{J}$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'Três caminhos ligam $A$ a $B$, com 1 m, 2 m e 5 m. No de 1 m a força eletrostática faz 6 J de trabalho.',
+ fala:'Quanto ela faz no caminho de 5 m?',g2:true,
+ opcoes:['$6$ J','$30$ J','$1{,}2$ J','Não dá para saber'],certa:0,
+ porque:'Campo eletrostático é conservativo (rotacional nulo): o trabalho só depende de $V_A$ e $V_B$, que são os mesmos nos três caminhos.',
+ conta:'$$W=q\\,(V_A-V_B)\\ \\text{nos três caminhos}=6\\ \\text{J}$$'}
+]});
+})();
+
+</script>
+</body>
+</html>

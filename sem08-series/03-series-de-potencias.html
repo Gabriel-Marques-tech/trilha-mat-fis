@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lição</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Motor de lição: uma ideia por tela, figura grande, uma frase, uma ação. */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#16202e; --muted:#566376; --line:#d7deea;
+  --accent:#1c4fd6; --grad:#a85a00; --div:#0a6f82; --rot:#8f2fb0; --ok:#1f8a3b; --bad:#c0392b;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+    --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+  --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--cor:var(--accent)}
+
+/* topo */
+.top{display:flex;align-items:center;gap:1rem;padding:.9rem clamp(16px,3vw,48px)}
+.top .ic{flex:none;border:0;background:none;color:var(--muted);font-size:1.35rem;line-height:1;padding:.3rem .5rem;border-radius:8px}
+.top .ic:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.prog{flex:1;height:14px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:var(--cor);transition:width .35s ease}
+.top .cad{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.3rem .8rem;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.top .cad b{color:var(--cor)}
+.top .seq{flex:none;font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:right}
+.top .seq b{color:var(--ok)}
+
+a.ic{text-decoration:none}
+.volta{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.volta:hover{color:var(--ink)}
+/* palco */
+.stage{min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,5rem);
+  align-items:center;padding:0 clamp(16px,4vw,72px);max-width:1700px;width:100%;margin:0 auto}
+.stage.solo{grid-template-columns:minmax(0,1fr);max-width:900px}
+.figcol{min-width:0;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.figbox{width:min(100%,calc((100dvh - 300px) * var(--asp,1)))}
+canvas.fig{display:block;width:100%;aspect-ratio:var(--asp,1);background:var(--surface);border:2px solid var(--line);border-radius:18px;touch-action:none}
+canvas.fig.drag{cursor:grab}
+.read{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;min-height:2.2rem}
+.read span{font-family:var(--mono);font-size:.85rem;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:.25rem .65rem;color:var(--muted)}
+.read b{font-weight:500;color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:.8rem;width:min(100%,560px);font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.ctl input{flex:1;accent-color:var(--cor);height:28px}
+.ctl output{min-width:4rem;text-align:right;color:var(--ink)}
+
+.panel{min-width:0;display:flex;flex-direction:column;gap:1.1rem;max-height:100%;overflow:auto;padding-block:.5rem}
+.kick{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cor)}
+.fala{font-family:var(--display);font-weight:600;font-size:clamp(1.35rem,1.2vw + .9rem,2.05rem);line-height:1.25;text-wrap:balance}
+.fala small{display:block;font-family:var(--body);font-weight:400;font-size:.62em;color:var(--muted);margin-top:.6rem;line-height:1.4}
+.dado,.conta{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.55rem 1rem;font-size:1.25rem;overflow-x:auto;animation:entra .3s ease}
+.dado span,.conta span{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.dado{border-left:5px solid var(--cor)}
+.conta.ok{border-color:var(--ok)} .conta.bad{border-color:var(--bad)}
+.conta mjx-container[display="true"]{margin:.3em 0 !important;text-align:left !important}
+.ops{display:grid;gap:.65rem}
+.ops.g2{grid-template-columns:1fr 1fr}
+.op{display:flex;align-items:center;gap:.8rem;text-align:left;background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:.7rem 1rem;min-height:56px}
+.op:hover{border-color:color-mix(in srgb,var(--cor) 55%,var(--line))}
+.op .k{flex:none;font-family:var(--mono);font-size:.75rem;color:var(--muted);border:2px solid var(--line);border-radius:7px;width:1.6rem;height:1.6rem;display:grid;place-items:center}
+.op[aria-pressed="true"]{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 14%,var(--surface))}
+.op.certa{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.op.errada{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.op:disabled{cursor:default}
+.num{display:flex;align-items:center;gap:.7rem;font-family:var(--mono)}
+.num input{font:inherit;font-size:1.4rem;width:9rem;padding:.55rem .8rem;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink)}
+.num input:focus{outline:none;border-color:var(--cor)}
+.ded{display:grid;gap:.6rem}
+.ded .ln{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;background:var(--surface);border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.55rem .9rem;animation:entra .3s ease}
+.ded .ln .por{font-size:.82rem;color:var(--muted)}
+.ded .ln.nova{border-color:var(--cor)}
+.ded .eq{overflow-x:auto}
+.ded mjx-container[display="true"]{margin:.25em 0 !important;text-align:left !important}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* barra de baixo */
+.bar{border-top:2px solid var(--line);padding:1rem clamp(16px,4vw,72px);transition:background .2s}
+.bar .in{max-width:1700px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;min-height:64px}
+.bar .fb{flex:1;min-width:0}
+.bar .fb h4{margin:0 0 .15rem;font-family:var(--display);font-size:1.35rem}
+.bar .fb p{margin:0;font-size:1.12rem;line-height:1.4}
+.bar.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg))} .bar.ok h4{color:var(--ok)}
+.bar.bad{background:color-mix(in srgb,var(--bad) 15%,var(--bg))} .bar.bad h4{color:var(--bad)}
+.go{flex:none;margin-left:auto;border:0;border-bottom:4px solid color-mix(in srgb,var(--cor) 60%,#000);background:var(--cor);color:var(--bg);
+  font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;border-radius:14px;padding:.8rem 2.2rem;min-width:190px}
+.go:active{transform:translateY(2px);border-bottom-width:2px}
+.go:disabled{background:color-mix(in srgb,var(--ink) 14%,transparent);border-bottom-color:transparent;color:var(--muted);cursor:default}
+.bar.ok .go{background:var(--ok);border-bottom-color:color-mix(in srgb,var(--ok) 60%,#000)}
+.bar.bad .go{background:var(--bad);border-bottom-color:color-mix(in srgb,var(--bad) 60%,#000)}
+
+/* caderno e fim */
+.gav{position:fixed;inset:0 0 0 auto;width:min(460px,92vw);background:var(--surface);border-left:2px solid var(--line);padding:1.4rem;overflow:auto;z-index:20;transform:translateX(105%);transition:transform .25s}
+.gav.on{transform:none}
+.gav h3,.fim h2{font-family:var(--display);margin:0 0 1rem}
+.fx{border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.5rem .9rem;margin-bottom:.6rem;background:var(--bg)}
+.fx{min-width:0;overflow:hidden}
+.fx mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.fx mjx-container[display="true"]{margin:.35em 0 !important;text-align:left !important}
+.fx .nt{font-size:.92rem;color:var(--muted);line-height:1.35;padding-bottom:.2rem}
+.fx .n{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fim{grid-column:1/-1;max-width:1100px;margin:0 auto;width:100%;max-height:100%;overflow:auto}
+.fim .pl{display:flex;gap:1rem;margin:0 0 1.4rem;flex-wrap:wrap}
+.fim .pl div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.6rem 1.2rem;font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.fim .pl b{display:block;font-family:var(--display);font-size:1.7rem;color:var(--ink)}
+.fim .fxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.7rem}
+.fim .fxs .fx{margin:0;background:var(--surface)}
+
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  .stage{grid-template-columns:minmax(0,1fr);align-items:start;gap:1rem}
+  .figbox{width:min(100%,calc(46dvh * var(--asp,1)))}
+  .bar{position:sticky;bottom:0;background:var(--bg)}
+  .bar .in{flex-direction:column;align-items:stretch;gap:.7rem}
+  .go{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]]},svg:{fontCache:"global"}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body>
+<script>
+/* Motor de lição passo a passo.
+   Uso: Licao({ titulo, cor, proxima, passos:[ ... ] })
+
+   Passo = {
+     tipo: 'ver' | 'meta' | 'escolha' | 'numero' | 'deducao',
+     rot:  rótulo curto acima da frase (opcional),
+     fala: UMA frase (HTML, fórmulas com $...$). <small> para um complemento curto.
+     fig:  figura (opcional, ver abaixo),
+     dado: função ou dados do problema (HTML). OBRIGATÓRIO em toda tela que usa uma função: nunca dependa da tela anterior.
+     porque: uma frase mostrada ao resolver (o motivo, não só "certo"),
+     conta: a conta completa, termo a termo ($$...$$), mostrada grande no painel ao resolver. OBRIGATÓRIO em toda questão de cálculo.
+     guarda: {nome, tex, nota} fórmula que entra no caderno. tex = SÓ a fórmula, curta ($$...$$, sem frases em \text). Palavras vão em nota (texto normal, quebra linha).
+
+     escolha: opcoes:[html], certa: índice, g2:true para duas colunas
+     numero:  resposta: número, tol (padrão 0.01), un: unidade
+     meta:    meta: function(st){ return true quando o aluno atingiu o objetivo mexendo na figura }
+     deducao: linhas:[{eq:'$$...$$', por:'motivo do passo'}]  (aparecem uma por clique)
+   }
+
+   fig = {
+     jan:[x0,x1,y0,y1] janela em coordenadas do mundo (padrão [-3,3,-3,3]), asp: largura/altura (padrão 1),
+     s:(x,y)=>número   campo escalar (mapa de cor + curvas de nível; levels, sColor),
+     f:(x,y)=>[u,v]    campo vetorial em setas (N, fColor),
+     eixos:false para esconder eixos, grade:true,
+     ponto:[x,y] ponto inicial; arrasta:true deixa o aluno mover (fica em st.p),
+     controles:[{k,rot,min,max,passo,v,un}] sliders (valor em st.v[k]),
+     anima:true redesenha a cada quadro (tempo em st.t, segundos),
+     extra:function(g){...} desenho livre por cima,
+     leitura:function(st){ return [[rótulo, valor], ...] } números ao vivo embaixo da figura
+   }
+   g = { c, W, H, T, st, X(x), Y(y), seta(x0,y0,x1,y1,cor,w), ponto(x,y,cor,rotulo), texto(x,y,s,cor,px),
+         linha([[x,y]...],cor,w,traco), curva(fn,cor,w,x0,x1), circ(x,y,rPx,cor,traco,fill), nivel(valor,cor,w) }
+   st = { p:[x,y], v:{}, t, fim (passo resolvido), ok (acertou), sel }
+   cor: nome de token ('ink','muted','accent','grad','div','rot','ok','bad') ou cor CSS. */
+(function(){
+'use strict';
+var T={},L,fila=[],i=0,P,st,raf=0,seq=0,nq=0,nok=0,caderno=[],D={},cv,t0=0,errs=[],soErros=false;
+function chave(){return 'trilha:'+location.pathname.split('/').slice(-2).join('/')}
+var KS=['ink','muted','line','accent','grad','div','rot','surface','ok','bad','bg'];
+function tok(){var cs=getComputedStyle(document.documentElement);KS.forEach(function(k){T[k]=cs.getPropertyValue('--'+k).trim()})}
+function C(k){return T[k]||k}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function fmt(v,d){d=d==null?2:d;var s=(Math.abs(v)<.5*Math.pow(10,-d)?0:v).toFixed(d);return s.replace('-','−').replace('.',',')}
+window.fmt=fmt;
+function mj(e){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([e]).catch(function(){})}
+
+/* ---------- desenho ---------- */
+function grade(F,J){
+  if(F._g&&F._g.s===F.s)return F._g;
+  var nx=60,ny=60,v=[],mn=1e9,mx=-1e9,hx=(J[1]-J[0])/nx,hy=(J[3]-J[2])/ny,a,b,q;
+  for(a=0;a<=nx;a++){v[a]=[];for(b=0;b<=ny;b++){q=F.s(J[0]+a*hx,J[2]+b*hy);v[a][b]=q;if(q<mn)mn=q;if(q>mx)mx=q}}
+  return F._g={s:F.s,v:v,mn:mn,mx:mx,nx:nx,ny:ny,hx:hx,hy:hy};
+}
+function contorno(c,G,J,X,Y,lv){
+  var v=G.v,p,a,b,e;
+  function ed(a0,b0,a1,b1){var A=v[a0][b0],B=v[a1][b1];if((A<lv)!==(B<lv)){var t=(lv-A)/(B-A);
+    p.push([X(J[0]+(a0+t*(a1-a0))*G.hx),Y(J[2]+(b0+t*(b1-b0))*G.hy)])}}
+  c.beginPath();
+  for(a=0;a<G.nx;a++)for(b=0;b<G.ny;b++){p=[];ed(a,b,a+1,b);ed(a+1,b,a+1,b+1);ed(a+1,b+1,a,b+1);ed(a,b+1,a,b);
+    for(e=0;e+1<p.length;e+=2){c.moveTo(p[e][0],p[e][1]);c.lineTo(p[e+1][0],p[e+1][1])}}
+  c.stroke();
+}
+function setaPx(c,x0,y0,x1,y1,w,col,head){
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  var a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);
+  c.lineTo(x1-head*Math.cos(a-.45),y1-head*Math.sin(a-.45));c.lineTo(x1-head*Math.cos(a+.45),y1-head*Math.sin(a+.45));c.closePath();c.fill();
+}
+function desenha(){
+  var F=P&&P.fig;if(!F||!cv)return;
+  var bb=cv.getBoundingClientRect(),W=Math.round(bb.width),H=Math.round(bb.height);if(W<30)return;
+  var dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  var J=F.jan||[-3,3,-3,3];
+  var X=function(x){return (x-J[0])/(J[1]-J[0])*W},Y=function(y){return (J[3]-y)/(J[3]-J[2])*H},a,b,k;
+  var G=F.s?grade(F,J):null;
+  if(G){
+    var col=C(F.sColor||'grad');
+    if(!G.img||G.col!==col){var oc=document.createElement('canvas');oc.width=G.nx+1;oc.height=G.ny+1;var ox=oc.getContext('2d');
+      ox.fillStyle=col;ox.fillRect(0,0,1,1);var rgb=ox.getImageData(0,0,1,1).data,im=ox.createImageData(G.nx+1,G.ny+1),o;
+      for(a=0;a<=G.nx;a++)for(b=0;b<=G.ny;b++){o=((G.ny-b)*(G.nx+1)+a)*4;im.data[o]=rgb[0];im.data[o+1]=rgb[1];im.data[o+2]=rgb[2];
+        im.data[o+3]=255*(.03+.5*(G.v[a][b]-G.mn)/((G.mx-G.mn)||1))}
+      ox.putImageData(im,0,0);G.img=oc;G.col=col}
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(G.img,.5,.5,G.nx,G.ny,0,0,W,H);
+    c.globalAlpha=.8;c.strokeStyle=col;c.lineWidth=1.1;var Lv=F.levels==null?8:F.levels;
+    for(k=1;k<=Lv;k++)contorno(c,G,J,X,Y,G.mn+(G.mx-G.mn)*k/(Lv+1));
+    c.globalAlpha=1;
+  }
+  if(F.grade){c.strokeStyle=C('line');c.lineWidth=1;c.beginPath();
+    for(a=Math.ceil(J[0]);a<=J[1];a++){c.moveTo(X(a),0);c.lineTo(X(a),H)}
+    for(b=Math.ceil(J[2]);b<=J[3];b++){c.moveTo(0,Y(b));c.lineTo(W,Y(b))}c.stroke()}
+  if(F.eixos!==false){c.strokeStyle=C('muted');c.globalAlpha=.55;c.lineWidth=1;c.beginPath();
+    c.moveTo(X(0),0);c.lineTo(X(0),H);c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.stroke();c.globalAlpha=1;
+    c.fillStyle=C('muted');c.font='12px ui-monospace,Menlo,monospace';c.fillText(F.ex||'x',W-14,Y(0)-7);c.fillText(F.ey||'y',X(0)+7,14)}
+  if(F.f){
+    var N=F.N||11,sx=(J[1]-J[0])/N,sy=(J[3]-J[2])/N,pts=[],max=0,cell=Math.min(W,H)/N,fc=C(F.fColor||'ink');
+    for(a=0;a<N;a++)for(b=0;b<N;b++){var x=J[0]+sx*(a+.5),y=J[2]+sy*(b+.5),w=F.f(x,y),mg=Math.hypot(w[0],w[1]);pts.push([x,y,w,mg]);if(mg>max)max=mg}
+    pts.forEach(function(q){if(q[3]<1e-9){c.fillStyle=fc;c.beginPath();c.arc(X(q[0]),Y(q[1]),1.5,0,7);c.fill();return}
+      var kk=Math.sqrt(q[3]/max),Ln=cell*(.28+.62*kk),ux=q[2][0]/q[3],uy=q[2][1]/q[3],cx=X(q[0]),cy=Y(q[1]);
+      c.globalAlpha=.35+.6*kk;setaPx(c,cx-ux*Ln/2,cy+uy*Ln/2,cx+ux*Ln/2,cy-uy*Ln/2,1.5,fc,Math.max(4,cell*.14));c.globalAlpha=1});
+  }
+  var g={c:c,W:W,H:H,T:T,st:st,X:X,Y:Y,
+    seta:function(x0,y0,x1,y1,cor,w){setaPx(c,X(x0),Y(y0),X(x1),Y(y1),w||3,C(cor||'accent'),Math.max(8,(w||3)*3.2))},
+    ponto:function(x,y,cor,rot){c.fillStyle=C(cor||'accent');c.beginPath();c.arc(X(x),Y(y),6,0,7);c.fill();c.strokeStyle=C('surface');c.lineWidth=2;c.stroke();
+      if(rot)g.texto(x,y,rot,cor,15,12,-10)},
+    texto:function(x,y,s,cor,px,dx,dy){c.font='600 '+(px||14)+'px "Space Grotesk",system-ui,sans-serif';var tx=X(x)+(dx||0),ty=Y(y)+(dy||0);
+      c.lineWidth=4;c.strokeStyle=C('surface');c.lineJoin='round';c.strokeText(s,tx,ty);c.fillStyle=C(cor||'ink');c.fillText(s,tx,ty)},
+    linha:function(ps,cor,w,tr){c.strokeStyle=C(cor||'ink');c.lineWidth=w||2;c.setLineDash(tr||[]);c.beginPath();
+      ps.forEach(function(p,n){n?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))});c.stroke();c.setLineDash([])},
+    curva:function(fn,cor,w,x0,x1){var ps=[],n=240;x0=x0==null?J[0]:x0;x1=x1==null?J[1]:x1;for(var q=0;q<=n;q++){var xx=x0+(x1-x0)*q/n;ps.push([xx,fn(xx)])}g.linha(ps,cor,w)},
+    circ:function(x,y,r,cor,tr,fill){c.setLineDash(tr||[]);c.strokeStyle=C(cor||'ink');c.lineWidth=2;c.beginPath();c.arc(X(x),Y(y),r,0,7);
+      if(fill){c.fillStyle=C(fill);c.fill()}c.stroke();c.setLineDash([])},
+    nivel:function(lv,cor,w){if(!G)return;c.strokeStyle=C(cor||'ink');c.lineWidth=w||2.5;contorno(c,G,J,X,Y,lv)}
+  };
+  if(F.extra)F.extra(g);
+  if(st.p&&F.arrasta){c.fillStyle=C('surface');c.strokeStyle=C(F.pCor||'accent');c.lineWidth=4;c.beginPath();c.arc(X(st.p[0]),Y(st.p[1]),8,0,7);c.fill();c.stroke()}
+  if(F.leitura&&D.read){var rs=F.leitura(st)||[];D.read.innerHTML=rs.map(function(r){return '<span>'+r[0]+' <b>'+r[1]+'</b></span>'}).join('')}
+}
+
+/* ---------- fluxo ---------- */
+function barra(estado,tit,txt){
+  D.bar.className='bar'+(estado?' '+estado:'');
+  D.fb.innerHTML=tit?'<h4>'+tit+'</h4>'+(txt?'<p>'+txt+'</p>':''):'';
+  if(tit)mj(D.fb);
+}
+function botao(txt,on,fn){D.go.textContent=txt;D.go.disabled=!on;D.go.onclick=fn}
+function resolve(ok){
+  if(st.fim)return;st.fim=true;st.ok=ok;
+  if(P.tipo!=='ver'&&P.tipo!=='deducao'){nq++;if(ok){nok++;seq++}else{seq=0;var ix=L.passos.indexOf(P);if(ix>=0&&errs.indexOf(ix)<0)errs.push(ix);if(!P._rev)fila.push(Object.assign({},P,{_rev:true}))}}
+  if(P.guarda&&!caderno.some(function(f){return f.nome===P.guarda.nome})){caderno.push(P.guarda);D.cadn.textContent=caderno.length}
+  D.seq.innerHTML=seq>1?'<b>'+seq+'</b> seguidas':'';
+  if(P.tipo==='ver'||P.tipo==='deducao')return;
+  barra(ok?'ok':'bad',ok?(P.meta?'Achou.':'Isso.'):'Quase.',P.porque||'');
+  if(P.conta){var pn=D.stage.querySelector('.panel'),ct=el('div','conta '+(ok?'ok':'bad'),'<span>a conta</span>'+P.conta);pn.appendChild(ct);mj(ct);pn.scrollTop=pn.scrollHeight}
+  botao('Continuar',true,prox);desenha();
+}
+function checaMeta(){if(P.tipo==='meta'&&!st.fim&&P.meta(st))resolve(true)}
+function prox(){i++;mostra()}
+function mostra(){
+  cancelAnimationFrame(raf);
+  D.prog.style.width=(100*i/fila.length)+'%';
+  if(i>=fila.length)return fim();
+  P=fila[i];var F=P.fig;
+  st={p:F&&F.ponto?F.ponto.slice():null,v:{},t:0,fim:false,ok:false,sel:null,n:1};
+  D.stage.innerHTML='';D.stage.className='stage'+(F?'':' solo');cv=null;D.read=null;barra('');
+  if(F){
+    var col=el('div','figcol'),box=el('div','figbox');box.style.setProperty('--asp',F.asp||1);
+    cv=el('canvas','fig'+(F.arrasta?' drag':''));box.appendChild(cv);col.appendChild(box);
+    if(F.leitura){D.read=el('div','read');col.appendChild(D.read)}
+    (F.controles||[]).forEach(function(k){
+      st.v[k.k]=k.v;var r=el('label','ctl','<span>'+k.rot+'</span>'),inp=el('input'),out=el('output');
+      inp.type='range';inp.min=k.min;inp.max=k.max;inp.step=k.passo||1;inp.value=k.v;
+      var sh=function(){out.textContent=fmt(+inp.value,k.d==null?0:k.d)+(k.un||'')};sh();
+      inp.oninput=function(){st.v[k.k]=+inp.value;sh();desenha();checaMeta()};
+      r.appendChild(inp);r.appendChild(out);col.appendChild(r)});
+    if(F.arrasta){var mv=function(e){if(e.type==='pointermove'&&!e.buttons&&e.pointerType==='mouse')return;
+        var b=cv.getBoundingClientRect(),J=F.jan||[-3,3,-3,3];
+        st.p=[Math.max(J[0],Math.min(J[1],J[0]+(e.clientX-b.left)/b.width*(J[1]-J[0]))),Math.max(J[2],Math.min(J[3],J[3]-(e.clientY-b.top)/b.height*(J[3]-J[2])))];
+        desenha();checaMeta()};
+      cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',mv)}
+    D.stage.appendChild(col);
+  }
+  var pn=el('div','panel');D.stage.appendChild(pn);
+  var rot=P.rot||{ver:'Observe',meta:'Mexa na figura',escolha:'Preveja',numero:'Calcule',deducao:'De onde vem'}[P.tipo];
+  pn.appendChild(el('div','kick',(P._rev?'Revisão · ':'')+rot));
+  if(P.dado)pn.appendChild(el('div','dado','<span>dado</span>'+P.dado));
+  pn.appendChild(el('div','fala',P.fala));
+  if(P.tipo==='escolha'){
+    var ops=el('div','ops'+(P.g2?' g2':''));
+    P.opcoes.forEach(function(o,n){var b=el('button','op','<span class="k">'+(n+1)+'</span><span>'+o+'</span>');b.type='button';
+      b.onclick=function(){if(st.fim)return;st.sel=n;[].forEach.call(ops.children,function(ch,j){ch.setAttribute('aria-pressed',j===n?'true':'false')});botao('Conferir',true,conf)};
+      ops.appendChild(b)});
+    var conf=function(){var ok=st.sel===P.certa;[].forEach.call(ops.children,function(ch,j){ch.disabled=true;if(j===P.certa)ch.classList.add('certa');else if(j===st.sel)ch.classList.add('errada')});resolve(ok)};
+    pn.appendChild(ops);botao('Conferir',false,conf);
+  }else if(P.tipo==='numero'){
+    var bx=el('div','num'),inp=el('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='?';inp.autocomplete='off';
+    bx.appendChild(inp);if(P.un)bx.appendChild(el('span',null,P.un));pn.appendChild(bx);
+    var cf=function(){var v=parseFloat(inp.value.replace(',','.').replace('−','-'));if(isNaN(v))return;inp.disabled=true;
+      var ok=Math.abs(v-P.resposta)<=(P.tol==null?.01:P.tol);if(!ok)P._txt=inp.value;resolve(ok);
+      if(!ok)D.fb.querySelector('h4').textContent='Quase. Resposta: '+fmt(P.resposta,P.d==null?(Number.isInteger(P.resposta)?0:2):P.d)+(P.un?' '+P.un:'')};
+    inp.oninput=function(){botao('Conferir',inp.value.trim()!=='',cf)};botao('Conferir',false,cf);
+    setTimeout(function(){inp.focus()},50);
+  }else if(P.tipo==='deducao'){
+    var dd=el('div','ded');pn.appendChild(dd);
+    var poe=function(){var l=P.linhas[st.n-1],ln=el('div','ln nova','<div class="eq">'+l.eq+'</div>'+(l.por?'<div class="por">'+l.por+'</div>':''));
+      [].forEach.call(dd.children,function(ch){ch.classList.remove('nova')});dd.appendChild(ln);mj(ln);pn.scrollTop=pn.scrollHeight;desenha();
+      if(st.n>=P.linhas.length){resolve(true);botao('Continuar',true,prox)}else botao('Próximo passo',true,function(){st.n++;poe()})};
+    poe();
+  }else if(P.tipo==='meta'){
+    botao('Continuar',false,prox);if(P.dica)barra('','',''),D.fb.innerHTML='<p style="color:var(--muted)">'+P.dica+'</p>';
+  }else{botao('Continuar',true,function(){resolve(true);prox()})}
+  mj(pn);
+  desenha();
+  if(F&&F.anima&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t0=performance.now();
+    var lp=function(now){st.t=(now-t0)/1000;desenha();raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)}
+}
+function fxHtml(){return caderno.map(function(f){return '<div class="fx"><div class="n">'+f.nome+'</div>'+f.tex+(f.nota?'<div class="nt">'+f.nota+'</div>':'')+'</div>'}).join('')||'<p style="color:var(--muted)">Vazio por enquanto. As fórmulas entram aqui conforme você as descobre.</p>'}
+function fim(){
+  try{if(location.hash!=='#fim'){var old=JSON.parse(localStorage.getItem(chave())||'null');
+    localStorage.setItem(chave(),JSON.stringify(soErros&&old?Object.assign(old,{err:errs,t:Date.now()}):{ok:nok,q:nq,t:Date.now(),err:errs}))}}catch(e){}
+  cv=null;D.stage.className='stage';barra('');
+  D.stage.innerHTML='<div class="fim"><div class="kick">'+(soErros?'Treino de erros concluído'+(errs.length?' · ainda '+errs.length+' para rever':' · tudo certo agora'):'Lição concluída')+'</div><h2>'+L.titulo+'</h2>'+
+    '<div class="pl"><div><b>'+nok+'/'+nq+'</b>acertos de primeira</div><div><b>'+caderno.length+'</b>fórmulas no caderno</div></div>'+
+    '<div class="fxs">'+fxHtml()+'</div><p><a class="volta" href="../index.html">← Trilha com todas as lições</a></p></div>';
+  mj(D.stage);
+  if(L.proxima)botao('Próxima lição',true,function(){location.href=L.proxima});
+  else botao('Refazer',true,function(){location.reload()});
+}
+window.Licao=function(def){
+  L=def;fila=def.passos.slice();document.title=def.titulo;
+  var app=el('div','app');if(def.cor)app.style.setProperty('--cor','var(--'+def.cor+')');
+  app.innerHTML='<div class="top"><a class="ic" href="../index.html" title="Trilha" aria-label="Voltar para a trilha">⌂</a><button class="ic" id="bk" title="Voltar um passo" aria-label="Voltar um passo">←</button><div class="prog"><i></i></div>'+
+    '<div class="seq"></div><button class="cad" id="cd">Caderno <b>0</b></button></div><div class="stage"></div>'+
+    '<div class="bar"><div class="in"><div class="fb"></div><button class="go"></button></div></div><aside class="gav"></aside>';
+  document.body.appendChild(app);
+  D={stage:app.querySelector('.stage'),bar:app.querySelector('.bar'),fb:app.querySelector('.fb'),go:app.querySelector('.go'),
+     prog:app.querySelector('.prog i'),seq:app.querySelector('.seq'),cadn:app.querySelector('#cd b'),gav:app.querySelector('.gav')};
+  app.querySelector('#bk').onclick=function(){if(i>0){i--;mostra()}};
+  app.querySelector('#cd').onclick=function(){var on=D.gav.classList.toggle('on');if(on){D.gav.innerHTML='<h3>Caderno de fórmulas</h3>'+fxHtml();mj(D.gav)}};
+  D.stage.addEventListener('pointerdown',function(){D.gav.classList.remove('on')});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!D.go.disabled){e.preventDefault();D.go.click()}
+    else if(e.key==='Escape')D.gav.classList.remove('on')
+    else if(P&&P.tipo==='escolha'&&!st.fim&&/^[1-9]$/.test(e.key)){var b=D.stage.querySelectorAll('.op')[+e.key-1];if(b)b.click()}
+  });
+  tok();
+  if(location.hash==='#erros'){try{var o=JSON.parse(localStorage.getItem(chave())||'null'),fe=((o&&o.err)||[]).map(function(x){return def.passos[x]}).filter(Boolean);if(fe.length){fila=fe;soErros=true}}catch(e){}}
+  var h=parseInt(location.hash.slice(1),10);if(h>0&&h<=fila.length)i=h-1;
+  if(location.hash==='#fim'){fila.forEach(function(q){if(q.guarda)caderno.push(q.guarda)});D.cadn.textContent=caderno.length;i=fila.length}
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){tok();desenha()});
+  window.addEventListener('resize',desenha);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(desenha);
+  mostra();
+  if(/^#\d+r$/.test(location.hash)&&P){if(P.tipo==='deducao'){var g=0;while(st.n<P.linhas.length&&g++<50)D.go.click()}else if(P.tipo!=='ver'){nq--;resolve(true)}}
+};
+})();
+
+</script>
+<script>
+// Sem08 · Lição 3 · Séries de potências: raio e intervalo de convergência
+(function(){
+/* ---- desenho reutilizável ---- */
+function ret(g,x0,x1,y0,y1,cor,al){var c=g.c,a=g.X(x0),b=g.Y(Math.max(y0,y1));c.globalAlpha=al==null?1:al;c.fillStyle=g.T[cor]||cor;
+  c.fillRect(a,b,g.X(x1)-a,Math.abs(g.Y(y0)-g.Y(y1)));c.globalAlpha=1}
+function tc(g,x,y,s,cor,px,dy){g.c.textAlign='center';g.texto(x,y,s,cor,px||14,0,dy||0);g.c.textAlign='start'}
+function parc(f,N,n0){var s=0,S=[],n;for(n=n0;n<n0+N;n++){s+=f(n);S.push(s)}return S}
+function degraus(g,S,cor,w){var ps=[[0,0]],p=0;S.forEach(function(s,k){ps.push([k+1,p]);ps.push([k+1,s]);p=s});ps.push([S.length+.7,p]);g.linha(ps,cor,w||3)}
+function chao(g,x1,ns){g.linha([[0,0],[x1,0]],'muted',1.5);(ns||[]).forEach(function(n){tc(g,n,0,String(n),'muted',12,17)})}
+function num(v){return String(v).replace('-','−').replace('.',',')}
+function eix(g,J,xs){g.linha([[J[0],0],[J[1],0]],'muted',1.5);g.linha([[0,J[2]],[0,J[3]]],'muted',1.5);
+  xs.forEach(function(n){tc(g,n,0,num(n),'muted',12,17)})}
+/* reta numérica com faixa de convergência */
+function reta(g,x0,x1,ts){g.linha([[x0,0],[x1,0]],'muted',2);ts.forEach(function(t){g.linha([[t,-.1],[t,.1]],'muted',2);tc(g,t,0,num(t),'muted',14,32)})}
+function ponta(g,x,f){if(f===true)g.circ(x,0,9,'ok',null,'ok');else if(f===false)g.circ(x,0,9,'bad',null,'surface');
+  else{g.circ(x,0,9,'muted',null,'surface');tc(g,x,0,'?','ink',17,-20)}}
+function faixa(g,a,b,fa,fb){g.linha([[a,0],[b,0]],'ok',9);ponta(g,a,fa);ponta(g,b,fb)}
+
+function polGeo(x,N){var s=0,k;for(k=0;k<N;k++)s+=Math.pow(x,k);return s}
+function figGeoX(g,N,fim){var J=[-2,2,-3,6];if(fim)ret(g,-1,1,-3,6,'ok',.1);eix(g,J,[-1,1]);
+  g.curva(function(x){return 1/(1-x)},'ink',2.5,-2,.86);g.curva(function(x){return 1/(1-x)},'ink',2.5,1.2,2);
+  g.curva(function(x){return polGeo(x,N)},'div',3.5,-2,2);
+  g.texto(-1.9,5.4,'preto: 1/(1 − x)','ink',15);g.texto(-1.9,4.8,'ciano: soma de '+N+(N>1?' termos':' termo'),'div',15);
+  if(fim)g.texto(.08,-2.4,'cola só aqui: −1 < x < 1','ok',15)}
+
+function figCentro(g,a,R){reta(g,-1.3,11.3,[0,1,2,3,4,5,6,7,8,9,10]);faixa(g,a-R,a+R);
+  g.ponto(a,0,'div');tc(g,a,0,'centro a','div',15,-20);
+  tc(g,a,1.15,'converge','ok',17);
+  if(a-R>.9)tc(g,(a-R-1.3)/2,1.15,'diverge','bad',17);if(a+R<9.1)tc(g,(a+R+11.3)/2,1.15,'diverge','bad',17);
+  g.seta(a,-1.05,a+R,-1.05,'ink',2.5);tc(g,a+R/2,-1.05,'R','ink',16,24)}
+
+function Lx(x){return Math.abs(x-3)}
+function figRazX(g,x,fim){reta(g,.6,5.4,[1,2,3,4,5]);var L=Lx(x),cor=Math.abs(L-1)<1e-9?'grad':(L<1?'ok':'bad');
+  if(fim)faixa(g,2,4);
+  g.ponto(x,0,cor);tc(g,x,.75,'x = '+fmt(x),cor,17);tc(g,x,1.25,'L = '+fmt(L),cor,19);
+  tc(g,3,-1.2,'centro: 3','muted',14)}
+
+function figHarm(g){var S=parc(function(n){return 1/n},30,1);chao(g,30.7,[1,5,10,15,20,25,30]);degraus(g,S,'bad');
+  g.texto(11,1.2,'1 + 1/2 + 1/3 + ...  sobe sem teto','bad',15)}
+function figAltH(g,fim){var S=parc(function(n){return (n%2?-1:1)/n},30,1);chao(g,30.7,[]);degraus(g,S,'div');
+  g.texto(11,-.25,'−1 + 1/2 − 1/3 + 1/4 − ...','div',15);
+  if(fim){g.linha([[0,-Math.LN2],[30.7,-Math.LN2]],'ok',1.5,[6,5]);g.texto(18,-Math.LN2,'estaciona perto de −0,69','ok',15,0,46)}}
+
+function polA4(x,N){var s=0,k;for(k=0;k<N;k++)s+=Math.pow(-2*x,k);return s}
+function figA4(g,N,fim){var J=[-1,1,-1,4.5];if(fim)ret(g,-.5,.5,-1,4.5,'ok',.1);eix(g,J,[-.5,.5]);
+  g.curva(function(x){return 1/(1+2*x)},'ink',2.5,-.4,1);
+  g.curva(function(x){return polA4(x,N)},'div',3.5,-1,1);
+  g.texto(.05,4.1,'preto: 1/(1 + 2x)','ink',15);g.texto(.05,3.7,'ciano: soma de '+N+(N>1?' termos':' termo'),'div',15);
+  if(fim)g.texto(.04,-.7,'|x| < 0,5','ok',15)}
+
+function figT(g,fim,T){reta(g,-2,42,[0,10,20,30,40]);if(fim)faixa(g,10,30,false,false);
+  g.ponto(20,0,'div');tc(g,20,0,'T₀ = 20 °C','div',15,-20);
+  if(fim){g.seta(20,-1.05,30,-1.05,'ink',2.5);tc(g,25,-1.05,'R = 10','ink',16,24);tc(g,20,1.15,'converge','ok',17)}
+  if(T!=null){g.ponto(T,0,'grad');tc(g,T,.6,'T = '+T,'grad',15)}}
+
+/* tira a resposta certa da 1ª posição: gira as alternativas de forma fixa por tela */
+function gira(ps){ps.forEach(function(p,i){if(p.tipo!=='escolha'||p.certa!==0)return;var n=p.opcoes.length,r=(i*2+Math.floor(i/3))%n;
+  p.opcoes=p.opcoes.slice(n-r).concat(p.opcoes.slice(0,n-r));p.certa=r});return ps}
+
+Licao({
+titulo:'Séries de potências: raio e intervalo',cor:'div',proxima:'04-taylor-maclaurin.html',
+passos:gira([
+{tipo:'ver',
+ dado:'$1+x+x^2+x^3+\\dots\\quad$ (PG de razão $x$)',
+ fala:'Some mais termos e veja o polinômio tentar colar em $\\dfrac{1}{1-x}$. <small>Repare: ele só consegue numa faixa de $x$.</small>',
+ fig:{jan:[-2,2,-3,6],asp:1.4,eixos:false,controles:[{k:'N',rot:'termos',min:1,max:14,passo:1,v:2}],
+  extra:function(g){figGeoX(g,g.st.v.N,false)},
+  leitura:function(st){var N=st.v.N;return[['em x = 0,5 (alvo 2)',fmt(polGeo(.5,N),3)],['em x = −1,5 (alvo 0,4)',fmt(polGeo(-1.5,N),1)]]}}},
+
+{tipo:'escolha',
+ dado:'$1+x+x^2+x^3+\\dots\\qquad$ e $\\qquad\\dfrac{1}{1-x}$',
+ fala:'Em que faixa a soma cola na função?',g2:true,
+ fig:{jan:[-2,2,-3,6],asp:1.4,eixos:false,controles:[{k:'N',rot:'termos',min:1,max:14,passo:1,v:6}],
+  extra:function(g){figGeoX(g,g.st.v.N,g.st.fim)}},
+ opcoes:['$-1&lt;x&lt;1$','$x&lt;1$','Todo $x\\neq1$','$0&lt;x&lt;1$'],certa:0,
+ porque:'É uma PG de razão $x$: só converge com $|x|&lt;1$. Fora daí a função existe, mas a série não chega nela.',
+ conta:'$$x=2:\\qquad 1+2+4+8+\\dots=\\infty\\qquad\\text{mas}\\qquad\\frac{1}{1-2}=-1$$'},
+
+{tipo:'ver',rot:'Nome',
+ dado:'$\\displaystyle\\sum_{n=0}^{\\infty}c_n(x-a)^n=c_0+c_1(x-a)+c_2(x-a)^2+\\dots$',
+ fala:'Série de potências: centro $a$ e coeficientes $c_n$. <small>Ela converge numa faixa de raio $R$ em volta do centro. Mexa em $a$ e em $R$.</small>',
+ fig:{jan:[-1.7,11.7,-2,2],asp:2.2,eixos:false,controles:[{k:'a',rot:'centro a',min:2,max:8,passo:1,v:3},{k:'R',rot:'raio R',min:.5,max:3,passo:.5,v:1,d:1}],
+  extra:function(g){figCentro(g,g.st.v.a,g.st.v.R)},
+  leitura:function(st){var a=st.v.a,R=st.v.R;return[['converge se |x − a| < R',fmt(a-R,1)+' < x < '+fmt(a+R,1)],['nas pontas','testar à parte']]}},
+ guarda:{nome:'Série de potências',tex:'$$\\sum_{n=0}^{\\infty}c_n(x-a)^n$$',nota:'Converge se $|x-a|&lt;R$, diverge se $|x-a|&gt;R$. $R$ é o raio de convergência.'}},
+
+{tipo:'escolha',
+ dado:'$\\displaystyle\\sum_{n=0}^{\\infty}c_n(x-a)^n=c_0+c_1(x-a)+c_2(x-a)^2+\\dots$',
+ fala:'Quanto vale a série exatamente no centro, $x=a$?',g2:true,
+ opcoes:['$c_0$','$0$','Depende de $R$','Pode divergir'],certa:0,
+ porque:'No centro só sobra $c_0$. Por isso toda série de potências converge pelo menos em $x=a$, mesmo quando $R=0$.',
+ conta:'$$c_0+c_1\\underbrace{(a-a)}_{0}+c_2\\underbrace{(a-a)^2}_{0}+\\dots=c_0$$'},
+
+{tipo:'meta',rot:'De onde vem · raio de convergência · 1',
+ dado:'$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{(x-3)^n}{n}$',
+ fala:'Para cada $x$, a razão entre termos vizinhos estaciona num $L$. Ache um $x$ em que $L$ é exatamente 1. <small>Verde: $L&lt;1$, converge. Vermelho: $L&gt;1$, diverge.</small>',
+ fig:{jan:[.4,5.6,-2,2],asp:2.2,eixos:false,controles:[{k:'x',rot:'x',min:1,max:5,passo:.25,v:3.5,d:2}],
+  extra:function(g){figRazX(g,g.st.v.x,g.st.fim)},
+  leitura:function(st){var L=Lx(st.v.x);return[['razão com n = 10',fmt(L*10/11,3)],['com n = 1000',fmt(L*1000/1001,3)],['limite L',fmt(L)]]}},
+ meta:function(st){return Math.abs(Lx(st.v.x)-1)<1e-9},
+ porque:'Em $x=2$ e em $x=4$ dá $L=1$: o teste da razão não decide. São as pontas da faixa verde.'},
+
+{tipo:'deducao',rot:'De onde vem · Atividade 3 dos slides',
+ dado:'$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{(x-3)^n}{n}$',
+ fala:'O teste da razão com $x$ como letra.',
+ fig:{jan:[.4,5.6,-2,2],asp:2.2,eixos:false,extra:function(g){var n=g.st.n;reta(g,.6,5.4,[1,2,3,4,5]);
+   if(n>=4){faixa(g,2,4);tc(g,3,1.15,'L < 1: converge','ok',17);g.seta(3,-1.05,4,-1.05,'ink',2.5);tc(g,3.5,-1.05,'R = 1','ink',16,24)}
+   g.ponto(3,0,'div');tc(g,3,0,'centro 3','div',15,-20);
+   if(n<4){g.ponto(3.5,0,'ok');tc(g,3.5,.9,'x = 3,5:  L = 0,5','ok',16)}}},
+ linhas:[
+  {eq:'$$\\left|\\frac{a_{n+1}}{a_n}\\right|=\\left|\\frac{(x-3)^{n+1}}{n+1}\\cdot\\frac{n}{(x-3)^n}\\right|$$',por:'$a_n=\\dfrac{(x-3)^n}{n}$. Dividir é multiplicar pelo inverso.'},
+  {eq:'$$=|x-3|\\cdot\\frac{n}{n+1}$$',por:'Sobra um $(x-3)$. Em $x=3{,}5$ e $n=10$: $0{,}5\\cdot\\frac{10}{11}\\approx0{,}455$, o número do slider.'},
+  {eq:'$$L=|x-3|\\cdot\\lim_{n\\to\\infty}\\frac{n}{n+1}=|x-3|$$',por:'$\\dfrac{n}{n+1}\\to1$. O limite $L$ depende de $x$.'},
+  {eq:'$$L&lt;1\\ \\Leftrightarrow\\ |x-3|&lt;1\\ \\Leftrightarrow\\ 2&lt;x&lt;4$$',por:'Converge onde $L&lt;1$. Centro 3, raio $R=1$.'}],
+ guarda:{nome:'Raio de convergência',tex:'$$L(x)&lt;1\\ \\Leftrightarrow\\ |x-a|&lt;R$$',nota:'Teste da razão com $x$ como letra. Depois resolva $L&lt;1$.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 3 dos slides',
+ dado:'$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{(x-3)^n}{n}\\qquad$ na ponta $x=4$',
+ fala:'Troque $x$ por 4. A série que aparece converge?',
+ fig:{jan:[0,31.5,-.5,4.6],asp:1.4,eixos:false,extra:function(g){if(g.st.fim)figHarm(g);else{chao(g,30.7,[1,5,10,15,20,25,30]);
+   for(var n=1;n<=30;n++)ret(g,n-.36,n+.36,0,1/n,'div',.6);g.texto(11,1.2,'termos da série em x = 4','div',15)}}},
+ opcoes:['Não: é a harmônica, que diverge','Sim: os termos vão a zero','Sim: no teste da razão deu $L=1$'],certa:0,
+ porque:'Termo indo a zero não basta, e $L=1$ não decide nada. A série tem que ser reconhecida: é a harmônica.',
+ conta:'$$\\sum_{n=1}^{\\infty}\\frac{(4-3)^n}{n}=\\sum_{n=1}^{\\infty}\\frac{1^n}{n}=\\sum_{n=1}^{\\infty}\\frac1n\\quad\\text{diverge}$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 3 dos slides',
+ dado:'$\\displaystyle\\sum_{n=1}^{\\infty}\\frac{(x-3)^n}{n}\\qquad$ na ponta $x=2$',
+ fala:'Troque $x$ por 2. Que série aparece?',
+ fig:{jan:[0,31.5,-1.25,.3],asp:1.4,eixos:false,extra:function(g){figAltH(g,g.st.fim)}},
+ opcoes:['Harmônica alternada, que converge','Harmônica, que diverge','Geométrica de razão $-1$, que diverge'],certa:0,
+ porque:'Com sinais alternados a soma vai e volta cada vez menos, até estacionar. Os slides usam esse fato pronto: harmônica alternada converge.',
+ conta:'$$\\sum_{n=1}^{\\infty}\\frac{(2-3)^n}{n}=\\sum_{n=1}^{\\infty}\\frac{(-1)^n}{n}=-1+\\frac12-\\frac13+\\frac14-\\dots$$',
+ guarda:{nome:'Harmônica alternada',tex:'$$\\sum_{n=1}^{\\infty}\\frac{(-1)^n}{n}$$',nota:'Converge. Já a harmônica $\\sum 1/n$ diverge.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 3 dos slides',
+ dado:'Centro 3, raio $R=1$. Em $x=2$ converge. Em $x=4$ diverge.',
+ fala:'Qual é o intervalo de convergência?',g2:true,
+ fig:{jan:[.4,5.6,-2,2],asp:2.2,eixos:false,extra:function(g){reta(g,.6,5.4,[1,2,3,4,5]);
+   if(g.st.fim){faixa(g,2,4,true,false);tc(g,2,.8,'entra','ok',15);tc(g,4,.8,'não entra','bad',15)}else faixa(g,2,4);
+   g.ponto(3,0,'div')}},
+ opcoes:['$[\\,2,\\ 4\\,[$','$]\\,2,\\ 4\\,[$','$[\\,2,\\ 4\\,]$','$]\\,2,\\ 4\\,]$'],certa:0,
+ porque:'Colchete fechado só na ponta em que a série converge.',
+ conta:'$$\\underbrace{2}_{\\text{converge}}\\le x&lt;\\underbrace{4}_{\\text{diverge}}\\quad\\Rightarrow\\quad[\\,2,\\ 4\\,[$$',
+ guarda:{nome:'Intervalo de convergência',tex:'$$]\\,a-R,\\ a+R\\,[\\ +\\ \\text{pontas}$$',nota:'1) Razão dá $R$. 2) Teste $x=a-R$ e $x=a+R$ à mão. 3) Feche o colchete onde converge.'}},
+
+{tipo:'escolha',rot:'Os três casos',
+ dado:'$\\displaystyle\\sum_{n=0}^{\\infty}\\frac{x^n}{n!}$',
+ fala:'Qual é o raio de convergência dessa série?',g2:true,
+ opcoes:['$R=\\infty$','$R=0$','$R=1$','$R=|x|$'],certa:0,
+ porque:'$L=0$ para qualquer $x$: converge na reta toda. Os três casos possíveis: só no centro ($R=0$), numa faixa ($R$ finito) ou em todo $x$ ($R=\\infty$).',
+ conta:'$$L=\\lim_{n\\to\\infty}\\left|\\frac{x^{n+1}}{(n+1)!}\\cdot\\frac{n!}{x^n}\\right|=\\lim_{n\\to\\infty}\\frac{|x|}{n+1}=0&lt;1\\ \\text{ para todo } x$$',
+ guarda:{nome:'Três casos do raio',tex:'$$R=0\\qquad 0&lt;R&lt;\\infty\\qquad R=\\infty$$',nota:'Só no centro, numa faixa, ou em toda a reta $]-\\infty,\\infty[$.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4 dos slides',
+ dado:'$f(x)=\\dfrac{1}{1+2x}\\qquad$ molde: $\\ \\dfrac{a_1}{1-q}$',
+ fala:'Para escrever $f$ como série geométrica, quem são $a_1$ e $q$?',g2:true,
+ opcoes:['$a_1=1,\\ \\ q=-2x$','$a_1=1,\\ \\ q=2x$','$a_1=2,\\ \\ q=-x$','$a_1=1,\\ \\ q=1+2x$'],certa:0,
+ porque:'O molde tem sinal de menos embaixo. Para aparecer $+2x$, a razão precisa ser $-2x$.',
+ conta:'$$\\frac{1}{1+2x}=\\frac{1}{1-(-2x)}\\ \\Rightarrow\\ a_1=1,\\quad q=-2x$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4 dos slides',
+ dado:'$\\dfrac{1}{1+2x}=\\displaystyle\\sum_{n=0}^{\\infty}a_1q^n\\qquad a_1=1,\\quad q=-2x$',
+ fala:'Qual é a série de potências?',
+ opcoes:['$1-2x+4x^2-8x^3+\\dots$','$1+2x+4x^2+8x^3+\\dots$','$1-2x+2x^2-2x^3+\\dots$','$1-2x-4x^2-8x^3-\\dots$'],certa:0,
+ porque:'O 2 também é elevado a $n$, e o sinal alterna por causa do $(-1)^n$.',
+ conta:'$$\\sum_{n=0}^{\\infty}(-2x)^n=\\sum_{n=0}^{\\infty}(-1)^n\\,2^n\\,x^n=1-2x+4x^2-8x^3+\\dots$$'},
+
+{tipo:'numero',rot:'Na prova · Atividade 4 dos slides',
+ dado:'$\\dfrac{1}{1+2x}=\\displaystyle\\sum_{n=0}^{\\infty}(-2x)^n$',
+ fala:'Qual é o raio de convergência $R$?',
+ fig:{jan:[-1,1,-1,4.5],asp:1.4,eixos:false,controles:[{k:'N',rot:'termos',min:1,max:12,passo:1,v:4}],
+  extra:function(g){figA4(g,g.st.v.N,g.st.fim)}},
+ resposta:.5,d:1,porque:'Geométrica converge se $|q|&lt;1$. Nas pontas $|q|=1$ e ela diverge: intervalo aberto $]-0{,}5\\,;\\ 0{,}5[$.',
+ conta:'$$|q|&lt;1\\ \\Rightarrow\\ |-2x|&lt;1\\ \\Rightarrow\\ 2\\,|x|&lt;1\\ \\Rightarrow\\ |x|&lt;\\frac12\\ \\Rightarrow\\ R=0{,}5$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 5 dos slides',
+ dado:'Consumo de um sensor: $C(T)=C_0\\displaystyle\\sum_{n=0}^{\\infty}\\big[d\\,(T-T_0)\\big]^n$<br>$C_0=100$ mW, $\\ T_0=20\\,^\\circ$C, $\\ d=0{,}1\\ (^\\circ\\text{C})^{-1}$',
+ fala:'Para quais temperaturas a série converge?',g2:true,
+ fig:{jan:[-4,44,-2,2],asp:2.2,eixos:false,extra:function(g){figT(g,g.st.fim)}},
+ opcoes:['$10&lt;T&lt;30$','$19&lt;T&lt;21$','$0&lt;T&lt;40$','$T&lt;30$'],certa:0,
+ porque:'É geométrica de razão $q=d\\,(T-T_0)$. Dividir por 0,1 é multiplicar por 10.',
+ conta:'$$|0{,}1\\,(T-20)|&lt;1\\ \\Rightarrow\\ |T-20|&lt;10\\ \\Rightarrow\\ 10&lt;T&lt;30$$'},
+
+{tipo:'numero',rot:'Na prova · Atividade 5 dos slides',
+ dado:'$C(T)=100\\displaystyle\\sum_{n=0}^{\\infty}\\big[0{,}1\\,(T-20)\\big]^n\\qquad$ intervalo: $]\\,10,\\ 30\\,[$',
+ fala:'Qual é o raio de convergência $R$?',
+ fig:{jan:[-4,44,-2,2],asp:2.2,eixos:false,extra:function(g){reta(g,-2,42,[0,10,20,30,40]);faixa(g,10,30,false,false);
+   g.ponto(20,0,'div');tc(g,20,0,'T₀ = 20 °C','div',15,-20);if(g.st.fim){g.seta(20,-1.05,30,-1.05,'ink',2.5);tc(g,25,-1.05,'R = 10','ink',16,24)}}},
+ resposta:10,un:'°C',porque:'O raio é a distância do centro até uma ponta do intervalo.',
+ conta:'$$]\\,T_0-R,\\ T_0+R\\,[\\ =\\ ]\\,10,\\ 30\\,[\\ \\Rightarrow\\ R=30-20=10$$'},
+
+{tipo:'numero',rot:'Na prova · mesma série da Atividade 5',
+ dado:'$C(T)=100\\displaystyle\\sum_{n=0}^{\\infty}\\big[0{,}1\\,(T-20)\\big]^n\\quad$ (mW), converge para $10&lt;T&lt;30$',
+ fala:'Quanto vale o consumo em $T=25\\,^\\circ$C?',
+ fig:{jan:[-4,44,-2,2],asp:2.2,eixos:false,extra:function(g){figT(g,true,25)}},
+ resposta:200,un:'mW',porque:'Dentro do intervalo a série tem soma: é a geométrica $a_1/(1-q)$ com $a_1=C_0$.',
+ conta:'$$q=0{,}1\\cdot(25-20)=0{,}5\\qquad C=\\frac{C_0}{1-q}=\\frac{100}{1-0{,}5}=200$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$\\displaystyle\\sum_{n=0}^{\\infty}\\frac{(x-1)^n}{2^n}$',
+ fala:'Qual é o raio de convergência?',
+ resposta:2,porque:'É geométrica de razão $(x-1)/2$, com centro em 1.',
+ conta:'$$\\left|\\frac{x-1}{2}\\right|&lt;1\\ \\Rightarrow\\ |x-1|&lt;2\\ \\Rightarrow\\ R=2$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'Série de potências com centro $a=5$ e raio $R=3$',
+ fala:'Onde ela converge com certeza?',g2:true,
+ opcoes:['$2&lt;x&lt;8$','$-3&lt;x&lt;3$','$5&lt;x&lt;8$','$3&lt;x&lt;5$'],certa:0,
+ porque:'A faixa vai de $a-R$ até $a+R$, o centro fica no meio.',
+ conta:'$$|x-5|&lt;3\\ \\Rightarrow\\ 5-3&lt;x&lt;5+3\\ \\Rightarrow\\ 2&lt;x&lt;8$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'O teste da razão já deu o raio $R$. O que falta para fechar o intervalo de convergência?',
+ opcoes:['Trocar $x$ por $a-R$ e por $a+R$ e testar cada série','Nada: as pontas sempre entram','Nada: as pontas nunca entram','Refazer o teste da razão nas pontas'],certa:0,
+ porque:'Nas pontas $L=1$ e o teste da razão se cala. Cada ponta vira uma série numérica que você reconhece (harmônica, alternada, geométrica).'}
+])});
+})();
+
+</script>
+</body>
+</html>

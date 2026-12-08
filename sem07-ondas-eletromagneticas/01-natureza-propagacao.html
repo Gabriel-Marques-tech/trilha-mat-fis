@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lição</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Motor de lição: uma ideia por tela, figura grande, uma frase, uma ação. */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#16202e; --muted:#566376; --line:#d7deea;
+  --accent:#1c4fd6; --grad:#a85a00; --div:#0a6f82; --rot:#8f2fb0; --ok:#1f8a3b; --bad:#c0392b;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+    --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+  --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--cor:var(--accent)}
+
+/* topo */
+.top{display:flex;align-items:center;gap:1rem;padding:.9rem clamp(16px,3vw,48px)}
+.top .ic{flex:none;border:0;background:none;color:var(--muted);font-size:1.35rem;line-height:1;padding:.3rem .5rem;border-radius:8px}
+.top .ic:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.prog{flex:1;height:14px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:var(--cor);transition:width .35s ease}
+.top .cad{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.3rem .8rem;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.top .cad b{color:var(--cor)}
+.top .seq{flex:none;font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:right}
+.top .seq b{color:var(--ok)}
+
+a.ic{text-decoration:none}
+.volta{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.volta:hover{color:var(--ink)}
+/* palco */
+.stage{min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,5rem);
+  align-items:center;padding:0 clamp(16px,4vw,72px);max-width:1700px;width:100%;margin:0 auto}
+.stage.solo{grid-template-columns:minmax(0,1fr);max-width:900px}
+.figcol{min-width:0;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.figbox{width:min(100%,calc((100dvh - 300px) * var(--asp,1)))}
+canvas.fig{display:block;width:100%;aspect-ratio:var(--asp,1);background:var(--surface);border:2px solid var(--line);border-radius:18px;touch-action:none}
+canvas.fig.drag{cursor:grab}
+.read{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;min-height:2.2rem}
+.read span{font-family:var(--mono);font-size:.85rem;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:.25rem .65rem;color:var(--muted)}
+.read b{font-weight:500;color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:.8rem;width:min(100%,560px);font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.ctl input{flex:1;accent-color:var(--cor);height:28px}
+.ctl output{min-width:4rem;text-align:right;color:var(--ink)}
+
+.panel{min-width:0;display:flex;flex-direction:column;gap:1.1rem;max-height:100%;overflow:auto;padding-block:.5rem}
+.kick{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cor)}
+.fala{font-family:var(--display);font-weight:600;font-size:clamp(1.35rem,1.2vw + .9rem,2.05rem);line-height:1.25;text-wrap:balance}
+.fala small{display:block;font-family:var(--body);font-weight:400;font-size:.62em;color:var(--muted);margin-top:.6rem;line-height:1.4}
+.dado,.conta{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.55rem 1rem;font-size:1.25rem;overflow-x:auto;animation:entra .3s ease}
+.dado span,.conta span{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.dado{border-left:5px solid var(--cor)}
+.conta.ok{border-color:var(--ok)} .conta.bad{border-color:var(--bad)}
+.conta mjx-container[display="true"]{margin:.3em 0 !important;text-align:left !important}
+.ops{display:grid;gap:.65rem}
+.ops.g2{grid-template-columns:1fr 1fr}
+.op{display:flex;align-items:center;gap:.8rem;text-align:left;background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:.7rem 1rem;min-height:56px}
+.op:hover{border-color:color-mix(in srgb,var(--cor) 55%,var(--line))}
+.op .k{flex:none;font-family:var(--mono);font-size:.75rem;color:var(--muted);border:2px solid var(--line);border-radius:7px;width:1.6rem;height:1.6rem;display:grid;place-items:center}
+.op[aria-pressed="true"]{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 14%,var(--surface))}
+.op.certa{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.op.errada{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.op:disabled{cursor:default}
+.num{display:flex;align-items:center;gap:.7rem;font-family:var(--mono)}
+.num input{font:inherit;font-size:1.4rem;width:9rem;padding:.55rem .8rem;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink)}
+.num input:focus{outline:none;border-color:var(--cor)}
+.ded{display:grid;gap:.6rem}
+.ded .ln{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;background:var(--surface);border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.55rem .9rem;animation:entra .3s ease}
+.ded .ln .por{font-size:.82rem;color:var(--muted)}
+.ded .ln.nova{border-color:var(--cor)}
+.ded .eq{overflow-x:auto}
+.ded mjx-container[display="true"]{margin:.25em 0 !important;text-align:left !important}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* barra de baixo */
+.bar{border-top:2px solid var(--line);padding:1rem clamp(16px,4vw,72px);transition:background .2s}
+.bar .in{max-width:1700px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;min-height:64px}
+.bar .fb{flex:1;min-width:0}
+.bar .fb h4{margin:0 0 .15rem;font-family:var(--display);font-size:1.35rem}
+.bar .fb p{margin:0;font-size:1.12rem;line-height:1.4}
+.bar.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg))} .bar.ok h4{color:var(--ok)}
+.bar.bad{background:color-mix(in srgb,var(--bad) 15%,var(--bg))} .bar.bad h4{color:var(--bad)}
+.go{flex:none;margin-left:auto;border:0;border-bottom:4px solid color-mix(in srgb,var(--cor) 60%,#000);background:var(--cor);color:var(--bg);
+  font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;border-radius:14px;padding:.8rem 2.2rem;min-width:190px}
+.go:active{transform:translateY(2px);border-bottom-width:2px}
+.go:disabled{background:color-mix(in srgb,var(--ink) 14%,transparent);border-bottom-color:transparent;color:var(--muted);cursor:default}
+.bar.ok .go{background:var(--ok);border-bottom-color:color-mix(in srgb,var(--ok) 60%,#000)}
+.bar.bad .go{background:var(--bad);border-bottom-color:color-mix(in srgb,var(--bad) 60%,#000)}
+
+/* caderno e fim */
+.gav{position:fixed;inset:0 0 0 auto;width:min(460px,92vw);background:var(--surface);border-left:2px solid var(--line);padding:1.4rem;overflow:auto;z-index:20;transform:translateX(105%);transition:transform .25s}
+.gav.on{transform:none}
+.gav h3,.fim h2{font-family:var(--display);margin:0 0 1rem}
+.fx{border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.5rem .9rem;margin-bottom:.6rem;background:var(--bg)}
+.fx{min-width:0;overflow:hidden}
+.fx mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.fx mjx-container[display="true"]{margin:.35em 0 !important;text-align:left !important}
+.fx .nt{font-size:.92rem;color:var(--muted);line-height:1.35;padding-bottom:.2rem}
+.fx .n{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fim{grid-column:1/-1;max-width:1100px;margin:0 auto;width:100%;max-height:100%;overflow:auto}
+.fim .pl{display:flex;gap:1rem;margin:0 0 1.4rem;flex-wrap:wrap}
+.fim .pl div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.6rem 1.2rem;font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.fim .pl b{display:block;font-family:var(--display);font-size:1.7rem;color:var(--ink)}
+.fim .fxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.7rem}
+.fim .fxs .fx{margin:0;background:var(--surface)}
+
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  .stage{grid-template-columns:minmax(0,1fr);align-items:start;gap:1rem}
+  .figbox{width:min(100%,calc(46dvh * var(--asp,1)))}
+  .bar{position:sticky;bottom:0;background:var(--bg)}
+  .bar .in{flex-direction:column;align-items:stretch;gap:.7rem}
+  .go{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]]},svg:{fontCache:"global"}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body>
+<script>
+/* Motor de lição passo a passo.
+   Uso: Licao({ titulo, cor, proxima, passos:[ ... ] })
+
+   Passo = {
+     tipo: 'ver' | 'meta' | 'escolha' | 'numero' | 'deducao',
+     rot:  rótulo curto acima da frase (opcional),
+     fala: UMA frase (HTML, fórmulas com $...$). <small> para um complemento curto.
+     fig:  figura (opcional, ver abaixo),
+     dado: função ou dados do problema (HTML). OBRIGATÓRIO em toda tela que usa uma função: nunca dependa da tela anterior.
+     porque: uma frase mostrada ao resolver (o motivo, não só "certo"),
+     conta: a conta completa, termo a termo ($$...$$), mostrada grande no painel ao resolver. OBRIGATÓRIO em toda questão de cálculo.
+     guarda: {nome, tex, nota} fórmula que entra no caderno. tex = SÓ a fórmula, curta ($$...$$, sem frases em \text). Palavras vão em nota (texto normal, quebra linha).
+
+     escolha: opcoes:[html], certa: índice, g2:true para duas colunas
+     numero:  resposta: número, tol (padrão 0.01), un: unidade
+     meta:    meta: function(st){ return true quando o aluno atingiu o objetivo mexendo na figura }
+     deducao: linhas:[{eq:'$$...$$', por:'motivo do passo'}]  (aparecem uma por clique)
+   }
+
+   fig = {
+     jan:[x0,x1,y0,y1] janela em coordenadas do mundo (padrão [-3,3,-3,3]), asp: largura/altura (padrão 1),
+     s:(x,y)=>número   campo escalar (mapa de cor + curvas de nível; levels, sColor),
+     f:(x,y)=>[u,v]    campo vetorial em setas (N, fColor),
+     eixos:false para esconder eixos, grade:true,
+     ponto:[x,y] ponto inicial; arrasta:true deixa o aluno mover (fica em st.p),
+     controles:[{k,rot,min,max,passo,v,un}] sliders (valor em st.v[k]),
+     anima:true redesenha a cada quadro (tempo em st.t, segundos),
+     extra:function(g){...} desenho livre por cima,
+     leitura:function(st){ return [[rótulo, valor], ...] } números ao vivo embaixo da figura
+   }
+   g = { c, W, H, T, st, X(x), Y(y), seta(x0,y0,x1,y1,cor,w), ponto(x,y,cor,rotulo), texto(x,y,s,cor,px),
+         linha([[x,y]...],cor,w,traco), curva(fn,cor,w,x0,x1), circ(x,y,rPx,cor,traco,fill), nivel(valor,cor,w) }
+   st = { p:[x,y], v:{}, t, fim (passo resolvido), ok (acertou), sel }
+   cor: nome de token ('ink','muted','accent','grad','div','rot','ok','bad') ou cor CSS. */
+(function(){
+'use strict';
+var T={},L,fila=[],i=0,P,st,raf=0,seq=0,nq=0,nok=0,caderno=[],D={},cv,t0=0,errs=[],soErros=false;
+function chave(){return 'trilha:'+location.pathname.split('/').slice(-2).join('/')}
+var KS=['ink','muted','line','accent','grad','div','rot','surface','ok','bad','bg'];
+function tok(){var cs=getComputedStyle(document.documentElement);KS.forEach(function(k){T[k]=cs.getPropertyValue('--'+k).trim()})}
+function C(k){return T[k]||k}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function fmt(v,d){d=d==null?2:d;var s=(Math.abs(v)<.5*Math.pow(10,-d)?0:v).toFixed(d);return s.replace('-','−').replace('.',',')}
+window.fmt=fmt;
+function mj(e){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([e]).catch(function(){})}
+
+/* ---------- desenho ---------- */
+function grade(F,J){
+  if(F._g&&F._g.s===F.s)return F._g;
+  var nx=60,ny=60,v=[],mn=1e9,mx=-1e9,hx=(J[1]-J[0])/nx,hy=(J[3]-J[2])/ny,a,b,q;
+  for(a=0;a<=nx;a++){v[a]=[];for(b=0;b<=ny;b++){q=F.s(J[0]+a*hx,J[2]+b*hy);v[a][b]=q;if(q<mn)mn=q;if(q>mx)mx=q}}
+  return F._g={s:F.s,v:v,mn:mn,mx:mx,nx:nx,ny:ny,hx:hx,hy:hy};
+}
+function contorno(c,G,J,X,Y,lv){
+  var v=G.v,p,a,b,e;
+  function ed(a0,b0,a1,b1){var A=v[a0][b0],B=v[a1][b1];if((A<lv)!==(B<lv)){var t=(lv-A)/(B-A);
+    p.push([X(J[0]+(a0+t*(a1-a0))*G.hx),Y(J[2]+(b0+t*(b1-b0))*G.hy)])}}
+  c.beginPath();
+  for(a=0;a<G.nx;a++)for(b=0;b<G.ny;b++){p=[];ed(a,b,a+1,b);ed(a+1,b,a+1,b+1);ed(a+1,b+1,a,b+1);ed(a,b+1,a,b);
+    for(e=0;e+1<p.length;e+=2){c.moveTo(p[e][0],p[e][1]);c.lineTo(p[e+1][0],p[e+1][1])}}
+  c.stroke();
+}
+function setaPx(c,x0,y0,x1,y1,w,col,head){
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  var a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);
+  c.lineTo(x1-head*Math.cos(a-.45),y1-head*Math.sin(a-.45));c.lineTo(x1-head*Math.cos(a+.45),y1-head*Math.sin(a+.45));c.closePath();c.fill();
+}
+function desenha(){
+  var F=P&&P.fig;if(!F||!cv)return;
+  var bb=cv.getBoundingClientRect(),W=Math.round(bb.width),H=Math.round(bb.height);if(W<30)return;
+  var dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  var J=F.jan||[-3,3,-3,3];
+  var X=function(x){return (x-J[0])/(J[1]-J[0])*W},Y=function(y){return (J[3]-y)/(J[3]-J[2])*H},a,b,k;
+  var G=F.s?grade(F,J):null;
+  if(G){
+    var col=C(F.sColor||'grad');
+    if(!G.img||G.col!==col){var oc=document.createElement('canvas');oc.width=G.nx+1;oc.height=G.ny+1;var ox=oc.getContext('2d');
+      ox.fillStyle=col;ox.fillRect(0,0,1,1);var rgb=ox.getImageData(0,0,1,1).data,im=ox.createImageData(G.nx+1,G.ny+1),o;
+      for(a=0;a<=G.nx;a++)for(b=0;b<=G.ny;b++){o=((G.ny-b)*(G.nx+1)+a)*4;im.data[o]=rgb[0];im.data[o+1]=rgb[1];im.data[o+2]=rgb[2];
+        im.data[o+3]=255*(.03+.5*(G.v[a][b]-G.mn)/((G.mx-G.mn)||1))}
+      ox.putImageData(im,0,0);G.img=oc;G.col=col}
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(G.img,.5,.5,G.nx,G.ny,0,0,W,H);
+    c.globalAlpha=.8;c.strokeStyle=col;c.lineWidth=1.1;var Lv=F.levels==null?8:F.levels;
+    for(k=1;k<=Lv;k++)contorno(c,G,J,X,Y,G.mn+(G.mx-G.mn)*k/(Lv+1));
+    c.globalAlpha=1;
+  }
+  if(F.grade){c.strokeStyle=C('line');c.lineWidth=1;c.beginPath();
+    for(a=Math.ceil(J[0]);a<=J[1];a++){c.moveTo(X(a),0);c.lineTo(X(a),H)}
+    for(b=Math.ceil(J[2]);b<=J[3];b++){c.moveTo(0,Y(b));c.lineTo(W,Y(b))}c.stroke()}
+  if(F.eixos!==false){c.strokeStyle=C('muted');c.globalAlpha=.55;c.lineWidth=1;c.beginPath();
+    c.moveTo(X(0),0);c.lineTo(X(0),H);c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.stroke();c.globalAlpha=1;
+    c.fillStyle=C('muted');c.font='12px ui-monospace,Menlo,monospace';c.fillText(F.ex||'x',W-14,Y(0)-7);c.fillText(F.ey||'y',X(0)+7,14)}
+  if(F.f){
+    var N=F.N||11,sx=(J[1]-J[0])/N,sy=(J[3]-J[2])/N,pts=[],max=0,cell=Math.min(W,H)/N,fc=C(F.fColor||'ink');
+    for(a=0;a<N;a++)for(b=0;b<N;b++){var x=J[0]+sx*(a+.5),y=J[2]+sy*(b+.5),w=F.f(x,y),mg=Math.hypot(w[0],w[1]);pts.push([x,y,w,mg]);if(mg>max)max=mg}
+    pts.forEach(function(q){if(q[3]<1e-9){c.fillStyle=fc;c.beginPath();c.arc(X(q[0]),Y(q[1]),1.5,0,7);c.fill();return}
+      var kk=Math.sqrt(q[3]/max),Ln=cell*(.28+.62*kk),ux=q[2][0]/q[3],uy=q[2][1]/q[3],cx=X(q[0]),cy=Y(q[1]);
+      c.globalAlpha=.35+.6*kk;setaPx(c,cx-ux*Ln/2,cy+uy*Ln/2,cx+ux*Ln/2,cy-uy*Ln/2,1.5,fc,Math.max(4,cell*.14));c.globalAlpha=1});
+  }
+  var g={c:c,W:W,H:H,T:T,st:st,X:X,Y:Y,
+    seta:function(x0,y0,x1,y1,cor,w){setaPx(c,X(x0),Y(y0),X(x1),Y(y1),w||3,C(cor||'accent'),Math.max(8,(w||3)*3.2))},
+    ponto:function(x,y,cor,rot){c.fillStyle=C(cor||'accent');c.beginPath();c.arc(X(x),Y(y),6,0,7);c.fill();c.strokeStyle=C('surface');c.lineWidth=2;c.stroke();
+      if(rot)g.texto(x,y,rot,cor,15,12,-10)},
+    texto:function(x,y,s,cor,px,dx,dy){c.font='600 '+(px||14)+'px "Space Grotesk",system-ui,sans-serif';var tx=X(x)+(dx||0),ty=Y(y)+(dy||0);
+      c.lineWidth=4;c.strokeStyle=C('surface');c.lineJoin='round';c.strokeText(s,tx,ty);c.fillStyle=C(cor||'ink');c.fillText(s,tx,ty)},
+    linha:function(ps,cor,w,tr){c.strokeStyle=C(cor||'ink');c.lineWidth=w||2;c.setLineDash(tr||[]);c.beginPath();
+      ps.forEach(function(p,n){n?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))});c.stroke();c.setLineDash([])},
+    curva:function(fn,cor,w,x0,x1){var ps=[],n=240;x0=x0==null?J[0]:x0;x1=x1==null?J[1]:x1;for(var q=0;q<=n;q++){var xx=x0+(x1-x0)*q/n;ps.push([xx,fn(xx)])}g.linha(ps,cor,w)},
+    circ:function(x,y,r,cor,tr,fill){c.setLineDash(tr||[]);c.strokeStyle=C(cor||'ink');c.lineWidth=2;c.beginPath();c.arc(X(x),Y(y),r,0,7);
+      if(fill){c.fillStyle=C(fill);c.fill()}c.stroke();c.setLineDash([])},
+    nivel:function(lv,cor,w){if(!G)return;c.strokeStyle=C(cor||'ink');c.lineWidth=w||2.5;contorno(c,G,J,X,Y,lv)}
+  };
+  if(F.extra)F.extra(g);
+  if(st.p&&F.arrasta){c.fillStyle=C('surface');c.strokeStyle=C(F.pCor||'accent');c.lineWidth=4;c.beginPath();c.arc(X(st.p[0]),Y(st.p[1]),8,0,7);c.fill();c.stroke()}
+  if(F.leitura&&D.read){var rs=F.leitura(st)||[];D.read.innerHTML=rs.map(function(r){return '<span>'+r[0]+' <b>'+r[1]+'</b></span>'}).join('')}
+}
+
+/* ---------- fluxo ---------- */
+function barra(estado,tit,txt){
+  D.bar.className='bar'+(estado?' '+estado:'');
+  D.fb.innerHTML=tit?'<h4>'+tit+'</h4>'+(txt?'<p>'+txt+'</p>':''):'';
+  if(tit)mj(D.fb);
+}
+function botao(txt,on,fn){D.go.textContent=txt;D.go.disabled=!on;D.go.onclick=fn}
+function resolve(ok){
+  if(st.fim)return;st.fim=true;st.ok=ok;
+  if(P.tipo!=='ver'&&P.tipo!=='deducao'){nq++;if(ok){nok++;seq++}else{seq=0;var ix=L.passos.indexOf(P);if(ix>=0&&errs.indexOf(ix)<0)errs.push(ix);if(!P._rev)fila.push(Object.assign({},P,{_rev:true}))}}
+  if(P.guarda&&!caderno.some(function(f){return f.nome===P.guarda.nome})){caderno.push(P.guarda);D.cadn.textContent=caderno.length}
+  D.seq.innerHTML=seq>1?'<b>'+seq+'</b> seguidas':'';
+  if(P.tipo==='ver'||P.tipo==='deducao')return;
+  barra(ok?'ok':'bad',ok?(P.meta?'Achou.':'Isso.'):'Quase.',P.porque||'');
+  if(P.conta){var pn=D.stage.querySelector('.panel'),ct=el('div','conta '+(ok?'ok':'bad'),'<span>a conta</span>'+P.conta);pn.appendChild(ct);mj(ct);pn.scrollTop=pn.scrollHeight}
+  botao('Continuar',true,prox);desenha();
+}
+function checaMeta(){if(P.tipo==='meta'&&!st.fim&&P.meta(st))resolve(true)}
+function prox(){i++;mostra()}
+function mostra(){
+  cancelAnimationFrame(raf);
+  D.prog.style.width=(100*i/fila.length)+'%';
+  if(i>=fila.length)return fim();
+  P=fila[i];var F=P.fig;
+  st={p:F&&F.ponto?F.ponto.slice():null,v:{},t:0,fim:false,ok:false,sel:null,n:1};
+  D.stage.innerHTML='';D.stage.className='stage'+(F?'':' solo');cv=null;D.read=null;barra('');
+  if(F){
+    var col=el('div','figcol'),box=el('div','figbox');box.style.setProperty('--asp',F.asp||1);
+    cv=el('canvas','fig'+(F.arrasta?' drag':''));box.appendChild(cv);col.appendChild(box);
+    if(F.leitura){D.read=el('div','read');col.appendChild(D.read)}
+    (F.controles||[]).forEach(function(k){
+      st.v[k.k]=k.v;var r=el('label','ctl','<span>'+k.rot+'</span>'),inp=el('input'),out=el('output');
+      inp.type='range';inp.min=k.min;inp.max=k.max;inp.step=k.passo||1;inp.value=k.v;
+      var sh=function(){out.textContent=fmt(+inp.value,k.d==null?0:k.d)+(k.un||'')};sh();
+      inp.oninput=function(){st.v[k.k]=+inp.value;sh();desenha();checaMeta()};
+      r.appendChild(inp);r.appendChild(out);col.appendChild(r)});
+    if(F.arrasta){var mv=function(e){if(e.type==='pointermove'&&!e.buttons&&e.pointerType==='mouse')return;
+        var b=cv.getBoundingClientRect(),J=F.jan||[-3,3,-3,3];
+        st.p=[Math.max(J[0],Math.min(J[1],J[0]+(e.clientX-b.left)/b.width*(J[1]-J[0]))),Math.max(J[2],Math.min(J[3],J[3]-(e.clientY-b.top)/b.height*(J[3]-J[2])))];
+        desenha();checaMeta()};
+      cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',mv)}
+    D.stage.appendChild(col);
+  }
+  var pn=el('div','panel');D.stage.appendChild(pn);
+  var rot=P.rot||{ver:'Observe',meta:'Mexa na figura',escolha:'Preveja',numero:'Calcule',deducao:'De onde vem'}[P.tipo];
+  pn.appendChild(el('div','kick',(P._rev?'Revisão · ':'')+rot));
+  if(P.dado)pn.appendChild(el('div','dado','<span>dado</span>'+P.dado));
+  pn.appendChild(el('div','fala',P.fala));
+  if(P.tipo==='escolha'){
+    var ops=el('div','ops'+(P.g2?' g2':''));
+    P.opcoes.forEach(function(o,n){var b=el('button','op','<span class="k">'+(n+1)+'</span><span>'+o+'</span>');b.type='button';
+      b.onclick=function(){if(st.fim)return;st.sel=n;[].forEach.call(ops.children,function(ch,j){ch.setAttribute('aria-pressed',j===n?'true':'false')});botao('Conferir',true,conf)};
+      ops.appendChild(b)});
+    var conf=function(){var ok=st.sel===P.certa;[].forEach.call(ops.children,function(ch,j){ch.disabled=true;if(j===P.certa)ch.classList.add('certa');else if(j===st.sel)ch.classList.add('errada')});resolve(ok)};
+    pn.appendChild(ops);botao('Conferir',false,conf);
+  }else if(P.tipo==='numero'){
+    var bx=el('div','num'),inp=el('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='?';inp.autocomplete='off';
+    bx.appendChild(inp);if(P.un)bx.appendChild(el('span',null,P.un));pn.appendChild(bx);
+    var cf=function(){var v=parseFloat(inp.value.replace(',','.').replace('−','-'));if(isNaN(v))return;inp.disabled=true;
+      var ok=Math.abs(v-P.resposta)<=(P.tol==null?.01:P.tol);if(!ok)P._txt=inp.value;resolve(ok);
+      if(!ok)D.fb.querySelector('h4').textContent='Quase. Resposta: '+fmt(P.resposta,P.d==null?(Number.isInteger(P.resposta)?0:2):P.d)+(P.un?' '+P.un:'')};
+    inp.oninput=function(){botao('Conferir',inp.value.trim()!=='',cf)};botao('Conferir',false,cf);
+    setTimeout(function(){inp.focus()},50);
+  }else if(P.tipo==='deducao'){
+    var dd=el('div','ded');pn.appendChild(dd);
+    var poe=function(){var l=P.linhas[st.n-1],ln=el('div','ln nova','<div class="eq">'+l.eq+'</div>'+(l.por?'<div class="por">'+l.por+'</div>':''));
+      [].forEach.call(dd.children,function(ch){ch.classList.remove('nova')});dd.appendChild(ln);mj(ln);pn.scrollTop=pn.scrollHeight;desenha();
+      if(st.n>=P.linhas.length){resolve(true);botao('Continuar',true,prox)}else botao('Próximo passo',true,function(){st.n++;poe()})};
+    poe();
+  }else if(P.tipo==='meta'){
+    botao('Continuar',false,prox);if(P.dica)barra('','',''),D.fb.innerHTML='<p style="color:var(--muted)">'+P.dica+'</p>';
+  }else{botao('Continuar',true,function(){resolve(true);prox()})}
+  mj(pn);
+  desenha();
+  if(F&&F.anima&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t0=performance.now();
+    var lp=function(now){st.t=(now-t0)/1000;desenha();raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)}
+}
+function fxHtml(){return caderno.map(function(f){return '<div class="fx"><div class="n">'+f.nome+'</div>'+f.tex+(f.nota?'<div class="nt">'+f.nota+'</div>':'')+'</div>'}).join('')||'<p style="color:var(--muted)">Vazio por enquanto. As fórmulas entram aqui conforme você as descobre.</p>'}
+function fim(){
+  try{if(location.hash!=='#fim'){var old=JSON.parse(localStorage.getItem(chave())||'null');
+    localStorage.setItem(chave(),JSON.stringify(soErros&&old?Object.assign(old,{err:errs,t:Date.now()}):{ok:nok,q:nq,t:Date.now(),err:errs}))}}catch(e){}
+  cv=null;D.stage.className='stage';barra('');
+  D.stage.innerHTML='<div class="fim"><div class="kick">'+(soErros?'Treino de erros concluído'+(errs.length?' · ainda '+errs.length+' para rever':' · tudo certo agora'):'Lição concluída')+'</div><h2>'+L.titulo+'</h2>'+
+    '<div class="pl"><div><b>'+nok+'/'+nq+'</b>acertos de primeira</div><div><b>'+caderno.length+'</b>fórmulas no caderno</div></div>'+
+    '<div class="fxs">'+fxHtml()+'</div><p><a class="volta" href="../index.html">← Trilha com todas as lições</a></p></div>';
+  mj(D.stage);
+  if(L.proxima)botao('Próxima lição',true,function(){location.href=L.proxima});
+  else botao('Refazer',true,function(){location.reload()});
+}
+window.Licao=function(def){
+  L=def;fila=def.passos.slice();document.title=def.titulo;
+  var app=el('div','app');if(def.cor)app.style.setProperty('--cor','var(--'+def.cor+')');
+  app.innerHTML='<div class="top"><a class="ic" href="../index.html" title="Trilha" aria-label="Voltar para a trilha">⌂</a><button class="ic" id="bk" title="Voltar um passo" aria-label="Voltar um passo">←</button><div class="prog"><i></i></div>'+
+    '<div class="seq"></div><button class="cad" id="cd">Caderno <b>0</b></button></div><div class="stage"></div>'+
+    '<div class="bar"><div class="in"><div class="fb"></div><button class="go"></button></div></div><aside class="gav"></aside>';
+  document.body.appendChild(app);
+  D={stage:app.querySelector('.stage'),bar:app.querySelector('.bar'),fb:app.querySelector('.fb'),go:app.querySelector('.go'),
+     prog:app.querySelector('.prog i'),seq:app.querySelector('.seq'),cadn:app.querySelector('#cd b'),gav:app.querySelector('.gav')};
+  app.querySelector('#bk').onclick=function(){if(i>0){i--;mostra()}};
+  app.querySelector('#cd').onclick=function(){var on=D.gav.classList.toggle('on');if(on){D.gav.innerHTML='<h3>Caderno de fórmulas</h3>'+fxHtml();mj(D.gav)}};
+  D.stage.addEventListener('pointerdown',function(){D.gav.classList.remove('on')});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!D.go.disabled){e.preventDefault();D.go.click()}
+    else if(e.key==='Escape')D.gav.classList.remove('on')
+    else if(P&&P.tipo==='escolha'&&!st.fim&&/^[1-9]$/.test(e.key)){var b=D.stage.querySelectorAll('.op')[+e.key-1];if(b)b.click()}
+  });
+  tok();
+  if(location.hash==='#erros'){try{var o=JSON.parse(localStorage.getItem(chave())||'null'),fe=((o&&o.err)||[]).map(function(x){return def.passos[x]}).filter(Boolean);if(fe.length){fila=fe;soErros=true}}catch(e){}}
+  var h=parseInt(location.hash.slice(1),10);if(h>0&&h<=fila.length)i=h-1;
+  if(location.hash==='#fim'){fila.forEach(function(q){if(q.guarda)caderno.push(q.guarda)});D.cadn.textContent=caderno.length;i=fila.length}
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){tok();desenha()});
+  window.addEventListener('resize',desenha);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(desenha);
+  mostra();
+  if(/^#\d+r$/.test(location.hash)&&P){if(P.tipo==='deducao'){var g=0;while(st.n<P.linhas.length&&g++<50)D.go.click()}else if(P.tipo!=='ver'){nq--;resolve(true)}}
+};
+})();
+
+</script>
+<script>
+// Sem07 · Lição 1 · Natureza e propagação das ondas
+(function(){
+var PI=Math.PI,K=2*PI/4,W=2*PI/2; // lambda = 4 m, T = 2 s
+
+// corda com onda transversal e um ponto destacado em x = 6
+function corda(g,trilho){
+  var t=g.st.t,f=function(x){return 1.2*Math.sin(K*x-W*t)};
+  g.linha([[0,0],[12,0]],'line',1,[4,5]);
+  if(trilho){g.linha([[6,-1.2],[6,1.2]],'grad',2,[4,4]);g.seta(6.9,-.9,6.9,.9,'grad',2.5);g.seta(6.9,.9,6.9,-.9,'grad',2.5);
+    g.texto(7.1,0,'só sobe e desce','grad',15,6,5)}
+  g.curva(f,'ink',3);
+  g.ponto(6,f(6),'grad');
+  g.seta(1,2.3,3.4,2.3,'accent',3);g.texto(3.4,2.3,'onda','accent',15,10,5);
+}
+// pulso viajando numa corda com régua
+function pul(x,c){return 1.4*Math.exp(-(x-c)*(x-c)/.5)}
+function figPulso(g,tfix){
+  var t=tfix==null?g.st.v.t:tfix,c=1+2*t,f=function(x){return pul(x,c)},i;
+  g.curva(f,'ink',3,0,11);
+  for(i=0;i<=11;i++){g.linha([[i,-1.05],[i,-1.3]],'muted',1.5);if(i%2===1)g.texto(i,-1.3,i+' m','muted',12,-10,17)}
+  g.linha([[0,-1.05],[11,-1.05]],'muted',1.5);
+  g.ponto(5,f(5),'grad');g.texto(5,f(5),'P','grad',15,-5,-14);
+  g.ponto(11,f(11),'div');g.texto(11,f(11),'boia','div',14,-16,-15);
+  if(c>1.6&&c<10.2)g.texto(c,1.4,'energia','accent',14,-27,-12);
+  if(tfix!=null){g.linha([[1,-.6],[1,2]],'accent',1.5,[4,4]);g.texto(1,2,'saiu daqui em t = 0','accent',13,6,4);
+    g.texto(11,2.5,'chegou em t = 5 s','div',13,-118,0)}
+}
+// comparação transversal (em cima) e longitudinal (embaixo)
+function figLT(g,qual){
+  var t=g.st.t,i,x,d,h=15,cor;
+  g.seta(4.2,3.7,7.2,3.7,'accent',3);g.texto(7.2,3.7,'propagação','accent',14,10,5);
+  if(qual!=='L'){
+    g.linha([[6,1.1],[6,2.9]],'grad',1.5,[3,4]);
+    for(i=0;i<=30;i++){x=i*.4;d=.75*Math.sin(K*x-W*t);cor=i===h?'grad':'ink';g.circ(x,2+d,i===h?6:3.5,cor,null,cor)}
+    g.texto(.1,.55,'corda: cada ponto vibra para cima e para baixo','ink',14);
+  }
+  if(qual!=='T'){
+    var yb=qual==='L'?0:-2;
+    for(i=0;i<=30;i++){x=i*.4;d=.36*Math.sin(K*x-W*t);cor=i===h?'grad':'ink';g.linha([[x+d,yb-.6],[x+d,yb+.6]],cor,i===h?5:2)}
+    g.linha([[5.55,yb+.95],[6.45,yb+.95]],'grad',1.5,[3,4]);
+    g.texto(.1,yb-1.25,'mola: cada espira vibra para frente e para trás','ink',14);
+  }
+}
+// fonte dentro de um pote, luz e som saindo
+function figPote(g){
+  var a=g.st.v.ar/100,t=g.st.t,c=g.c,x,xb;
+  c.fillStyle=g.T.accent;c.globalAlpha=.16*a;c.fillRect(g.X(.5),g.Y(2.5),g.X(8.2)-g.X(.5),g.Y(-2.5)-g.Y(2.5));c.globalAlpha=1;
+  g.linha([[.5,-2.5],[.5,2.5],[8.2,2.5],[8.2,-2.5],[.5,-2.5]],'muted',2.5);
+  g.texto(.7,2.5,'pote: ar '+fmt(g.st.v.ar,0)+'%','muted',14,4,20);
+  g.curva(function(x){return 1.1+.38*Math.sin(2*PI*x/.9-2*PI*1.4*t)},'grad',2.5,2.3,10.8);
+  g.texto(8.5,1.9,'luz','grad',15,4,0);
+  for(x=2.4;x<=10.81;x+=.2){
+    xb=x+.11*a*Math.sin(2*PI*x/2.4-2*PI*t);
+    c.globalAlpha=x<8.2?a:1;g.linha([[xb,-1.7],[xb,-.6]],x<8.2?'ink':'muted',2);c.globalAlpha=1}
+  g.texto(8.5,-2.1,a>0?'som':'silêncio',a>0?'ink':'bad',15,4,0);
+  g.circ(1.5,0,13,'ink',null,'surface');g.texto(1.5,0,'fonte','ink',13,-17,34);
+  g.circ(11.4,0,9,'div',null,'div');g.texto(11.4,0,'você','div',13,-15,30);
+}
+// campo E oscilando perpendicular à propagação
+function figE(g){
+  var t=g.st.t,x,v,f=function(x){return 1.5*Math.sin(K*x-W*t)};
+  g.linha([[0,0],[12,0]],'muted',1.5);
+  g.curva(f,'grad',1.5);
+  for(x=.5;x<12;x+=.5){v=f(x);if(Math.abs(v)>.2)g.seta(x,0,x,v,'grad',2)}
+  g.seta(4.5,2.5,7.5,2.5,'accent',3);g.texto(7.5,2.5,'propagação','accent',14,10,5);
+  g.texto(.3,-2.4,'campo elétrico E','grad',15);
+}
+var J1=[0,12,-3,3];
+
+Licao({
+titulo:'Natureza e propagação das ondas',cor:'accent',proxima:'02-fenomenos.html',
+passos:[
+{tipo:'ver',
+ fala:'Uma onda passa por uma corda. <small>Siga só o ponto laranja com os olhos.</small>',
+ fig:{jan:J1,asp:1.6,eixos:false,anima:true,extra:function(g){corda(g,false)}}},
+
+{tipo:'escolha',
+ fala:'Depois de a onda passar por 10 s, onde está o ponto laranja?',
+ fig:{jan:J1,asp:1.6,eixos:false,anima:true,extra:function(g){corda(g,g.st.fim)}},
+ opcoes:['Foi embora para a direita, junto com a onda','No mesmo lugar da corda, só subiu e desceu','Foi um pouco para a esquerda'],certa:1,
+ porque:'O desenho da onda anda para a direita, mas cada pedaço de corda fica onde está. Quem viaja é a energia, não a corda.'},
+
+{tipo:'meta',
+ fala:'Avance o tempo até a boia do fim da corda subir.',
+ fig:{jan:[0,12,-2,3],asp:1.6,eixos:false,
+  controles:[{k:'t',rot:'tempo',min:0,max:5,passo:.5,v:0,d:1,un:' s'}],
+  extra:function(g){figPulso(g)},
+  leitura:function(st){return[['pulso em x',fmt(1+2*st.v.t,1)+' m'],['P andou para o lado',fmt(0,1)+' m'],['altura da boia',fmt(pul(11,1+2*st.v.t),2)]]}},
+ meta:function(st){return st.v.t>=5},
+ porque:'A boia subiu: chegou energia lá no fim. O ponto P deslocou 0 m para o lado: nenhuma matéria viajou.',
+ guarda:{nome:'O que é onda',tex:'$$\\text{energia: sim}\\qquad\\text{matéria: não}$$',nota:'Distúrbio que se propaga transportando energia de um ponto a outro sem transportar matéria.'}},
+
+{tipo:'numero',
+ dado:'O pulso sai de $x=1$ m em $t=0$ e chega em $x=11$ m em $t=5$ s.',
+ fala:'Qual a velocidade do pulso?',
+ fig:{jan:[0,12,-2,3],asp:1.6,eixos:false,extra:function(g){figPulso(g,5)}},
+ resposta:2,un:'m/s',
+ porque:'A onda se propaga com velocidade definida: distância percorrida dividida pelo tempo.',
+ conta:'$$v=\\frac{\\Delta x}{\\Delta t}=\\frac{\\overbrace{11-1}^{10\\ \\text{m}}}{5\\ \\text{s}}=2\\ \\text{m/s}$$'},
+
+{tipo:'escolha',
+ fala:'Complete: uma onda transporta...',g2:true,
+ fig:{jan:J1,asp:1.6,eixos:false,anima:true,extra:function(g){corda(g,true)}},
+ opcoes:['matéria sem energia','energia e matéria','energia sem matéria','nem energia nem matéria'],certa:2,
+ porque:'É a definição dos slides: distúrbio que transporta energia de um ponto a outro sem transportar matéria.'},
+
+{tipo:'ver',
+ fala:'Duas ondas indo para a direita. <small>Compare como vibra o pedaço laranja em cada uma.</small>',
+ fig:{jan:[0,12,-4,4.3],asp:1.45,eixos:false,anima:true,extra:function(g){figLT(g)}}},
+
+{tipo:'escolha',
+ fala:'Na mola, a espira laranja vibra em que direção?',
+ fig:{jan:[0,12,-4,4.3],asp:1.45,eixos:false,anima:true,extra:function(g){figLT(g,'L');
+   if(g.st.fim){g.seta(5.5,1.5,6.5,1.5,'grad',2.5);g.seta(6.5,1.5,5.5,1.5,'grad',2.5);g.texto(6.5,1.5,'vibração','grad',14,10,5)}}},
+ opcoes:['Na mesma direção em que a onda anda','Perpendicular à direção em que a onda anda','Ela não vibra, só a onda se move'],certa:0,
+ porque:'Vibração na mesma direção da propagação: onda longitudinal. Na corda a vibração é perpendicular: onda transversal.',
+ guarda:{nome:'Transversal e longitudinal',tex:'$$\\text{transversal: }\\perp\\qquad\\text{longitudinal: }\\parallel$$',nota:'Transversal: vibração perpendicular à propagação (corda). Longitudinal: vibração na mesma direção da propagação (som, mola).'}},
+
+{tipo:'escolha',
+ dado:'O alto-falante empurra e puxa o ar para frente e para trás. O som viaja para frente.',
+ fala:'O som no ar é uma onda...',g2:true,
+ fig:{jan:[0,12,-4,4.3],asp:1.45,eixos:false,anima:true,extra:function(g){figLT(g,'L')}},
+ opcoes:['transversal','longitudinal'],certa:1,
+ porque:'O ar comprime e expande na mesma direção em que o som anda, como as espiras da mola.'},
+
+{tipo:'escolha',
+ dado:'Você balança a ponta de uma corda esticada para cima e para baixo. A onda corre ao longo da corda.',
+ fala:'A onda na corda é...',g2:true,
+ fig:{jan:[0,12,-4,4.3],asp:1.45,eixos:false,anima:true,extra:function(g){figLT(g,'T')}},
+ opcoes:['transversal','longitudinal'],certa:0,
+ porque:'A vibração (vertical) é perpendicular à propagação (horizontal).'},
+
+{tipo:'meta',
+ fala:'Uma fonte emite luz e som dentro de um pote. Tire todo o ar do pote.',
+ fig:{jan:J1,asp:1.6,eixos:false,anima:true,
+  controles:[{k:'ar',rot:'ar no pote',min:0,max:100,passo:10,v:100,un:'%'}],
+  extra:figPote,
+  leitura:function(st){return[['som que chega',fmt(st.v.ar,0)+'%'],['luz que chega','100%']]}},
+ meta:function(st){return st.v.ar<=0},
+ porque:'Sem ar o som não tem em que se apoiar e some. A luz continua chegando: ela não precisa de meio.',
+ guarda:{nome:'Mecânica e eletromagnética',tex:'$$\\text{mecânica: precisa de meio}$$$$\\text{EM: propaga no vácuo}$$',nota:'Mecânicas (Leis de Newton): corda, mar, som. Eletromagnéticas (campos $\\vec E$ e $\\vec B$ oscilantes): luz, micro-ondas, rádio, raios X.'}},
+
+{tipo:'escolha',
+ fala:'Qual destas é uma onda mecânica?',g2:true,
+ fig:{jan:J1,asp:1.6,eixos:false,anima:true,controles:[{k:'ar',rot:'ar no pote',min:0,max:100,passo:10,v:60,un:'%'}],extra:figPote},
+ opcoes:['Luz visível','Micro-ondas','Raios X','Ondas do mar'],certa:3,
+ porque:'Ondas do mar precisam da água para existir. As outras três são eletromagnéticas e atravessam o vácuo.'},
+
+{tipo:'escolha',
+ fala:'Ondas mecânicas são governadas por quais leis?',
+ fig:{jan:[0,12,-2,3],asp:1.6,eixos:false,controles:[{k:'t',rot:'tempo',min:0,max:5,passo:.5,v:2,d:1,un:' s'}],extra:function(g){figPulso(g)}},
+ opcoes:['Leis de Newton, e só existem em meios materiais','Campos elétricos e magnéticos oscilantes','Leis de Newton, e também existem no vácuo'],certa:0,
+ porque:'Cada pedaço do meio puxa o vizinho (força e aceleração, Newton). Sem meio não há quem puxar.'},
+
+{tipo:'escolha',
+ fala:'De que é feita uma onda eletromagnética?',
+ fig:{jan:J1,asp:1.6,eixos:false,anima:true,extra:figE},
+ opcoes:['De partículas do ar vibrando','Da combinação de campos elétricos e magnéticos oscilantes','De elétrons viajando de um ponto a outro'],certa:1,
+ porque:'Campos não precisam de matéria para existir, por isso a onda eletromagnética não precisa de meio.'},
+
+{tipo:'escolha',
+ dado:'Os slides listam três tipos: mecânicas, eletromagnéticas e ondas de matéria.',
+ fala:'As ondas de matéria estão associadas a quê?',
+ opcoes:['A cordas e molas','À luz e ao rádio','A elétrons, prótons e outras partículas elementares'],certa:2,
+ porque:'É o terceiro tipo da lista dos slides. Basta reconhecer o nome e a associação com partículas elementares.',
+ guarda:{nome:'Três tipos de onda',tex:'$$\\text{mecânicas}\\quad\\text{EM}\\quad\\text{de matéria}$$',nota:'Ondas de matéria: associadas a elétrons, prótons e outras partículas elementares.'}},
+
+{tipo:'escolha',
+ dado:'Numa onda eletromagnética o campo $\\vec E$ oscila para cima e para baixo enquanto a onda avança para a direita.',
+ fala:'A onda eletromagnética é...',g2:true,
+ fig:{jan:J1,asp:1.6,eixos:false,anima:true,extra:figE},
+ opcoes:['longitudinal','transversal'],certa:1,
+ porque:'A oscilação dos campos é perpendicular à direção de propagação.'},
+
+{tipo:'escolha',rot:'Na prova · aplicação aos projetos (slides)',
+ dado:'Uma máquina vibra e faz o chão tremer. Um sensor mede a vibração e envia o dado por rádio para a nuvem.',
+ fala:'Classifique a vibração do chão e o sinal de rádio.',
+ opcoes:['As duas são mecânicas','Vibração: mecânica. Rádio: eletromagnética','Vibração: eletromagnética. Rádio: mecânica','As duas são eletromagnéticas'],certa:1,
+ porque:'A vibração precisa do chão (meio material). O rádio é campo elétrico e magnético oscilando e não precisa de meio.'},
+
+{tipo:'escolha',rot:'Na prova',
+ dado:'Uma rolha boia num lago. Ondas passam por ela em direção à margem.',
+ fala:'O que acontece com a rolha?',
+ fig:{jan:J1,asp:1.6,eixos:false,anima:true,extra:function(g){corda(g,g.st.fim)}},
+ opcoes:['É levada até a margem pela onda','Sobe e desce quase no mesmo lugar','Afunda, porque a onda tira energia dela'],certa:1,
+ porque:'A onda entrega energia (a rolha se mexe) mas não carrega matéria (a rolha não viaja).'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'Numa onda transversal, a vibração é...',
+ opcoes:['na mesma direção da propagação','perpendicular à direção da propagação','sempre na vertical'],certa:1,
+ porque:'Transversal: perpendicular. Longitudinal: mesma direção. "Vertical" só vale para a corda do desenho.'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'Qual destas ondas chega até nós vinda do Sol, atravessando o vácuo do espaço?',g2:true,
+ opcoes:['Som','Onda sísmica','Luz','Onda em uma corda'],certa:2,
+ porque:'Só a onda eletromagnética se propaga sem meio. Som, sísmica e corda são mecânicas.'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'Qual par está correto?',
+ opcoes:['Som: mecânica e longitudinal','Som: eletromagnética e transversal','Luz: mecânica e transversal','Luz: eletromagnética e longitudinal'],certa:0,
+ porque:'Som precisa de meio e comprime o ar na direção em que anda. Luz é eletromagnética e transversal.'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'Uma onda sonora vai de um alto-falante até o seu ouvido. O que viajou de lá até aqui?',
+ opcoes:['O ar que estava perto do alto-falante','Energia','Energia e o ar junto'],certa:1,
+ porque:'O ar só vibra em torno da posição de equilíbrio. O que atravessa a sala é a energia.'}
+]});
+})();
+
+</script>
+</body>
+</html>

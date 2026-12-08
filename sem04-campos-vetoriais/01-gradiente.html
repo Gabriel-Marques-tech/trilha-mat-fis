@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lição</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Motor de lição: uma ideia por tela, figura grande, uma frase, uma ação. */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#16202e; --muted:#566376; --line:#d7deea;
+  --accent:#1c4fd6; --grad:#a85a00; --div:#0a6f82; --rot:#8f2fb0; --ok:#1f8a3b; --bad:#c0392b;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+    --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+  --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--cor:var(--accent)}
+
+/* topo */
+.top{display:flex;align-items:center;gap:1rem;padding:.9rem clamp(16px,3vw,48px)}
+.top .ic{flex:none;border:0;background:none;color:var(--muted);font-size:1.35rem;line-height:1;padding:.3rem .5rem;border-radius:8px}
+.top .ic:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.prog{flex:1;height:14px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:var(--cor);transition:width .35s ease}
+.top .cad{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.3rem .8rem;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.top .cad b{color:var(--cor)}
+.top .seq{flex:none;font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:right}
+.top .seq b{color:var(--ok)}
+
+a.ic{text-decoration:none}
+.volta{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.volta:hover{color:var(--ink)}
+/* palco */
+.stage{min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,5rem);
+  align-items:center;padding:0 clamp(16px,4vw,72px);max-width:1700px;width:100%;margin:0 auto}
+.stage.solo{grid-template-columns:minmax(0,1fr);max-width:900px}
+.figcol{min-width:0;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.figbox{width:min(100%,calc((100dvh - 300px) * var(--asp,1)))}
+canvas.fig{display:block;width:100%;aspect-ratio:var(--asp,1);background:var(--surface);border:2px solid var(--line);border-radius:18px;touch-action:none}
+canvas.fig.drag{cursor:grab}
+.read{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;min-height:2.2rem}
+.read span{font-family:var(--mono);font-size:.85rem;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:.25rem .65rem;color:var(--muted)}
+.read b{font-weight:500;color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:.8rem;width:min(100%,560px);font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.ctl input{flex:1;accent-color:var(--cor);height:28px}
+.ctl output{min-width:4rem;text-align:right;color:var(--ink)}
+
+.panel{min-width:0;display:flex;flex-direction:column;gap:1.1rem;max-height:100%;overflow:auto;padding-block:.5rem}
+.kick{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cor)}
+.fala{font-family:var(--display);font-weight:600;font-size:clamp(1.35rem,1.2vw + .9rem,2.05rem);line-height:1.25;text-wrap:balance}
+.fala small{display:block;font-family:var(--body);font-weight:400;font-size:.62em;color:var(--muted);margin-top:.6rem;line-height:1.4}
+.dado,.conta{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.55rem 1rem;font-size:1.25rem;overflow-x:auto;animation:entra .3s ease}
+.dado span,.conta span{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.dado{border-left:5px solid var(--cor)}
+.conta.ok{border-color:var(--ok)} .conta.bad{border-color:var(--bad)}
+.conta mjx-container[display="true"]{margin:.3em 0 !important;text-align:left !important}
+.ops{display:grid;gap:.65rem}
+.ops.g2{grid-template-columns:1fr 1fr}
+.op{display:flex;align-items:center;gap:.8rem;text-align:left;background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:.7rem 1rem;min-height:56px}
+.op:hover{border-color:color-mix(in srgb,var(--cor) 55%,var(--line))}
+.op .k{flex:none;font-family:var(--mono);font-size:.75rem;color:var(--muted);border:2px solid var(--line);border-radius:7px;width:1.6rem;height:1.6rem;display:grid;place-items:center}
+.op[aria-pressed="true"]{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 14%,var(--surface))}
+.op.certa{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.op.errada{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.op:disabled{cursor:default}
+.num{display:flex;align-items:center;gap:.7rem;font-family:var(--mono)}
+.num input{font:inherit;font-size:1.4rem;width:9rem;padding:.55rem .8rem;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink)}
+.num input:focus{outline:none;border-color:var(--cor)}
+.ded{display:grid;gap:.6rem}
+.ded .ln{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;background:var(--surface);border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.55rem .9rem;animation:entra .3s ease}
+.ded .ln .por{font-size:.82rem;color:var(--muted)}
+.ded .ln.nova{border-color:var(--cor)}
+.ded .eq{overflow-x:auto}
+.ded mjx-container[display="true"]{margin:.25em 0 !important;text-align:left !important}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* barra de baixo */
+.bar{border-top:2px solid var(--line);padding:1rem clamp(16px,4vw,72px);transition:background .2s}
+.bar .in{max-width:1700px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;min-height:64px}
+.bar .fb{flex:1;min-width:0}
+.bar .fb h4{margin:0 0 .15rem;font-family:var(--display);font-size:1.35rem}
+.bar .fb p{margin:0;font-size:1.12rem;line-height:1.4}
+.bar.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg))} .bar.ok h4{color:var(--ok)}
+.bar.bad{background:color-mix(in srgb,var(--bad) 15%,var(--bg))} .bar.bad h4{color:var(--bad)}
+.go{flex:none;margin-left:auto;border:0;border-bottom:4px solid color-mix(in srgb,var(--cor) 60%,#000);background:var(--cor);color:var(--bg);
+  font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;border-radius:14px;padding:.8rem 2.2rem;min-width:190px}
+.go:active{transform:translateY(2px);border-bottom-width:2px}
+.go:disabled{background:color-mix(in srgb,var(--ink) 14%,transparent);border-bottom-color:transparent;color:var(--muted);cursor:default}
+.bar.ok .go{background:var(--ok);border-bottom-color:color-mix(in srgb,var(--ok) 60%,#000)}
+.bar.bad .go{background:var(--bad);border-bottom-color:color-mix(in srgb,var(--bad) 60%,#000)}
+
+/* caderno e fim */
+.gav{position:fixed;inset:0 0 0 auto;width:min(460px,92vw);background:var(--surface);border-left:2px solid var(--line);padding:1.4rem;overflow:auto;z-index:20;transform:translateX(105%);transition:transform .25s}
+.gav.on{transform:none}
+.gav h3,.fim h2{font-family:var(--display);margin:0 0 1rem}
+.fx{border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.5rem .9rem;margin-bottom:.6rem;background:var(--bg)}
+.fx{min-width:0;overflow:hidden}
+.fx mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.fx mjx-container[display="true"]{margin:.35em 0 !important;text-align:left !important}
+.fx .nt{font-size:.92rem;color:var(--muted);line-height:1.35;padding-bottom:.2rem}
+.fx .n{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fim{grid-column:1/-1;max-width:1100px;margin:0 auto;width:100%;max-height:100%;overflow:auto}
+.fim .pl{display:flex;gap:1rem;margin:0 0 1.4rem;flex-wrap:wrap}
+.fim .pl div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.6rem 1.2rem;font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.fim .pl b{display:block;font-family:var(--display);font-size:1.7rem;color:var(--ink)}
+.fim .fxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.7rem}
+.fim .fxs .fx{margin:0;background:var(--surface)}
+
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  .stage{grid-template-columns:minmax(0,1fr);align-items:start;gap:1rem}
+  .figbox{width:min(100%,calc(46dvh * var(--asp,1)))}
+  .bar{position:sticky;bottom:0;background:var(--bg)}
+  .bar .in{flex-direction:column;align-items:stretch;gap:.7rem}
+  .go{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]]},svg:{fontCache:"global"}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body>
+<script>
+/* Motor de lição passo a passo.
+   Uso: Licao({ titulo, cor, proxima, passos:[ ... ] })
+
+   Passo = {
+     tipo: 'ver' | 'meta' | 'escolha' | 'numero' | 'deducao',
+     rot:  rótulo curto acima da frase (opcional),
+     fala: UMA frase (HTML, fórmulas com $...$). <small> para um complemento curto.
+     fig:  figura (opcional, ver abaixo),
+     dado: função ou dados do problema (HTML). OBRIGATÓRIO em toda tela que usa uma função: nunca dependa da tela anterior.
+     porque: uma frase mostrada ao resolver (o motivo, não só "certo"),
+     conta: a conta completa, termo a termo ($$...$$), mostrada grande no painel ao resolver. OBRIGATÓRIO em toda questão de cálculo.
+     guarda: {nome, tex, nota} fórmula que entra no caderno. tex = SÓ a fórmula, curta ($$...$$, sem frases em \text). Palavras vão em nota (texto normal, quebra linha).
+
+     escolha: opcoes:[html], certa: índice, g2:true para duas colunas
+     numero:  resposta: número, tol (padrão 0.01), un: unidade
+     meta:    meta: function(st){ return true quando o aluno atingiu o objetivo mexendo na figura }
+     deducao: linhas:[{eq:'$$...$$', por:'motivo do passo'}]  (aparecem uma por clique)
+   }
+
+   fig = {
+     jan:[x0,x1,y0,y1] janela em coordenadas do mundo (padrão [-3,3,-3,3]), asp: largura/altura (padrão 1),
+     s:(x,y)=>número   campo escalar (mapa de cor + curvas de nível; levels, sColor),
+     f:(x,y)=>[u,v]    campo vetorial em setas (N, fColor),
+     eixos:false para esconder eixos, grade:true,
+     ponto:[x,y] ponto inicial; arrasta:true deixa o aluno mover (fica em st.p),
+     controles:[{k,rot,min,max,passo,v,un}] sliders (valor em st.v[k]),
+     anima:true redesenha a cada quadro (tempo em st.t, segundos),
+     extra:function(g){...} desenho livre por cima,
+     leitura:function(st){ return [[rótulo, valor], ...] } números ao vivo embaixo da figura
+   }
+   g = { c, W, H, T, st, X(x), Y(y), seta(x0,y0,x1,y1,cor,w), ponto(x,y,cor,rotulo), texto(x,y,s,cor,px),
+         linha([[x,y]...],cor,w,traco), curva(fn,cor,w,x0,x1), circ(x,y,rPx,cor,traco,fill), nivel(valor,cor,w) }
+   st = { p:[x,y], v:{}, t, fim (passo resolvido), ok (acertou), sel }
+   cor: nome de token ('ink','muted','accent','grad','div','rot','ok','bad') ou cor CSS. */
+(function(){
+'use strict';
+var T={},L,fila=[],i=0,P,st,raf=0,seq=0,nq=0,nok=0,caderno=[],D={},cv,t0=0,errs=[],soErros=false;
+function chave(){return 'trilha:'+location.pathname.split('/').slice(-2).join('/')}
+var KS=['ink','muted','line','accent','grad','div','rot','surface','ok','bad','bg'];
+function tok(){var cs=getComputedStyle(document.documentElement);KS.forEach(function(k){T[k]=cs.getPropertyValue('--'+k).trim()})}
+function C(k){return T[k]||k}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function fmt(v,d){d=d==null?2:d;var s=(Math.abs(v)<.5*Math.pow(10,-d)?0:v).toFixed(d);return s.replace('-','−').replace('.',',')}
+window.fmt=fmt;
+function mj(e){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([e]).catch(function(){})}
+
+/* ---------- desenho ---------- */
+function grade(F,J){
+  if(F._g&&F._g.s===F.s)return F._g;
+  var nx=60,ny=60,v=[],mn=1e9,mx=-1e9,hx=(J[1]-J[0])/nx,hy=(J[3]-J[2])/ny,a,b,q;
+  for(a=0;a<=nx;a++){v[a]=[];for(b=0;b<=ny;b++){q=F.s(J[0]+a*hx,J[2]+b*hy);v[a][b]=q;if(q<mn)mn=q;if(q>mx)mx=q}}
+  return F._g={s:F.s,v:v,mn:mn,mx:mx,nx:nx,ny:ny,hx:hx,hy:hy};
+}
+function contorno(c,G,J,X,Y,lv){
+  var v=G.v,p,a,b,e;
+  function ed(a0,b0,a1,b1){var A=v[a0][b0],B=v[a1][b1];if((A<lv)!==(B<lv)){var t=(lv-A)/(B-A);
+    p.push([X(J[0]+(a0+t*(a1-a0))*G.hx),Y(J[2]+(b0+t*(b1-b0))*G.hy)])}}
+  c.beginPath();
+  for(a=0;a<G.nx;a++)for(b=0;b<G.ny;b++){p=[];ed(a,b,a+1,b);ed(a+1,b,a+1,b+1);ed(a+1,b+1,a,b+1);ed(a,b+1,a,b);
+    for(e=0;e+1<p.length;e+=2){c.moveTo(p[e][0],p[e][1]);c.lineTo(p[e+1][0],p[e+1][1])}}
+  c.stroke();
+}
+function setaPx(c,x0,y0,x1,y1,w,col,head){
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  var a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);
+  c.lineTo(x1-head*Math.cos(a-.45),y1-head*Math.sin(a-.45));c.lineTo(x1-head*Math.cos(a+.45),y1-head*Math.sin(a+.45));c.closePath();c.fill();
+}
+function desenha(){
+  var F=P&&P.fig;if(!F||!cv)return;
+  var bb=cv.getBoundingClientRect(),W=Math.round(bb.width),H=Math.round(bb.height);if(W<30)return;
+  var dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  var J=F.jan||[-3,3,-3,3];
+  var X=function(x){return (x-J[0])/(J[1]-J[0])*W},Y=function(y){return (J[3]-y)/(J[3]-J[2])*H},a,b,k;
+  var G=F.s?grade(F,J):null;
+  if(G){
+    var col=C(F.sColor||'grad');
+    if(!G.img||G.col!==col){var oc=document.createElement('canvas');oc.width=G.nx+1;oc.height=G.ny+1;var ox=oc.getContext('2d');
+      ox.fillStyle=col;ox.fillRect(0,0,1,1);var rgb=ox.getImageData(0,0,1,1).data,im=ox.createImageData(G.nx+1,G.ny+1),o;
+      for(a=0;a<=G.nx;a++)for(b=0;b<=G.ny;b++){o=((G.ny-b)*(G.nx+1)+a)*4;im.data[o]=rgb[0];im.data[o+1]=rgb[1];im.data[o+2]=rgb[2];
+        im.data[o+3]=255*(.03+.5*(G.v[a][b]-G.mn)/((G.mx-G.mn)||1))}
+      ox.putImageData(im,0,0);G.img=oc;G.col=col}
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(G.img,.5,.5,G.nx,G.ny,0,0,W,H);
+    c.globalAlpha=.8;c.strokeStyle=col;c.lineWidth=1.1;var Lv=F.levels==null?8:F.levels;
+    for(k=1;k<=Lv;k++)contorno(c,G,J,X,Y,G.mn+(G.mx-G.mn)*k/(Lv+1));
+    c.globalAlpha=1;
+  }
+  if(F.grade){c.strokeStyle=C('line');c.lineWidth=1;c.beginPath();
+    for(a=Math.ceil(J[0]);a<=J[1];a++){c.moveTo(X(a),0);c.lineTo(X(a),H)}
+    for(b=Math.ceil(J[2]);b<=J[3];b++){c.moveTo(0,Y(b));c.lineTo(W,Y(b))}c.stroke()}
+  if(F.eixos!==false){c.strokeStyle=C('muted');c.globalAlpha=.55;c.lineWidth=1;c.beginPath();
+    c.moveTo(X(0),0);c.lineTo(X(0),H);c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.stroke();c.globalAlpha=1;
+    c.fillStyle=C('muted');c.font='12px ui-monospace,Menlo,monospace';c.fillText(F.ex||'x',W-14,Y(0)-7);c.fillText(F.ey||'y',X(0)+7,14)}
+  if(F.f){
+    var N=F.N||11,sx=(J[1]-J[0])/N,sy=(J[3]-J[2])/N,pts=[],max=0,cell=Math.min(W,H)/N,fc=C(F.fColor||'ink');
+    for(a=0;a<N;a++)for(b=0;b<N;b++){var x=J[0]+sx*(a+.5),y=J[2]+sy*(b+.5),w=F.f(x,y),mg=Math.hypot(w[0],w[1]);pts.push([x,y,w,mg]);if(mg>max)max=mg}
+    pts.forEach(function(q){if(q[3]<1e-9){c.fillStyle=fc;c.beginPath();c.arc(X(q[0]),Y(q[1]),1.5,0,7);c.fill();return}
+      var kk=Math.sqrt(q[3]/max),Ln=cell*(.28+.62*kk),ux=q[2][0]/q[3],uy=q[2][1]/q[3],cx=X(q[0]),cy=Y(q[1]);
+      c.globalAlpha=.35+.6*kk;setaPx(c,cx-ux*Ln/2,cy+uy*Ln/2,cx+ux*Ln/2,cy-uy*Ln/2,1.5,fc,Math.max(4,cell*.14));c.globalAlpha=1});
+  }
+  var g={c:c,W:W,H:H,T:T,st:st,X:X,Y:Y,
+    seta:function(x0,y0,x1,y1,cor,w){setaPx(c,X(x0),Y(y0),X(x1),Y(y1),w||3,C(cor||'accent'),Math.max(8,(w||3)*3.2))},
+    ponto:function(x,y,cor,rot){c.fillStyle=C(cor||'accent');c.beginPath();c.arc(X(x),Y(y),6,0,7);c.fill();c.strokeStyle=C('surface');c.lineWidth=2;c.stroke();
+      if(rot)g.texto(x,y,rot,cor,15,12,-10)},
+    texto:function(x,y,s,cor,px,dx,dy){c.font='600 '+(px||14)+'px "Space Grotesk",system-ui,sans-serif';var tx=X(x)+(dx||0),ty=Y(y)+(dy||0);
+      c.lineWidth=4;c.strokeStyle=C('surface');c.lineJoin='round';c.strokeText(s,tx,ty);c.fillStyle=C(cor||'ink');c.fillText(s,tx,ty)},
+    linha:function(ps,cor,w,tr){c.strokeStyle=C(cor||'ink');c.lineWidth=w||2;c.setLineDash(tr||[]);c.beginPath();
+      ps.forEach(function(p,n){n?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))});c.stroke();c.setLineDash([])},
+    curva:function(fn,cor,w,x0,x1){var ps=[],n=240;x0=x0==null?J[0]:x0;x1=x1==null?J[1]:x1;for(var q=0;q<=n;q++){var xx=x0+(x1-x0)*q/n;ps.push([xx,fn(xx)])}g.linha(ps,cor,w)},
+    circ:function(x,y,r,cor,tr,fill){c.setLineDash(tr||[]);c.strokeStyle=C(cor||'ink');c.lineWidth=2;c.beginPath();c.arc(X(x),Y(y),r,0,7);
+      if(fill){c.fillStyle=C(fill);c.fill()}c.stroke();c.setLineDash([])},
+    nivel:function(lv,cor,w){if(!G)return;c.strokeStyle=C(cor||'ink');c.lineWidth=w||2.5;contorno(c,G,J,X,Y,lv)}
+  };
+  if(F.extra)F.extra(g);
+  if(st.p&&F.arrasta){c.fillStyle=C('surface');c.strokeStyle=C(F.pCor||'accent');c.lineWidth=4;c.beginPath();c.arc(X(st.p[0]),Y(st.p[1]),8,0,7);c.fill();c.stroke()}
+  if(F.leitura&&D.read){var rs=F.leitura(st)||[];D.read.innerHTML=rs.map(function(r){return '<span>'+r[0]+' <b>'+r[1]+'</b></span>'}).join('')}
+}
+
+/* ---------- fluxo ---------- */
+function barra(estado,tit,txt){
+  D.bar.className='bar'+(estado?' '+estado:'');
+  D.fb.innerHTML=tit?'<h4>'+tit+'</h4>'+(txt?'<p>'+txt+'</p>':''):'';
+  if(tit)mj(D.fb);
+}
+function botao(txt,on,fn){D.go.textContent=txt;D.go.disabled=!on;D.go.onclick=fn}
+function resolve(ok){
+  if(st.fim)return;st.fim=true;st.ok=ok;
+  if(P.tipo!=='ver'&&P.tipo!=='deducao'){nq++;if(ok){nok++;seq++}else{seq=0;var ix=L.passos.indexOf(P);if(ix>=0&&errs.indexOf(ix)<0)errs.push(ix);if(!P._rev)fila.push(Object.assign({},P,{_rev:true}))}}
+  if(P.guarda&&!caderno.some(function(f){return f.nome===P.guarda.nome})){caderno.push(P.guarda);D.cadn.textContent=caderno.length}
+  D.seq.innerHTML=seq>1?'<b>'+seq+'</b> seguidas':'';
+  if(P.tipo==='ver'||P.tipo==='deducao')return;
+  barra(ok?'ok':'bad',ok?(P.meta?'Achou.':'Isso.'):'Quase.',P.porque||'');
+  if(P.conta){var pn=D.stage.querySelector('.panel'),ct=el('div','conta '+(ok?'ok':'bad'),'<span>a conta</span>'+P.conta);pn.appendChild(ct);mj(ct);pn.scrollTop=pn.scrollHeight}
+  botao('Continuar',true,prox);desenha();
+}
+function checaMeta(){if(P.tipo==='meta'&&!st.fim&&P.meta(st))resolve(true)}
+function prox(){i++;mostra()}
+function mostra(){
+  cancelAnimationFrame(raf);
+  D.prog.style.width=(100*i/fila.length)+'%';
+  if(i>=fila.length)return fim();
+  P=fila[i];var F=P.fig;
+  st={p:F&&F.ponto?F.ponto.slice():null,v:{},t:0,fim:false,ok:false,sel:null,n:1};
+  D.stage.innerHTML='';D.stage.className='stage'+(F?'':' solo');cv=null;D.read=null;barra('');
+  if(F){
+    var col=el('div','figcol'),box=el('div','figbox');box.style.setProperty('--asp',F.asp||1);
+    cv=el('canvas','fig'+(F.arrasta?' drag':''));box.appendChild(cv);col.appendChild(box);
+    if(F.leitura){D.read=el('div','read');col.appendChild(D.read)}
+    (F.controles||[]).forEach(function(k){
+      st.v[k.k]=k.v;var r=el('label','ctl','<span>'+k.rot+'</span>'),inp=el('input'),out=el('output');
+      inp.type='range';inp.min=k.min;inp.max=k.max;inp.step=k.passo||1;inp.value=k.v;
+      var sh=function(){out.textContent=fmt(+inp.value,k.d==null?0:k.d)+(k.un||'')};sh();
+      inp.oninput=function(){st.v[k.k]=+inp.value;sh();desenha();checaMeta()};
+      r.appendChild(inp);r.appendChild(out);col.appendChild(r)});
+    if(F.arrasta){var mv=function(e){if(e.type==='pointermove'&&!e.buttons&&e.pointerType==='mouse')return;
+        var b=cv.getBoundingClientRect(),J=F.jan||[-3,3,-3,3];
+        st.p=[Math.max(J[0],Math.min(J[1],J[0]+(e.clientX-b.left)/b.width*(J[1]-J[0]))),Math.max(J[2],Math.min(J[3],J[3]-(e.clientY-b.top)/b.height*(J[3]-J[2])))];
+        desenha();checaMeta()};
+      cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',mv)}
+    D.stage.appendChild(col);
+  }
+  var pn=el('div','panel');D.stage.appendChild(pn);
+  var rot=P.rot||{ver:'Observe',meta:'Mexa na figura',escolha:'Preveja',numero:'Calcule',deducao:'De onde vem'}[P.tipo];
+  pn.appendChild(el('div','kick',(P._rev?'Revisão · ':'')+rot));
+  if(P.dado)pn.appendChild(el('div','dado','<span>dado</span>'+P.dado));
+  pn.appendChild(el('div','fala',P.fala));
+  if(P.tipo==='escolha'){
+    var ops=el('div','ops'+(P.g2?' g2':''));
+    P.opcoes.forEach(function(o,n){var b=el('button','op','<span class="k">'+(n+1)+'</span><span>'+o+'</span>');b.type='button';
+      b.onclick=function(){if(st.fim)return;st.sel=n;[].forEach.call(ops.children,function(ch,j){ch.setAttribute('aria-pressed',j===n?'true':'false')});botao('Conferir',true,conf)};
+      ops.appendChild(b)});
+    var conf=function(){var ok=st.sel===P.certa;[].forEach.call(ops.children,function(ch,j){ch.disabled=true;if(j===P.certa)ch.classList.add('certa');else if(j===st.sel)ch.classList.add('errada')});resolve(ok)};
+    pn.appendChild(ops);botao('Conferir',false,conf);
+  }else if(P.tipo==='numero'){
+    var bx=el('div','num'),inp=el('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='?';inp.autocomplete='off';
+    bx.appendChild(inp);if(P.un)bx.appendChild(el('span',null,P.un));pn.appendChild(bx);
+    var cf=function(){var v=parseFloat(inp.value.replace(',','.').replace('−','-'));if(isNaN(v))return;inp.disabled=true;
+      var ok=Math.abs(v-P.resposta)<=(P.tol==null?.01:P.tol);if(!ok)P._txt=inp.value;resolve(ok);
+      if(!ok)D.fb.querySelector('h4').textContent='Quase. Resposta: '+fmt(P.resposta,P.d==null?(Number.isInteger(P.resposta)?0:2):P.d)+(P.un?' '+P.un:'')};
+    inp.oninput=function(){botao('Conferir',inp.value.trim()!=='',cf)};botao('Conferir',false,cf);
+    setTimeout(function(){inp.focus()},50);
+  }else if(P.tipo==='deducao'){
+    var dd=el('div','ded');pn.appendChild(dd);
+    var poe=function(){var l=P.linhas[st.n-1],ln=el('div','ln nova','<div class="eq">'+l.eq+'</div>'+(l.por?'<div class="por">'+l.por+'</div>':''));
+      [].forEach.call(dd.children,function(ch){ch.classList.remove('nova')});dd.appendChild(ln);mj(ln);pn.scrollTop=pn.scrollHeight;desenha();
+      if(st.n>=P.linhas.length){resolve(true);botao('Continuar',true,prox)}else botao('Próximo passo',true,function(){st.n++;poe()})};
+    poe();
+  }else if(P.tipo==='meta'){
+    botao('Continuar',false,prox);if(P.dica)barra('','',''),D.fb.innerHTML='<p style="color:var(--muted)">'+P.dica+'</p>';
+  }else{botao('Continuar',true,function(){resolve(true);prox()})}
+  mj(pn);
+  desenha();
+  if(F&&F.anima&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t0=performance.now();
+    var lp=function(now){st.t=(now-t0)/1000;desenha();raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)}
+}
+function fxHtml(){return caderno.map(function(f){return '<div class="fx"><div class="n">'+f.nome+'</div>'+f.tex+(f.nota?'<div class="nt">'+f.nota+'</div>':'')+'</div>'}).join('')||'<p style="color:var(--muted)">Vazio por enquanto. As fórmulas entram aqui conforme você as descobre.</p>'}
+function fim(){
+  try{if(location.hash!=='#fim'){var old=JSON.parse(localStorage.getItem(chave())||'null');
+    localStorage.setItem(chave(),JSON.stringify(soErros&&old?Object.assign(old,{err:errs,t:Date.now()}):{ok:nok,q:nq,t:Date.now(),err:errs}))}}catch(e){}
+  cv=null;D.stage.className='stage';barra('');
+  D.stage.innerHTML='<div class="fim"><div class="kick">'+(soErros?'Treino de erros concluído'+(errs.length?' · ainda '+errs.length+' para rever':' · tudo certo agora'):'Lição concluída')+'</div><h2>'+L.titulo+'</h2>'+
+    '<div class="pl"><div><b>'+nok+'/'+nq+'</b>acertos de primeira</div><div><b>'+caderno.length+'</b>fórmulas no caderno</div></div>'+
+    '<div class="fxs">'+fxHtml()+'</div><p><a class="volta" href="../index.html">← Trilha com todas as lições</a></p></div>';
+  mj(D.stage);
+  if(L.proxima)botao('Próxima lição',true,function(){location.href=L.proxima});
+  else botao('Refazer',true,function(){location.reload()});
+}
+window.Licao=function(def){
+  L=def;fila=def.passos.slice();document.title=def.titulo;
+  var app=el('div','app');if(def.cor)app.style.setProperty('--cor','var(--'+def.cor+')');
+  app.innerHTML='<div class="top"><a class="ic" href="../index.html" title="Trilha" aria-label="Voltar para a trilha">⌂</a><button class="ic" id="bk" title="Voltar um passo" aria-label="Voltar um passo">←</button><div class="prog"><i></i></div>'+
+    '<div class="seq"></div><button class="cad" id="cd">Caderno <b>0</b></button></div><div class="stage"></div>'+
+    '<div class="bar"><div class="in"><div class="fb"></div><button class="go"></button></div></div><aside class="gav"></aside>';
+  document.body.appendChild(app);
+  D={stage:app.querySelector('.stage'),bar:app.querySelector('.bar'),fb:app.querySelector('.fb'),go:app.querySelector('.go'),
+     prog:app.querySelector('.prog i'),seq:app.querySelector('.seq'),cadn:app.querySelector('#cd b'),gav:app.querySelector('.gav')};
+  app.querySelector('#bk').onclick=function(){if(i>0){i--;mostra()}};
+  app.querySelector('#cd').onclick=function(){var on=D.gav.classList.toggle('on');if(on){D.gav.innerHTML='<h3>Caderno de fórmulas</h3>'+fxHtml();mj(D.gav)}};
+  D.stage.addEventListener('pointerdown',function(){D.gav.classList.remove('on')});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!D.go.disabled){e.preventDefault();D.go.click()}
+    else if(e.key==='Escape')D.gav.classList.remove('on')
+    else if(P&&P.tipo==='escolha'&&!st.fim&&/^[1-9]$/.test(e.key)){var b=D.stage.querySelectorAll('.op')[+e.key-1];if(b)b.click()}
+  });
+  tok();
+  if(location.hash==='#erros'){try{var o=JSON.parse(localStorage.getItem(chave())||'null'),fe=((o&&o.err)||[]).map(function(x){return def.passos[x]}).filter(Boolean);if(fe.length){fila=fe;soErros=true}}catch(e){}}
+  var h=parseInt(location.hash.slice(1),10);if(h>0&&h<=fila.length)i=h-1;
+  if(location.hash==='#fim'){fila.forEach(function(q){if(q.guarda)caderno.push(q.guarda)});D.cadn.textContent=caderno.length;i=fila.length}
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){tok();desenha()});
+  window.addEventListener('resize',desenha);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(desenha);
+  mostra();
+  if(/^#\d+r$/.test(location.hash)&&P){if(P.tipo==='deducao'){var g=0;while(st.n<P.linhas.length&&g++<50)D.go.click()}else if(P.tipo!=='ver'){nq--;resolve(true)}}
+};
+})();
+
+</script>
+<script>
+// Sem04 · Lição 1 · Gradiente
+(function(){
+var morro=function(x,y){return 100-x*x-2*y*y}, gM=function(x,y){return[-2*x,-4*y]};
+var sela=function(x,y){return x*x-y*y}, gS=function(x,y){return[2*x,-2*y]};
+var P0=[1.5,1], G0=gM(1.5,1); // (-3,-4), módulo 5
+function un(v){var m=Math.hypot(v[0],v[1]);return[v[0]/m,v[1]/m]}
+var cand={A:un([-3,-4]),B:un([-1.5,-1]),C:[-1,0],D:un([4,-3])};
+function ganho(st){var a=st.v.ang*Math.PI/180;return G0[0]*Math.cos(a)+G0[1]*Math.sin(a)}
+function giro(g){
+  var st=g.st,a=st.v.ang*Math.PI/180,q=ganho(st),cor=Math.abs(q)<.1?'muted':(q>0?'ok':'bad');
+  g.nivel(morro(P0[0],P0[1]),'ink',2);
+  if(st.fim)g.seta(P0[0],P0[1],P0[0]+G0[0]*.3,P0[1]+G0[1]*.3,'grad',5);
+  g.seta(P0[0],P0[1],P0[0]+Math.cos(a)*1.1,P0[1]+Math.sin(a)*1.1,cor,3.5);
+  g.ponto(P0[0],P0[1],'ink','P');
+  if(st.fim&&st.ok)g.texto(P0[0]+G0[0]*.3,P0[1]+G0[1]*.3,'∇f','grad',17,-34,22);
+}
+var ctlAng=[{k:'ang',rot:'direção',min:0,max:360,passo:1,v:20,un:'°'}];
+var leGanho=function(st){return[['ganho de altura por metro',fmt(ganho(st))]]};
+
+Licao({
+titulo:'Gradiente',cor:'grad',proxima:'02-divergente.html',
+passos:[
+{tipo:'ver',
+ fala:'Um morro visto de cima. <small>Cor forte = alto. Cada linha liga pontos de mesma altura (curva de nível).</small>',
+ fig:{s:morro,levels:7,ponto:[2,1.5],arrasta:true,leitura:function(st){return[['altura f',fmt(morro(st.p[0],st.p[1]),1)]]}}},
+
+{tipo:'meta',fala:'Arraste o ponto até o topo.',
+ fig:{s:morro,levels:7,ponto:[2,-1.5],arrasta:true,leitura:function(st){return[['altura f',fmt(morro(st.p[0],st.p[1]),1)]]}},
+ meta:function(st){return Math.hypot(st.p[0],st.p[1])<.22},
+ porque:'No topo a altura para de crescer em qualquer direção. Guarde isso.'},
+
+{tipo:'escolha',fala:'Você está em P. Qual seta sobe mais rápido?',g2:true,
+ fig:{s:morro,levels:7,extra:function(g){
+   Object.keys(cand).forEach(function(k){var u=cand[k],certa=k==='A';
+     g.seta(P0[0],P0[1],P0[0]+u[0]*1.15,P0[1]+u[1]*1.15,g.st.fim?(certa?'ok':'muted'):'accent',3.5);
+     g.texto(P0[0]+u[0]*1.15,P0[1]+u[1]*1.15,k,g.st.fim?(certa?'ok':'muted'):'accent',18,u[0]*16-5,-u[1]*16+6)});
+   g.ponto(0,0,'grad','topo');g.ponto(P0[0],P0[1],'ink','P')}},
+ opcoes:['A','B (reta pro topo)','C','D'],certa:0,
+ porque:'A cruza a curva de nível em ângulo reto: caminho mais curto até a próxima linha. B mira o topo, mas sobe menos por metro.'},
+
+{tipo:'ver',rot:'Nome',
+ fala:'Essa seta é o <b>gradiente</b>, $\\nabla f$. <small>Existe uma em cada ponto. Mova o ponto e veja ela mudar.</small>',
+ fig:{s:morro,levels:7,f:gM,N:9,fColor:'muted',ponto:[1.5,1],arrasta:true,pCor:'grad',
+  extra:function(g){var p=g.st.p,v=gM(p[0],p[1]);g.seta(p[0],p[1],p[0]+v[0]*.22,p[1]+v[1]*.22,'grad',5)},
+  leitura:function(st){var v=gM(st.p[0],st.p[1]);return[['∇f','('+fmt(v[0],1)+' ; '+fmt(v[1],1)+')'],['tamanho',fmt(Math.hypot(v[0],v[1]),1)]]}}},
+
+{tipo:'escolha',rot:'De onde vem · 1',
+ dado:'$f(x,y) = 100 - x^2 - 2y^2$',
+ fala:'Ande só em $x$, com $y$ parado. A que taxa $f$ muda?',g2:true,
+ fig:{s:morro,levels:7,extra:function(g){g.linha([[-3,1],[3,1]],'accent',2,[6,5]);g.seta(1.5,1,2.4,1,'accent',4);g.ponto(1.5,1,'ink','P');g.texto(2.4,1,'só x','accent',15,6,-10)}},
+ opcoes:['$-2x$','$-4y$','$-2x-4y$','$100$'],certa:0,
+ porque:'Com $y$ parado, $2y^2$ é constante e some na derivada. Isso é a derivada parcial $\\partial f/\\partial x$.',
+ conta:'$$\\frac{\\partial f}{\\partial x}=\\underbrace{100}_{0}\\ \\underbrace{-\\,x^2}_{-2x}\\ \\underbrace{-\\,2y^2}_{0}=-2x$$',
+ guarda:{nome:'Derivada parcial',tex:'$$\\frac{\\partial f}{\\partial x}$$',nota:'Deriva em $x$ e trata $y$ como número.'}},
+
+{tipo:'escolha',rot:'De onde vem · 2',
+ dado:'$f(x,y) = 100 - x^2 - 2y^2$',
+ fala:'Agora só em $y$, com $x$ parado. A que taxa $f$ muda?',g2:true,
+ fig:{s:morro,levels:7,extra:function(g){g.linha([[1.5,-3],[1.5,3]],'accent',2,[6,5]);g.seta(1.5,1,1.5,1.9,'accent',4);g.ponto(1.5,1,'ink','P');g.texto(1.5,1.9,'só y','accent',15,8,0)}},
+ opcoes:['$-2x$','$-4y$','$-4$','$-2y^2$'],certa:1,
+ porque:'$x$ parado: $100$ e $x^2$ são constantes, derivada zero. Só $-2y^2$ muda.',
+ conta:'$$\\frac{\\partial f}{\\partial y}=\\underbrace{100}_{0}\\ \\underbrace{-\\,x^2}_{0}\\ \\underbrace{-\\,2y^2}_{-4y}=-4y$$'},
+
+{tipo:'ver',rot:'De onde vem · 3',
+ dado:'Em $P$:$\\quad\\dfrac{\\partial f}{\\partial x}=-3\\qquad\\dfrac{\\partial f}{\\partial y}=-4$',
+ fala:'Passo torto = um pedaço em $x$ + um pedaço em $y$. <small>Mexa nos dois. Cada pedaço muda a altura do seu jeito, e o total é a soma.</small>',
+ fig:{s:morro,levels:9,jan:[.7,2.3,.2,1.8],eixos:false,
+  controles:[{k:'dx',rot:'dx',min:-.3,max:.3,passo:.05,v:.2,d:2},{k:'dy',rot:'dy',min:-.3,max:.3,passo:.05,v:.1,d:2}],
+  extra:function(g){var dx=g.st.v.dx,dy=g.st.v.dy;
+    if(Math.abs(dx)>.01){g.seta(1.5,1,1.5+dx,1,'accent',4);g.texto(1.5+dx/2,1,'dx','accent',16,-8,24)}
+    if(Math.abs(dy)>.01){g.seta(1.5+dx,1,1.5+dx,1+dy,'div',4);g.texto(1.5+dx,1+dy/2,'dy','div',16,10,5)}
+    if(Math.hypot(dx,dy)>.01)g.seta(1.5,1,1.5+dx,1+dy,'ink',4);
+    g.ponto(1.5,1,'ink','P')},
+  leitura:function(st){var dx=st.v.dx,dy=st.v.dy;return[
+    ['em x: −3 × '+fmt(dx),fmt(-3*dx)],['em y: −4 × '+fmt(dy),fmt(-4*dy)],['soma',fmt(-3*dx-4*dy)],
+    ['altura real mudou',fmt(morro(1.5+dx,1+dy)-morro(1.5,1))]]}}},
+
+{tipo:'deducao',rot:'De onde vem · 4',
+ dado:'Em $P$:$\\quad\\dfrac{\\partial f}{\\partial x}=-3\\qquad\\dfrac{\\partial f}{\\partial y}=-4$',
+ fala:'A mesma soma, agora em símbolos.',
+ fig:{s:morro,levels:7,extra:function(g){var n=g.st.n;
+   g.seta(1.5,1,2.3,1,'accent',3);g.seta(2.3,1,2.3,1.6,'div',3);g.seta(1.5,1,2.3,1.6,'ink',4);
+   g.texto(1.9,1,'dx','accent',15,-8,20);g.texto(2.3,1.3,'dy','div',15,8,5);g.texto(2.3,1.6,'passo','ink',15,6,-8);
+   if(n>=2){g.seta(1.5,1,1.5+G0[0]*.3,1+G0[1]*.3,'grad',5);g.texto(1.5+G0[0]*.3,1+G0[1]*.3,'∇f','grad',17,-34,22)}
+   if(n>=3)g.texto(1.5,1,'θ','ink',17,-22,-14);
+   g.ponto(1.5,1,'ink','P')}},
+ linhas:[
+  {eq:'$$\\Delta f \\approx \\underbrace{(-3)}_{\\partial f/\\partial x}\\,dx \\quad+\\quad \\underbrace{(-4)}_{\\partial f/\\partial y}\\,dy$$',por:'É a soma que você acabou de fazer com os dois sliders.'},
+  {eq:'$$\\Delta f \\approx \\underbrace{(-3,\\,-4)}_{\\nabla f}\\cdot\\underbrace{(dx,\\,dy)}_{\\text{passo}}$$',por:'Multiplicar par com par e somar é um produto escalar. O vetor das parciais ganha nome: gradiente.'},
+  {eq:'$$\\Delta f \\approx \\|\\nabla f\\|\\cdot\\|\\text{passo}\\|\\cdot\\cos\\theta$$',por:'Outro jeito de escrever o mesmo produto escalar: tamanho, tamanho, cosseno do ângulo entre os dois.'},
+  {eq:'$$\\cos\\theta = 1 \\ \\Rightarrow\\ \\text{ganho máximo}$$',por:'Tamanhos fixos, só o ângulo muda. Maior ganho com ângulo zero: andar na direção de $\\nabla f$. Por isso ele aponta para a subida mais rápida.'}],
+ guarda:{nome:'Gradiente',tex:'$$\\nabla f=\\left(\\frac{\\partial f}{\\partial x},\\frac{\\partial f}{\\partial y}\\right)$$',nota:'Vem de $\\Delta f\\approx\\nabla f\\cdot\\text{passo}$.'}},
+
+{tipo:'meta',rot:'Teste a dedução',
+ dado:'$f = 100 - x^2 - 2y^2,\\quad P=(1{,}5\\,;\\,1)$',
+ fala:'Gire a seta até o ganho ficar máximo.',
+ fig:{s:morro,levels:7,controles:ctlAng,extra:giro,leitura:leGanho},
+ meta:function(st){return ganho(st)>=4.975},
+ porque:'A seta caiu em cima de $\\nabla f$, e o ganho máximo é o tamanho dele.',
+ conta:'$$\\nabla f=(-2x,\\,-4y)\\ \\xrightarrow{P=(1{,}5;\\,1)}\\ (-3,\\,-4)\\qquad \\|\\nabla f\\|=\\sqrt{9+16}=5$$',
+ guarda:{nome:'Taxa máxima',tex:'$$\\text{taxa máx}=\\|\\nabla f\\|$$',nota:'Subida mais rápida: direção de $\\nabla f$. Descida: $-\\nabla f$.'}},
+
+{tipo:'meta',dado:'$\\nabla f(P)=(-3,\\,-4)$',fala:'Agora ache uma direção com ganho zero.',
+ fig:{s:morro,levels:7,controles:[{k:'ang',rot:'direção',min:0,max:360,passo:1,v:233,un:'°'}],extra:giro,leitura:leGanho},
+ meta:function(st){return Math.abs(ganho(st))<.09},
+ porque:'A seta deitou sobre a curva de nível. Por isso $\\nabla f$ é sempre perpendicular à curva de nível.',
+ conta:'$$\\text{ganho}=\\|\\nabla f\\|\\cos\\theta=5\\cdot\\cos 90^\\circ=0$$',
+ guarda:{nome:'Perpendicular',tex:'$$\\nabla f\\perp\\text{curva de nível}$$',nota:'Andar na curva de nível não muda $f$.'}},
+
+{tipo:'escolha',dado:'$f = 100 - x^2 - 2y^2,\\quad A=(0{,}5\\,;\\,0),\\ B=(0\\,;\\,2)$',fala:'Onde o terreno é mais íngreme?',g2:true,
+ fig:{s:morro,levels:9,extra:function(g){g.ponto(.5,0,'accent','A');g.ponto(0,2,'div','B');
+   if(g.st.fim){g.seta(.5,0,.5-1*.25,0,'accent',4);g.seta(0,2,0,2-8*.25,'div',4)}}},
+ opcoes:['A','B'],certa:1,
+ porque:'Em B as curvas estão apertadas: a altura muda muito em pouco chão.',
+ conta:'$$\\nabla f=(-2x,-4y):\\quad A\\to(-1,0),\\ \\|\\cdot\\|=1\\qquad B\\to(0,-8),\\ \\|\\cdot\\|=8$$'},
+
+{tipo:'meta',rot:'Outro terreno',fala:'Isto é uma sela, $f=x^2-y^2$. Ache o ponto onde $\\nabla f = \\vec 0$.',
+ fig:{s:sela,levels:8,f:gS,N:9,fColor:'muted',ponto:[1.8,1.2],arrasta:true,pCor:'grad',
+  extra:function(g){var p=g.st.p,v=gS(p[0],p[1]);if(Math.hypot(v[0],v[1])>.05)g.seta(p[0],p[1],p[0]+v[0]*.25,p[1]+v[1]*.25,'grad',5)},
+  leitura:function(st){var v=gS(st.p[0],st.p[1]);return[['∇f','('+fmt(v[0],1)+' ; '+fmt(v[1],1)+')']]}},
+ meta:function(st){return Math.hypot(st.p[0],st.p[1])<.15},
+ porque:'Gradiente nulo = ponto crítico. Pode ser topo, fundo ou sela (sobe num eixo, desce no outro).',
+ guarda:{nome:'Ponto crítico',tex:'$$\\nabla f=\\vec 0$$',nota:'Topo, fundo ou sela.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 2 dos slides',
+ dado:'$f(x,y)=x^2y-y^3$',
+ fala:'Quanto vale $\\dfrac{\\partial f}{\\partial x}$?',g2:true,
+ opcoes:['$2xy$','$x^2-3y^2$','$2xy-3y^2$','$2x$'],certa:0,
+ porque:'Derivando em $x$, o $y$ é tratado como número.',
+ conta:'$$\\frac{\\partial f}{\\partial x}=\\underbrace{x^2y}_{2x\\cdot y}\\ \\underbrace{-\\,y^3}_{0}=2xy$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 2 dos slides',
+ dado:'$f(x,y)=x^2y-y^3$',
+ fala:'E $\\dfrac{\\partial f}{\\partial y}$?',g2:true,
+ opcoes:['$2xy$','$x^2-3y^2$','$-3y^2$','$x^2-y^2$'],certa:1,
+ porque:'Derivando em $y$, o $x^2$ é um número multiplicando $y$.',
+ conta:'$$\\frac{\\partial f}{\\partial y}=\\underbrace{x^2y}_{x^2\\cdot 1}\\ \\underbrace{-\\,y^3}_{-3y^2}=x^2-3y^2$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 2 dos slides',
+ dado:'$f=x^2y-y^3\\quad\\Rightarrow\\quad\\nabla f=(2xy,\\ x^2-3y^2)$',
+ fala:'Quanto vale $\\nabla f$ em $(1,1)$?',g2:true,
+ opcoes:['$(2,\\,2)$','$(2,\\,-2)$','$(1,\\,-2)$','$(2,\\,-3)$'],certa:1,
+ porque:'Deriva primeiro, troca os números só no fim.',
+ conta:'$$\\nabla f(1,1)=(2\\cdot1\\cdot1,\\ 1^2-3\\cdot1^2)=(2,\\,-2)$$'},
+
+{tipo:'escolha',rot:'Na prova · 3 variáveis',
+ dado:'$f(x,y,z)=x^2y+yz^3,\\quad P=(1,\\,2,\\,-1)$',
+ fala:'Qual é $\\nabla f$ em $P$?',g2:true,
+ opcoes:['$(4,\\,0,\\,6)$','$(4,\\,2,\\,6)$','$(4,\\,0,\\,-6)$','$(2,\\,0,\\,6)$'],certa:0,
+ porque:'Cuidado com o sinal: $z^3=-1$, mas $z^2=+1$.',
+ conta:'$$\\nabla f=(2xy,\\ x^2+z^3,\\ 3yz^2)$$$$\\nabla f(P)=(2\\cdot1\\cdot2,\\ 1+(-1),\\ 3\\cdot2\\cdot1)=(4,\\,0,\\,6)$$',
+ guarda:{nome:'Gradiente em 3D',tex:'$$\\nabla f=\\left(\\frac{\\partial f}{\\partial x},\\frac{\\partial f}{\\partial y},\\frac{\\partial f}{\\partial z}\\right)$$'}},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$\\nabla f=(6,\\,-8)$',
+ fala:'Qual a maior taxa de subida possível nesse ponto?',
+ resposta:10,porque:'Taxa máxima é o tamanho do gradiente.',
+ conta:'$$\\|\\nabla f\\|=\\sqrt{6^2+(-8)^2}=\\sqrt{36+64}=10$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'$\\nabla f=(6,\\,-8)$',
+ fala:'Uma bola solta nesse ponto rola em qual direção?',g2:true,
+ opcoes:['$(6,\\,-8)$','$(-6,\\,8)$','$(8,\\,6)$','Fica parada'],certa:1,
+ porque:'Descida mais rápida é $-\\nabla f$. Já $(8,6)$ é perpendicular: anda na curva de nível, altura não muda.',
+ conta:'$$-\\nabla f=(-6,\\,8)\\qquad (6,-8)\\cdot(8,6)=48-48=0$$'}
+]});
+})();
+
+</script>
+</body>
+</html>

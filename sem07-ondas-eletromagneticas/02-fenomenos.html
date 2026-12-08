@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lição</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Motor de lição: uma ideia por tela, figura grande, uma frase, uma ação. */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#16202e; --muted:#566376; --line:#d7deea;
+  --accent:#1c4fd6; --grad:#a85a00; --div:#0a6f82; --rot:#8f2fb0; --ok:#1f8a3b; --bad:#c0392b;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+    --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+  --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--cor:var(--accent)}
+
+/* topo */
+.top{display:flex;align-items:center;gap:1rem;padding:.9rem clamp(16px,3vw,48px)}
+.top .ic{flex:none;border:0;background:none;color:var(--muted);font-size:1.35rem;line-height:1;padding:.3rem .5rem;border-radius:8px}
+.top .ic:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.prog{flex:1;height:14px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:var(--cor);transition:width .35s ease}
+.top .cad{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.3rem .8rem;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.top .cad b{color:var(--cor)}
+.top .seq{flex:none;font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:right}
+.top .seq b{color:var(--ok)}
+
+a.ic{text-decoration:none}
+.volta{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.volta:hover{color:var(--ink)}
+/* palco */
+.stage{min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,5rem);
+  align-items:center;padding:0 clamp(16px,4vw,72px);max-width:1700px;width:100%;margin:0 auto}
+.stage.solo{grid-template-columns:minmax(0,1fr);max-width:900px}
+.figcol{min-width:0;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.figbox{width:min(100%,calc((100dvh - 300px) * var(--asp,1)))}
+canvas.fig{display:block;width:100%;aspect-ratio:var(--asp,1);background:var(--surface);border:2px solid var(--line);border-radius:18px;touch-action:none}
+canvas.fig.drag{cursor:grab}
+.read{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;min-height:2.2rem}
+.read span{font-family:var(--mono);font-size:.85rem;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:.25rem .65rem;color:var(--muted)}
+.read b{font-weight:500;color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:.8rem;width:min(100%,560px);font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.ctl input{flex:1;accent-color:var(--cor);height:28px}
+.ctl output{min-width:4rem;text-align:right;color:var(--ink)}
+
+.panel{min-width:0;display:flex;flex-direction:column;gap:1.1rem;max-height:100%;overflow:auto;padding-block:.5rem}
+.kick{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cor)}
+.fala{font-family:var(--display);font-weight:600;font-size:clamp(1.35rem,1.2vw + .9rem,2.05rem);line-height:1.25;text-wrap:balance}
+.fala small{display:block;font-family:var(--body);font-weight:400;font-size:.62em;color:var(--muted);margin-top:.6rem;line-height:1.4}
+.dado,.conta{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.55rem 1rem;font-size:1.25rem;overflow-x:auto;animation:entra .3s ease}
+.dado span,.conta span{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.dado{border-left:5px solid var(--cor)}
+.conta.ok{border-color:var(--ok)} .conta.bad{border-color:var(--bad)}
+.conta mjx-container[display="true"]{margin:.3em 0 !important;text-align:left !important}
+.ops{display:grid;gap:.65rem}
+.ops.g2{grid-template-columns:1fr 1fr}
+.op{display:flex;align-items:center;gap:.8rem;text-align:left;background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:.7rem 1rem;min-height:56px}
+.op:hover{border-color:color-mix(in srgb,var(--cor) 55%,var(--line))}
+.op .k{flex:none;font-family:var(--mono);font-size:.75rem;color:var(--muted);border:2px solid var(--line);border-radius:7px;width:1.6rem;height:1.6rem;display:grid;place-items:center}
+.op[aria-pressed="true"]{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 14%,var(--surface))}
+.op.certa{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.op.errada{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.op:disabled{cursor:default}
+.num{display:flex;align-items:center;gap:.7rem;font-family:var(--mono)}
+.num input{font:inherit;font-size:1.4rem;width:9rem;padding:.55rem .8rem;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink)}
+.num input:focus{outline:none;border-color:var(--cor)}
+.ded{display:grid;gap:.6rem}
+.ded .ln{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;background:var(--surface);border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.55rem .9rem;animation:entra .3s ease}
+.ded .ln .por{font-size:.82rem;color:var(--muted)}
+.ded .ln.nova{border-color:var(--cor)}
+.ded .eq{overflow-x:auto}
+.ded mjx-container[display="true"]{margin:.25em 0 !important;text-align:left !important}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* barra de baixo */
+.bar{border-top:2px solid var(--line);padding:1rem clamp(16px,4vw,72px);transition:background .2s}
+.bar .in{max-width:1700px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;min-height:64px}
+.bar .fb{flex:1;min-width:0}
+.bar .fb h4{margin:0 0 .15rem;font-family:var(--display);font-size:1.35rem}
+.bar .fb p{margin:0;font-size:1.12rem;line-height:1.4}
+.bar.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg))} .bar.ok h4{color:var(--ok)}
+.bar.bad{background:color-mix(in srgb,var(--bad) 15%,var(--bg))} .bar.bad h4{color:var(--bad)}
+.go{flex:none;margin-left:auto;border:0;border-bottom:4px solid color-mix(in srgb,var(--cor) 60%,#000);background:var(--cor);color:var(--bg);
+  font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;border-radius:14px;padding:.8rem 2.2rem;min-width:190px}
+.go:active{transform:translateY(2px);border-bottom-width:2px}
+.go:disabled{background:color-mix(in srgb,var(--ink) 14%,transparent);border-bottom-color:transparent;color:var(--muted);cursor:default}
+.bar.ok .go{background:var(--ok);border-bottom-color:color-mix(in srgb,var(--ok) 60%,#000)}
+.bar.bad .go{background:var(--bad);border-bottom-color:color-mix(in srgb,var(--bad) 60%,#000)}
+
+/* caderno e fim */
+.gav{position:fixed;inset:0 0 0 auto;width:min(460px,92vw);background:var(--surface);border-left:2px solid var(--line);padding:1.4rem;overflow:auto;z-index:20;transform:translateX(105%);transition:transform .25s}
+.gav.on{transform:none}
+.gav h3,.fim h2{font-family:var(--display);margin:0 0 1rem}
+.fx{border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.5rem .9rem;margin-bottom:.6rem;background:var(--bg)}
+.fx{min-width:0;overflow:hidden}
+.fx mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.fx mjx-container[display="true"]{margin:.35em 0 !important;text-align:left !important}
+.fx .nt{font-size:.92rem;color:var(--muted);line-height:1.35;padding-bottom:.2rem}
+.fx .n{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fim{grid-column:1/-1;max-width:1100px;margin:0 auto;width:100%;max-height:100%;overflow:auto}
+.fim .pl{display:flex;gap:1rem;margin:0 0 1.4rem;flex-wrap:wrap}
+.fim .pl div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.6rem 1.2rem;font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.fim .pl b{display:block;font-family:var(--display);font-size:1.7rem;color:var(--ink)}
+.fim .fxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.7rem}
+.fim .fxs .fx{margin:0;background:var(--surface)}
+
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  .stage{grid-template-columns:minmax(0,1fr);align-items:start;gap:1rem}
+  .figbox{width:min(100%,calc(46dvh * var(--asp,1)))}
+  .bar{position:sticky;bottom:0;background:var(--bg)}
+  .bar .in{flex-direction:column;align-items:stretch;gap:.7rem}
+  .go{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]]},svg:{fontCache:"global"}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body>
+<script>
+/* Motor de lição passo a passo.
+   Uso: Licao({ titulo, cor, proxima, passos:[ ... ] })
+
+   Passo = {
+     tipo: 'ver' | 'meta' | 'escolha' | 'numero' | 'deducao',
+     rot:  rótulo curto acima da frase (opcional),
+     fala: UMA frase (HTML, fórmulas com $...$). <small> para um complemento curto.
+     fig:  figura (opcional, ver abaixo),
+     dado: função ou dados do problema (HTML). OBRIGATÓRIO em toda tela que usa uma função: nunca dependa da tela anterior.
+     porque: uma frase mostrada ao resolver (o motivo, não só "certo"),
+     conta: a conta completa, termo a termo ($$...$$), mostrada grande no painel ao resolver. OBRIGATÓRIO em toda questão de cálculo.
+     guarda: {nome, tex, nota} fórmula que entra no caderno. tex = SÓ a fórmula, curta ($$...$$, sem frases em \text). Palavras vão em nota (texto normal, quebra linha).
+
+     escolha: opcoes:[html], certa: índice, g2:true para duas colunas
+     numero:  resposta: número, tol (padrão 0.01), un: unidade
+     meta:    meta: function(st){ return true quando o aluno atingiu o objetivo mexendo na figura }
+     deducao: linhas:[{eq:'$$...$$', por:'motivo do passo'}]  (aparecem uma por clique)
+   }
+
+   fig = {
+     jan:[x0,x1,y0,y1] janela em coordenadas do mundo (padrão [-3,3,-3,3]), asp: largura/altura (padrão 1),
+     s:(x,y)=>número   campo escalar (mapa de cor + curvas de nível; levels, sColor),
+     f:(x,y)=>[u,v]    campo vetorial em setas (N, fColor),
+     eixos:false para esconder eixos, grade:true,
+     ponto:[x,y] ponto inicial; arrasta:true deixa o aluno mover (fica em st.p),
+     controles:[{k,rot,min,max,passo,v,un}] sliders (valor em st.v[k]),
+     anima:true redesenha a cada quadro (tempo em st.t, segundos),
+     extra:function(g){...} desenho livre por cima,
+     leitura:function(st){ return [[rótulo, valor], ...] } números ao vivo embaixo da figura
+   }
+   g = { c, W, H, T, st, X(x), Y(y), seta(x0,y0,x1,y1,cor,w), ponto(x,y,cor,rotulo), texto(x,y,s,cor,px),
+         linha([[x,y]...],cor,w,traco), curva(fn,cor,w,x0,x1), circ(x,y,rPx,cor,traco,fill), nivel(valor,cor,w) }
+   st = { p:[x,y], v:{}, t, fim (passo resolvido), ok (acertou), sel }
+   cor: nome de token ('ink','muted','accent','grad','div','rot','ok','bad') ou cor CSS. */
+(function(){
+'use strict';
+var T={},L,fila=[],i=0,P,st,raf=0,seq=0,nq=0,nok=0,caderno=[],D={},cv,t0=0,errs=[],soErros=false;
+function chave(){return 'trilha:'+location.pathname.split('/').slice(-2).join('/')}
+var KS=['ink','muted','line','accent','grad','div','rot','surface','ok','bad','bg'];
+function tok(){var cs=getComputedStyle(document.documentElement);KS.forEach(function(k){T[k]=cs.getPropertyValue('--'+k).trim()})}
+function C(k){return T[k]||k}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function fmt(v,d){d=d==null?2:d;var s=(Math.abs(v)<.5*Math.pow(10,-d)?0:v).toFixed(d);return s.replace('-','−').replace('.',',')}
+window.fmt=fmt;
+function mj(e){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([e]).catch(function(){})}
+
+/* ---------- desenho ---------- */
+function grade(F,J){
+  if(F._g&&F._g.s===F.s)return F._g;
+  var nx=60,ny=60,v=[],mn=1e9,mx=-1e9,hx=(J[1]-J[0])/nx,hy=(J[3]-J[2])/ny,a,b,q;
+  for(a=0;a<=nx;a++){v[a]=[];for(b=0;b<=ny;b++){q=F.s(J[0]+a*hx,J[2]+b*hy);v[a][b]=q;if(q<mn)mn=q;if(q>mx)mx=q}}
+  return F._g={s:F.s,v:v,mn:mn,mx:mx,nx:nx,ny:ny,hx:hx,hy:hy};
+}
+function contorno(c,G,J,X,Y,lv){
+  var v=G.v,p,a,b,e;
+  function ed(a0,b0,a1,b1){var A=v[a0][b0],B=v[a1][b1];if((A<lv)!==(B<lv)){var t=(lv-A)/(B-A);
+    p.push([X(J[0]+(a0+t*(a1-a0))*G.hx),Y(J[2]+(b0+t*(b1-b0))*G.hy)])}}
+  c.beginPath();
+  for(a=0;a<G.nx;a++)for(b=0;b<G.ny;b++){p=[];ed(a,b,a+1,b);ed(a+1,b,a+1,b+1);ed(a+1,b+1,a,b+1);ed(a,b+1,a,b);
+    for(e=0;e+1<p.length;e+=2){c.moveTo(p[e][0],p[e][1]);c.lineTo(p[e+1][0],p[e+1][1])}}
+  c.stroke();
+}
+function setaPx(c,x0,y0,x1,y1,w,col,head){
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  var a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);
+  c.lineTo(x1-head*Math.cos(a-.45),y1-head*Math.sin(a-.45));c.lineTo(x1-head*Math.cos(a+.45),y1-head*Math.sin(a+.45));c.closePath();c.fill();
+}
+function desenha(){
+  var F=P&&P.fig;if(!F||!cv)return;
+  var bb=cv.getBoundingClientRect(),W=Math.round(bb.width),H=Math.round(bb.height);if(W<30)return;
+  var dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  var J=F.jan||[-3,3,-3,3];
+  var X=function(x){return (x-J[0])/(J[1]-J[0])*W},Y=function(y){return (J[3]-y)/(J[3]-J[2])*H},a,b,k;
+  var G=F.s?grade(F,J):null;
+  if(G){
+    var col=C(F.sColor||'grad');
+    if(!G.img||G.col!==col){var oc=document.createElement('canvas');oc.width=G.nx+1;oc.height=G.ny+1;var ox=oc.getContext('2d');
+      ox.fillStyle=col;ox.fillRect(0,0,1,1);var rgb=ox.getImageData(0,0,1,1).data,im=ox.createImageData(G.nx+1,G.ny+1),o;
+      for(a=0;a<=G.nx;a++)for(b=0;b<=G.ny;b++){o=((G.ny-b)*(G.nx+1)+a)*4;im.data[o]=rgb[0];im.data[o+1]=rgb[1];im.data[o+2]=rgb[2];
+        im.data[o+3]=255*(.03+.5*(G.v[a][b]-G.mn)/((G.mx-G.mn)||1))}
+      ox.putImageData(im,0,0);G.img=oc;G.col=col}
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(G.img,.5,.5,G.nx,G.ny,0,0,W,H);
+    c.globalAlpha=.8;c.strokeStyle=col;c.lineWidth=1.1;var Lv=F.levels==null?8:F.levels;
+    for(k=1;k<=Lv;k++)contorno(c,G,J,X,Y,G.mn+(G.mx-G.mn)*k/(Lv+1));
+    c.globalAlpha=1;
+  }
+  if(F.grade){c.strokeStyle=C('line');c.lineWidth=1;c.beginPath();
+    for(a=Math.ceil(J[0]);a<=J[1];a++){c.moveTo(X(a),0);c.lineTo(X(a),H)}
+    for(b=Math.ceil(J[2]);b<=J[3];b++){c.moveTo(0,Y(b));c.lineTo(W,Y(b))}c.stroke()}
+  if(F.eixos!==false){c.strokeStyle=C('muted');c.globalAlpha=.55;c.lineWidth=1;c.beginPath();
+    c.moveTo(X(0),0);c.lineTo(X(0),H);c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.stroke();c.globalAlpha=1;
+    c.fillStyle=C('muted');c.font='12px ui-monospace,Menlo,monospace';c.fillText(F.ex||'x',W-14,Y(0)-7);c.fillText(F.ey||'y',X(0)+7,14)}
+  if(F.f){
+    var N=F.N||11,sx=(J[1]-J[0])/N,sy=(J[3]-J[2])/N,pts=[],max=0,cell=Math.min(W,H)/N,fc=C(F.fColor||'ink');
+    for(a=0;a<N;a++)for(b=0;b<N;b++){var x=J[0]+sx*(a+.5),y=J[2]+sy*(b+.5),w=F.f(x,y),mg=Math.hypot(w[0],w[1]);pts.push([x,y,w,mg]);if(mg>max)max=mg}
+    pts.forEach(function(q){if(q[3]<1e-9){c.fillStyle=fc;c.beginPath();c.arc(X(q[0]),Y(q[1]),1.5,0,7);c.fill();return}
+      var kk=Math.sqrt(q[3]/max),Ln=cell*(.28+.62*kk),ux=q[2][0]/q[3],uy=q[2][1]/q[3],cx=X(q[0]),cy=Y(q[1]);
+      c.globalAlpha=.35+.6*kk;setaPx(c,cx-ux*Ln/2,cy+uy*Ln/2,cx+ux*Ln/2,cy-uy*Ln/2,1.5,fc,Math.max(4,cell*.14));c.globalAlpha=1});
+  }
+  var g={c:c,W:W,H:H,T:T,st:st,X:X,Y:Y,
+    seta:function(x0,y0,x1,y1,cor,w){setaPx(c,X(x0),Y(y0),X(x1),Y(y1),w||3,C(cor||'accent'),Math.max(8,(w||3)*3.2))},
+    ponto:function(x,y,cor,rot){c.fillStyle=C(cor||'accent');c.beginPath();c.arc(X(x),Y(y),6,0,7);c.fill();c.strokeStyle=C('surface');c.lineWidth=2;c.stroke();
+      if(rot)g.texto(x,y,rot,cor,15,12,-10)},
+    texto:function(x,y,s,cor,px,dx,dy){c.font='600 '+(px||14)+'px "Space Grotesk",system-ui,sans-serif';var tx=X(x)+(dx||0),ty=Y(y)+(dy||0);
+      c.lineWidth=4;c.strokeStyle=C('surface');c.lineJoin='round';c.strokeText(s,tx,ty);c.fillStyle=C(cor||'ink');c.fillText(s,tx,ty)},
+    linha:function(ps,cor,w,tr){c.strokeStyle=C(cor||'ink');c.lineWidth=w||2;c.setLineDash(tr||[]);c.beginPath();
+      ps.forEach(function(p,n){n?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))});c.stroke();c.setLineDash([])},
+    curva:function(fn,cor,w,x0,x1){var ps=[],n=240;x0=x0==null?J[0]:x0;x1=x1==null?J[1]:x1;for(var q=0;q<=n;q++){var xx=x0+(x1-x0)*q/n;ps.push([xx,fn(xx)])}g.linha(ps,cor,w)},
+    circ:function(x,y,r,cor,tr,fill){c.setLineDash(tr||[]);c.strokeStyle=C(cor||'ink');c.lineWidth=2;c.beginPath();c.arc(X(x),Y(y),r,0,7);
+      if(fill){c.fillStyle=C(fill);c.fill()}c.stroke();c.setLineDash([])},
+    nivel:function(lv,cor,w){if(!G)return;c.strokeStyle=C(cor||'ink');c.lineWidth=w||2.5;contorno(c,G,J,X,Y,lv)}
+  };
+  if(F.extra)F.extra(g);
+  if(st.p&&F.arrasta){c.fillStyle=C('surface');c.strokeStyle=C(F.pCor||'accent');c.lineWidth=4;c.beginPath();c.arc(X(st.p[0]),Y(st.p[1]),8,0,7);c.fill();c.stroke()}
+  if(F.leitura&&D.read){var rs=F.leitura(st)||[];D.read.innerHTML=rs.map(function(r){return '<span>'+r[0]+' <b>'+r[1]+'</b></span>'}).join('')}
+}
+
+/* ---------- fluxo ---------- */
+function barra(estado,tit,txt){
+  D.bar.className='bar'+(estado?' '+estado:'');
+  D.fb.innerHTML=tit?'<h4>'+tit+'</h4>'+(txt?'<p>'+txt+'</p>':''):'';
+  if(tit)mj(D.fb);
+}
+function botao(txt,on,fn){D.go.textContent=txt;D.go.disabled=!on;D.go.onclick=fn}
+function resolve(ok){
+  if(st.fim)return;st.fim=true;st.ok=ok;
+  if(P.tipo!=='ver'&&P.tipo!=='deducao'){nq++;if(ok){nok++;seq++}else{seq=0;var ix=L.passos.indexOf(P);if(ix>=0&&errs.indexOf(ix)<0)errs.push(ix);if(!P._rev)fila.push(Object.assign({},P,{_rev:true}))}}
+  if(P.guarda&&!caderno.some(function(f){return f.nome===P.guarda.nome})){caderno.push(P.guarda);D.cadn.textContent=caderno.length}
+  D.seq.innerHTML=seq>1?'<b>'+seq+'</b> seguidas':'';
+  if(P.tipo==='ver'||P.tipo==='deducao')return;
+  barra(ok?'ok':'bad',ok?(P.meta?'Achou.':'Isso.'):'Quase.',P.porque||'');
+  if(P.conta){var pn=D.stage.querySelector('.panel'),ct=el('div','conta '+(ok?'ok':'bad'),'<span>a conta</span>'+P.conta);pn.appendChild(ct);mj(ct);pn.scrollTop=pn.scrollHeight}
+  botao('Continuar',true,prox);desenha();
+}
+function checaMeta(){if(P.tipo==='meta'&&!st.fim&&P.meta(st))resolve(true)}
+function prox(){i++;mostra()}
+function mostra(){
+  cancelAnimationFrame(raf);
+  D.prog.style.width=(100*i/fila.length)+'%';
+  if(i>=fila.length)return fim();
+  P=fila[i];var F=P.fig;
+  st={p:F&&F.ponto?F.ponto.slice():null,v:{},t:0,fim:false,ok:false,sel:null,n:1};
+  D.stage.innerHTML='';D.stage.className='stage'+(F?'':' solo');cv=null;D.read=null;barra('');
+  if(F){
+    var col=el('div','figcol'),box=el('div','figbox');box.style.setProperty('--asp',F.asp||1);
+    cv=el('canvas','fig'+(F.arrasta?' drag':''));box.appendChild(cv);col.appendChild(box);
+    if(F.leitura){D.read=el('div','read');col.appendChild(D.read)}
+    (F.controles||[]).forEach(function(k){
+      st.v[k.k]=k.v;var r=el('label','ctl','<span>'+k.rot+'</span>'),inp=el('input'),out=el('output');
+      inp.type='range';inp.min=k.min;inp.max=k.max;inp.step=k.passo||1;inp.value=k.v;
+      var sh=function(){out.textContent=fmt(+inp.value,k.d==null?0:k.d)+(k.un||'')};sh();
+      inp.oninput=function(){st.v[k.k]=+inp.value;sh();desenha();checaMeta()};
+      r.appendChild(inp);r.appendChild(out);col.appendChild(r)});
+    if(F.arrasta){var mv=function(e){if(e.type==='pointermove'&&!e.buttons&&e.pointerType==='mouse')return;
+        var b=cv.getBoundingClientRect(),J=F.jan||[-3,3,-3,3];
+        st.p=[Math.max(J[0],Math.min(J[1],J[0]+(e.clientX-b.left)/b.width*(J[1]-J[0]))),Math.max(J[2],Math.min(J[3],J[3]-(e.clientY-b.top)/b.height*(J[3]-J[2])))];
+        desenha();checaMeta()};
+      cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',mv)}
+    D.stage.appendChild(col);
+  }
+  var pn=el('div','panel');D.stage.appendChild(pn);
+  var rot=P.rot||{ver:'Observe',meta:'Mexa na figura',escolha:'Preveja',numero:'Calcule',deducao:'De onde vem'}[P.tipo];
+  pn.appendChild(el('div','kick',(P._rev?'Revisão · ':'')+rot));
+  if(P.dado)pn.appendChild(el('div','dado','<span>dado</span>'+P.dado));
+  pn.appendChild(el('div','fala',P.fala));
+  if(P.tipo==='escolha'){
+    var ops=el('div','ops'+(P.g2?' g2':''));
+    P.opcoes.forEach(function(o,n){var b=el('button','op','<span class="k">'+(n+1)+'</span><span>'+o+'</span>');b.type='button';
+      b.onclick=function(){if(st.fim)return;st.sel=n;[].forEach.call(ops.children,function(ch,j){ch.setAttribute('aria-pressed',j===n?'true':'false')});botao('Conferir',true,conf)};
+      ops.appendChild(b)});
+    var conf=function(){var ok=st.sel===P.certa;[].forEach.call(ops.children,function(ch,j){ch.disabled=true;if(j===P.certa)ch.classList.add('certa');else if(j===st.sel)ch.classList.add('errada')});resolve(ok)};
+    pn.appendChild(ops);botao('Conferir',false,conf);
+  }else if(P.tipo==='numero'){
+    var bx=el('div','num'),inp=el('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='?';inp.autocomplete='off';
+    bx.appendChild(inp);if(P.un)bx.appendChild(el('span',null,P.un));pn.appendChild(bx);
+    var cf=function(){var v=parseFloat(inp.value.replace(',','.').replace('−','-'));if(isNaN(v))return;inp.disabled=true;
+      var ok=Math.abs(v-P.resposta)<=(P.tol==null?.01:P.tol);if(!ok)P._txt=inp.value;resolve(ok);
+      if(!ok)D.fb.querySelector('h4').textContent='Quase. Resposta: '+fmt(P.resposta,P.d==null?(Number.isInteger(P.resposta)?0:2):P.d)+(P.un?' '+P.un:'')};
+    inp.oninput=function(){botao('Conferir',inp.value.trim()!=='',cf)};botao('Conferir',false,cf);
+    setTimeout(function(){inp.focus()},50);
+  }else if(P.tipo==='deducao'){
+    var dd=el('div','ded');pn.appendChild(dd);
+    var poe=function(){var l=P.linhas[st.n-1],ln=el('div','ln nova','<div class="eq">'+l.eq+'</div>'+(l.por?'<div class="por">'+l.por+'</div>':''));
+      [].forEach.call(dd.children,function(ch){ch.classList.remove('nova')});dd.appendChild(ln);mj(ln);pn.scrollTop=pn.scrollHeight;desenha();
+      if(st.n>=P.linhas.length){resolve(true);botao('Continuar',true,prox)}else botao('Próximo passo',true,function(){st.n++;poe()})};
+    poe();
+  }else if(P.tipo==='meta'){
+    botao('Continuar',false,prox);if(P.dica)barra('','',''),D.fb.innerHTML='<p style="color:var(--muted)">'+P.dica+'</p>';
+  }else{botao('Continuar',true,function(){resolve(true);prox()})}
+  mj(pn);
+  desenha();
+  if(F&&F.anima&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t0=performance.now();
+    var lp=function(now){st.t=(now-t0)/1000;desenha();raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)}
+}
+function fxHtml(){return caderno.map(function(f){return '<div class="fx"><div class="n">'+f.nome+'</div>'+f.tex+(f.nota?'<div class="nt">'+f.nota+'</div>':'')+'</div>'}).join('')||'<p style="color:var(--muted)">Vazio por enquanto. As fórmulas entram aqui conforme você as descobre.</p>'}
+function fim(){
+  try{if(location.hash!=='#fim'){var old=JSON.parse(localStorage.getItem(chave())||'null');
+    localStorage.setItem(chave(),JSON.stringify(soErros&&old?Object.assign(old,{err:errs,t:Date.now()}):{ok:nok,q:nq,t:Date.now(),err:errs}))}}catch(e){}
+  cv=null;D.stage.className='stage';barra('');
+  D.stage.innerHTML='<div class="fim"><div class="kick">'+(soErros?'Treino de erros concluído'+(errs.length?' · ainda '+errs.length+' para rever':' · tudo certo agora'):'Lição concluída')+'</div><h2>'+L.titulo+'</h2>'+
+    '<div class="pl"><div><b>'+nok+'/'+nq+'</b>acertos de primeira</div><div><b>'+caderno.length+'</b>fórmulas no caderno</div></div>'+
+    '<div class="fxs">'+fxHtml()+'</div><p><a class="volta" href="../index.html">← Trilha com todas as lições</a></p></div>';
+  mj(D.stage);
+  if(L.proxima)botao('Próxima lição',true,function(){location.href=L.proxima});
+  else botao('Refazer',true,function(){location.reload()});
+}
+window.Licao=function(def){
+  L=def;fila=def.passos.slice();document.title=def.titulo;
+  var app=el('div','app');if(def.cor)app.style.setProperty('--cor','var(--'+def.cor+')');
+  app.innerHTML='<div class="top"><a class="ic" href="../index.html" title="Trilha" aria-label="Voltar para a trilha">⌂</a><button class="ic" id="bk" title="Voltar um passo" aria-label="Voltar um passo">←</button><div class="prog"><i></i></div>'+
+    '<div class="seq"></div><button class="cad" id="cd">Caderno <b>0</b></button></div><div class="stage"></div>'+
+    '<div class="bar"><div class="in"><div class="fb"></div><button class="go"></button></div></div><aside class="gav"></aside>';
+  document.body.appendChild(app);
+  D={stage:app.querySelector('.stage'),bar:app.querySelector('.bar'),fb:app.querySelector('.fb'),go:app.querySelector('.go'),
+     prog:app.querySelector('.prog i'),seq:app.querySelector('.seq'),cadn:app.querySelector('#cd b'),gav:app.querySelector('.gav')};
+  app.querySelector('#bk').onclick=function(){if(i>0){i--;mostra()}};
+  app.querySelector('#cd').onclick=function(){var on=D.gav.classList.toggle('on');if(on){D.gav.innerHTML='<h3>Caderno de fórmulas</h3>'+fxHtml();mj(D.gav)}};
+  D.stage.addEventListener('pointerdown',function(){D.gav.classList.remove('on')});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!D.go.disabled){e.preventDefault();D.go.click()}
+    else if(e.key==='Escape')D.gav.classList.remove('on')
+    else if(P&&P.tipo==='escolha'&&!st.fim&&/^[1-9]$/.test(e.key)){var b=D.stage.querySelectorAll('.op')[+e.key-1];if(b)b.click()}
+  });
+  tok();
+  if(location.hash==='#erros'){try{var o=JSON.parse(localStorage.getItem(chave())||'null'),fe=((o&&o.err)||[]).map(function(x){return def.passos[x]}).filter(Boolean);if(fe.length){fila=fe;soErros=true}}catch(e){}}
+  var h=parseInt(location.hash.slice(1),10);if(h>0&&h<=fila.length)i=h-1;
+  if(location.hash==='#fim'){fila.forEach(function(q){if(q.guarda)caderno.push(q.guarda)});D.cadn.textContent=caderno.length;i=fila.length}
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){tok();desenha()});
+  window.addEventListener('resize',desenha);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(desenha);
+  mostra();
+  if(/^#\d+r$/.test(location.hash)&&P){if(P.tipo==='deducao'){var g=0;while(st.n<P.linhas.length&&g++<50)D.go.click()}else if(P.tipo!=='ver'){nq--;resolve(true)}}
+};
+})();
+
+</script>
+<script>
+// Sem07 · Lição 2 · Fenômenos ondulatórios
+(function(){
+var PI=Math.PI;
+function p(s){return Math.exp(-s*s/.6)}
+
+/* ---------- reflexão ---------- */
+// parede em x = 10. xi = centro do pulso incidente (pode passar de 10), sinal = -1 (fixa) ou +1 (livre)
+function parede(g,tipo){
+  var i;
+  if(tipo==='fixa'){g.linha([[10,-1.6],[10,1.6]],'ink',5);for(i=-3;i<=3;i++)g.linha([[10,i*.5-.1],[10.45,i*.5+.25]],'muted',1.5);
+    g.texto(10,-1.6,'extremidade fixa','ink',14,-112,22)}
+  else if(tipo==='livre'){g.linha([[10,-1.6],[10,2.2]],'muted',2);g.texto(10,-1.6,'extremidade livre','ink',14,-112,22)}
+  else{g.linha([[10,-1.6],[10,1.6]],'muted',2,[5,5]);g.texto(10,1.6,'?','grad',26,10,10)}
+}
+function figRef(g,tipo,xi,mostra){
+  var s=tipo==='livre'?1:-1,xr=20-xi,f=function(x){return p(x-xi)+(mostra===false?0:s*p(x-xr))};
+  g.linha([[0,0],[10,0]],'line',1,[4,5]);
+  parede(g,mostra===false?'?':tipo);
+  g.curva(f,'ink',3,0,10);
+  if(tipo==='livre'&&mostra!==false)g.circ(10,f(10),7,'div',null,'surface');
+  if(xi<8.6){g.seta(xi-.6,1.5,xi+.6,1.5,'accent',2.5);g.texto(xi,1.5,'incidente','accent',13,-30,-10)}
+  else if(xi>11.4&&mostra!==false){g.seta(xr+.6,s>0?1.5:-1.5,xr-.6,s>0?1.5:-1.5,'grad',2.5);g.texto(xr,s>0?1.5:-1.5,'refletido','grad',13,-28,s>0?-10:22)}
+}
+// método do pulso fantasma: slider t, incidente em 4+t, fantasma em 16-t
+function figFant(g,tipo,tfix){
+  var t=tfix==null?g.st.v.t:tfix,s=tipo==='livre'?1:-1,xi=4+t,xg=16-t,c=g.c,
+      inc=function(x){return p(x-xi)},gh=function(x){return s*p(x-xg)},soma=function(x){return inc(x)+gh(x)};
+  c.fillStyle=g.T.muted;c.globalAlpha=.1;c.fillRect(g.X(10),0,g.W-g.X(10),g.H);c.globalAlpha=1;
+  g.texto(10,2.1,'atrás da parede (imaginário)','muted',13,10,0);
+  g.linha([[0,0],[16,0]],'line',1,[4,5]);
+  g.curva(inc,'accent',1.5,0,16);g.curva(gh,'bad',1.5,0,16);
+  g.curva(soma,'ink',3.5,0,10);
+  if(tipo==='livre'){g.linha([[10,-1.6],[10,2.3]],'muted',2);g.circ(10,soma(10),7,'div',null,'surface')}
+  else{g.linha([[10,-1.6],[10,1.6]],'ink',5)}
+  g.texto(xi,1,'incidente','accent',13,-30,-12);
+  g.texto(xg,s,s>0?'reflexo':'reflexo invertido',s>0?'bad':'bad',13,-30,s>0?-12:24);
+  g.texto(.2,-1.9,'grosso: a corda de verdade (soma dos dois)','ink',13);
+}
+function leFant(tipo){return function(st){var t=st.v.t,a=p(10-(4+t)),s=tipo==='livre'?1:-1;
+  return[['incidente na ponta',(a>=0?'+':'')+fmt(a)],['reflexo na ponta',(s>0?'+':'−')+fmt(a)],[tipo==='livre'?'altura da ponta':'soma na ponta',fmt(a+s*a)]]}}
+
+/* ---------- refração ---------- */
+// vista de cima: frentes de onda, fronteira em x = 6, f = 2 Hz, v1 = 6 m/s
+function figRefr(g,v2,rot){
+  var t=g.st.t%10,T=.5,v1=6,c=g.c,n,dt,x,n0=Math.floor(t/T);
+  c.fillStyle=g.T.div;c.globalAlpha=.13;c.fillRect(g.X(6),g.Y(6),g.X(12)-g.X(6),g.Y(0)-g.Y(6));c.globalAlpha=1;
+  for(n=n0-8;n<=n0+3;n++){dt=t-n*T;x=6+(dt<0?v1:v2)*dt;if(x>0&&x<12)g.linha([[x,.25],[x,5.75]],dt<0?'accent':'div',3)}
+  var fl=(t%T)<.1;g.linha([[6,0],[6,6]],fl?'grad':'ink',fl?5:2,fl?[]:[6,5]);
+  g.texto(.2,6.05,'meio 1:  v = 6 m/s','accent',14,0,-2);g.texto(6.2,6.05,'meio 2:  v = '+fmt(v2,0)+' m/s','div',14,0,-2);
+  if(rot!==false){
+    g.seta(1.5,-.25,4.5,-.25,'accent',2);g.seta(4.5,-.25,1.5,-.25,'accent',2);g.texto(1.5,-.25,'λ₁ = 3,0 m','accent',13,20,18);
+    g.seta(7,-.25,7+v2/2,-.25,'div',2);g.seta(7+v2/2,-.25,7,-.25,'div',2);g.texto(7,-.25,'λ₂ = '+fmt(v2/2,1)+' m','div',13,4,18)}
+}
+var JR=[0,12,-1,6.6];
+function leRefr(st){var n=Math.floor((st.t%10)/.5);return[['tempo',fmt(st.t%10,1)+' s'],['cristas que chegaram na fronteira',n],['cristas que saíram',n]]}
+
+/* ---------- difração ---------- */
+function figDif(g){
+  var a=g.st.v.a,lam=1.5,ph=(g.st.t*1.2)%lam,n,d,i,ps,q,th=Math.min(PI/2,Math.asin(Math.min(1,lam/a))),c=g.c;
+  for(n=0;n<5;n++){
+    g.linha([[-(lam-ph)-n*lam,-4],[-(lam-ph)-n*lam,4]],'accent',2.5);
+    d=ph+n*lam;ps=[];
+    for(i=0;i<=24;i++){q=th*(1-i/24);ps.push([d*Math.cos(q),a/2+d*Math.sin(q)])}
+    for(i=0;i<=24;i++){q=th*i/24;ps.push([d*Math.cos(q),-a/2-d*Math.sin(q)])}
+    c.globalAlpha=Math.max(.25,1-d/9);g.linha(ps,'div',2.5);c.globalAlpha=1;
+  }
+  g.linha([[0,a/2],[0,4.3]],'grad',8);g.linha([[0,-a/2],[0,-4.3]],'grad',8);
+  g.seta(-5.6,3.6,-3.6,3.6,'accent',2.5);g.texto(-5.6,3.6,'onda chegando','accent',13,0,-10);
+  g.texto(.3,-3.8,'abertura = '+fmt(a,1)+' m','grad',14);
+}
+
+/* ---------- interferência ---------- */
+function figFase(g){
+  var fi=g.st.v.fi*PI/180,t=g.st.t,k=2*PI/4,w=2*PI/2.5,
+      a=function(x){return Math.sin(k*x-w*t)},b=function(x){return Math.sin(k*x-w*t-fi)};
+  g.linha([[0,3.3],[12,3.3]],'line',1,[4,5]);g.linha([[0,.6],[12,.6]],'line',1,[4,5]);g.linha([[0,-3],[12,-3]],'line',1,[4,5]);
+  g.curva(function(x){return 3.3+a(x)},'accent',2.5);g.curva(function(x){return .6+b(x)},'div',2.5);
+  g.curva(function(x){return -3+a(x)+b(x)},'ink',3.5);
+  g.texto(.2,4.75,'onda 1','accent',14);g.texto(.2,2.05,'onda 2','div',14);g.texto(.2,-.75,'soma das duas','ink',14);
+}
+// duas fontes, caminhos d1 = 6 e d2, ponto P em x = 11, lambda = 2 m, T = 2 s
+function ampP(d2){return 2*Math.abs(Math.cos(PI*(d2-6)/2))}
+function figCam(g,d2fix){
+  var d2=d2fix==null?g.st.v.d2:d2fix,t=g.st.t,k=PI,w=PI,x1=5,x2=11-d2,
+      f1=function(x){return 3.3+.8*Math.sin(k*(x-x1)-w*t)},f2=function(x){return .7+.8*Math.sin(k*(x-x2)-w*t)},
+      S=function(tau){return .8*(Math.sin(k*6-w*tau)+Math.sin(k*d2-w*tau))},tau=t%4;
+  g.linha([[11,-.5],[11,4.6]],'muted',1.5,[4,4]);g.texto(11,4.6,'P','ink',16,8,10);
+  g.curva(f1,'accent',2.5,x1,11);g.curva(f2,'div',2.5,x2,11);
+  g.ponto(x1,3.3,'accent');g.texto(x1,2.5,'fonte 1:  d₁ = 6,0 m até P','accent',13,-6,20);
+  g.ponto(x2,.7,'div');g.texto(x2,-.1,'fonte 2:  d₂ = '+fmt(d2,1)+' m até P','div',13,-6,20);
+  g.ponto(11,f1(11),'accent');g.ponto(11,f2(11),'div');
+  g.linha([[4,-3.2],[11,-3.2]],'muted',1.5);g.texto(4,-3.2,'tempo','muted',12,-44,4);
+  g.curva(function(x){return -3.2+S((x-4)*4/7)},'ink',3,4,11);
+  g.ponto(4+tau*7/4,-3.2+S(tau),'ink');
+  g.texto(.2,-3.2,'o que P sente','ink',14,0,-34);
+}
+var ctlT=function(v){return[{k:'t',rot:'tempo',min:0,max:12,passo:.5,v:v,d:1,un:' s'}]};
+var JF=[0,16,-2.2,2.6],JX=[0,12,-2.2,2.6];
+
+Licao({
+titulo:'Fenômenos ondulatórios',cor:'div',proxima:'03-descricao-matematica.html',
+passos:[
+{tipo:'escolha',
+ fala:'Um pulso para cima chega a uma ponta presa na parede. Como ele volta?',
+ fig:{jan:JX,asp:1.7,eixos:false,anima:true,extra:function(g){var st=g.st;
+   if(st.fim)figRef(g,'fixa',2+2*(st.t%8));else figRef(g,'fixa',Math.min(9,2+2*(st.t%4.5)),false)}},
+ opcoes:['Volta igual, para cima','Volta invertido, para baixo','Não volta, a parede absorve tudo'],certa:1,
+ porque:'Extremidade fixa: o pulso reflete e inverte (mudança de fase). As próximas telas mostram de onde vem a inversão.',
+ guarda:{nome:'Reflexão',tex:'$$\\text{fixa: inverte}\\qquad\\text{livre: não inverte}$$',nota:'A onda rebate e volta ao meio original, com a mesma velocidade.'}},
+
+{tipo:'meta',rot:'De onde vem · 1',
+ dado:'A ponta presa nunca se mexe: na parede, $y=0$ o tempo todo (condição de contorno).',
+ fala:'Avance o tempo até a crista do pulso azul chegar à parede. <small>Olhe a soma na ponta em cada instante.</small>',
+ fig:{jan:JF,asp:1.7,eixos:false,controles:ctlT(2),extra:function(g){figFant(g,'fixa')},leitura:leFant('fixa')},
+ meta:function(st){return st.v.t===6},
+ porque:'Na parede chegam $+1{,}00$ do incidente e $-1{,}00$ do reflexo. A soma é zero em todo instante, e só um reflexo invertido consegue isso.'},
+
+{tipo:'deducao',rot:'De onde vem · 2',
+ dado:'Ponta presa na parede: $y_{\\text{ponta}}=0$ sempre.',
+ fala:'A inversão é a única forma de a ponta ficar parada.',
+ fig:{jan:JF,asp:1.7,eixos:false,extra:function(g){figFant(g,'fixa',g.st.n>=3?9:5)}},
+ linhas:[
+  {eq:'$$\\underbrace{+1{,}00}_{\\text{incidente}}+\\underbrace{(-1{,}00)}_{\\text{reflexo}}=0$$',por:'O que você leu na parede com o slider em $t=6$ s.'},
+  {eq:'$$y_{\\text{inc}}+y_{\\text{ref}}=0\\quad\\text{na parede}$$',por:'A corda de verdade é a soma das duas ondas (superposição), e a ponta presa exige soma zero.'},
+  {eq:'$$y_{\\text{ref}}=-\\,y_{\\text{inc}}$$',por:'O reflexo tem que ser o incidente de cabeça para baixo: o pulso volta invertido.'},
+  {eq:'$$-\\operatorname{sen}\\theta=\\operatorname{sen}(\\theta+\\pi)$$',por:'Para uma onda senoidal, inverter é somar $\\pi$ na fase. Por isso os slides chamam a inversão de mudança de fase.'}],
+ guarda:{nome:'Condição de contorno',tex:'$$y_{\\text{ponta fixa}}=0\\ \\Rightarrow\\ y_{\\text{ref}}=-y_{\\text{inc}}$$',nota:'Inverter equivale a uma mudança de fase de $\\pi$.'}},
+
+{tipo:'meta',
+ dado:'Agora a ponta é um anel solto numa haste: nada segura a ponta, ela sobe e desce livre.',
+ fala:'Ache o instante em que a ponta fica mais alta.',
+ fig:{jan:JF,asp:1.7,eixos:false,controles:ctlT(1),extra:function(g){figFant(g,'livre')},leitura:leFant('livre')},
+ meta:function(st){return st.v.t===6},
+ porque:'Na ponta livre o reflexo vem do mesmo lado: $1{,}00+1{,}00=2{,}00$. A ponta sobe o dobro e o pulso volta sem inverter.'},
+
+{tipo:'escolha',
+ dado:'Um pulso para cima foi enviado para a direita. A figura mostra o pulso que voltou.',
+ fala:'Como é a extremidade da direita?',g2:true,
+ fig:{jan:JX,asp:1.7,eixos:false,extra:function(g){var f=function(x){return -p(x-5)};
+   g.linha([[0,0],[10,0]],'line',1,[4,5]);parede(g,g.st.fim?'fixa':'?');g.curva(f,'ink',3,0,10);
+   g.seta(5.6,-1.5,4.4,-1.5,'grad',2.5);g.texto(5,-1.5,'refletido','grad',13,-28,22)}},
+ opcoes:['Fixa','Livre'],certa:0,
+ porque:'Voltou de cabeça para baixo: só a extremidade fixa inverte.'},
+
+{tipo:'escolha',
+ dado:'Um pulso anda a $2$ m/s numa corda, reflete na ponta e volta pela mesma corda.',
+ fala:'Qual a velocidade do pulso refletido?',g2:true,
+ fig:{jan:JX,asp:1.7,eixos:false,anima:true,extra:function(g){figRef(g,'livre',2+2*(g.st.t%8))}},
+ opcoes:['$1$ m/s','$2$ m/s','$4$ m/s','Depende da ponta'],certa:1,
+ porque:'Na reflexão a onda volta ao meio original, então mantém a velocidade. Quem define a velocidade é o meio.'},
+
+{tipo:'escolha',
+ fala:'Frentes de onda passam para um meio onde andam mais devagar. O que é igual dos dois lados?',
+ fig:{jan:JR,asp:1.6,eixos:false,anima:true,extra:function(g){figRefr(g,4,g.st.fim)},leitura:function(st){return st.fim?leRefr(st):[]}},
+ opcoes:['A velocidade','O comprimento de onda (distância entre cristas)','A frequência (cristas por segundo)'],certa:2,
+ porque:'As cristas ficam mais juntas e mais lentas, mas o número de cristas que passa por segundo é o mesmo. Isso é a refração.'},
+
+{tipo:'ver',rot:'De onde vem · 1',
+ dado:'$f=2$ Hz: chegam $2$ cristas por segundo na fronteira, uma a cada $0{,}5$ s.',
+ fala:'Mude a velocidade no meio 2 e confira os dois contadores. <small>A fronteira pisca a cada crista que cruza.</small>',
+ fig:{jan:JR,asp:1.6,eixos:false,anima:true,controles:[{k:'v2',rot:'v no meio 2',min:2,max:6,passo:1,v:4,un:' m/s'}],
+  extra:function(g){figRefr(g,g.st.v.v2)},leitura:leRefr}},
+
+{tipo:'deducao',rot:'De onde vem · 2',
+ dado:'Meio 1: $v_1=6$ m/s, $\\lambda_1=3$ m. Meio 2: $v_2=4$ m/s. Chegam $2$ cristas por segundo.',
+ fala:'Crista não some nem se acumula na fronteira.',
+ fig:{jan:JR,asp:1.6,eixos:false,anima:true,extra:function(g){figRefr(g,4,g.st.n>=3)}},
+ linhas:[
+  {eq:'$$\\underbrace{2\\ \\text{cristas/s}}_{\\text{chegam}}=\\underbrace{2\\ \\text{cristas/s}}_{\\text{saem}}\\ \\Rightarrow\\ f_1=f_2=2\\ \\text{Hz}$$',por:'Os dois contadores andam juntos. Se saíssem menos do que chegam, as cristas se empilhariam na fronteira para sempre.'},
+  {eq:'$$T=\\frac{1}{f}=\\frac{1}{2}=0{,}5\\ \\text{s}$$',por:'Sai uma crista a cada $0{,}5$ s, dos dois lados.'},
+  {eq:'$$\\lambda_2=v_2\\,T=4\\cdot 0{,}5=2\\ \\text{m}$$',por:'Quando a próxima crista sai, a anterior já andou $v_2T$. Essa distância entre cristas é o comprimento de onda.'},
+  {eq:'$$\\frac{\\lambda_1}{v_1}=\\frac{\\lambda_2}{v_2}=T$$',por:'Mesmo $T$ dos dois lados: se $v$ cai, $\\lambda$ cai na mesma proporção. Confira: $3/6=2/4=0{,}5$.'}],
+ guarda:{nome:'Refração',tex:'$$f_1=f_2\\qquad\\frac{\\lambda_1}{v_1}=\\frac{\\lambda_2}{v_2}$$',nota:'Muda de meio: mudam $v$ e $\\lambda$, a frequência fica constante.'}},
+
+{tipo:'meta',rot:'Teste a dedução',
+ dado:'$f=2$ Hz dos dois lados. Meio 1: $v_1=6$ m/s e $\\lambda_1=3$ m.',
+ fala:'Ajuste a velocidade no meio 2 para o comprimento de onda cair pela metade.',
+ fig:{jan:JR,asp:1.6,eixos:false,anima:true,controles:[{k:'v2',rot:'v no meio 2',min:2,max:6,passo:1,v:5,un:' m/s'}],
+  extra:function(g){figRefr(g,g.st.v.v2)},leitura:function(st){return[['f no meio 2','2 Hz'],['λ₂',fmt(st.v.v2/2,1)+' m']]}},
+ meta:function(st){return st.v.v2===3},
+ porque:'Metade da velocidade, metade do comprimento de onda, mesma frequência.',
+ conta:'$$\\lambda_2=v_2\\,T=3\\cdot 0{,}5=1{,}5\\ \\text{m}=\\frac{\\lambda_1}{2}$$'},
+
+{tipo:'numero',rot:'Na prova',
+ dado:'Uma onda com $f=5$ Hz e $\\lambda_1=4$ m passa para um meio onde a velocidade é a metade. Use $v=\\lambda f$.',
+ fala:'Qual o comprimento de onda no segundo meio?',
+ fig:{jan:JR,asp:1.6,eixos:false,anima:true,extra:function(g){figRefr(g,3,false)}},
+ resposta:2,un:'m',
+ porque:'A frequência não muda na refração, então $\\lambda$ cai junto com $v$.',
+ conta:'$$v_1=\\lambda_1 f=4\\cdot5=20\\ \\text{m/s}\\qquad v_2=\\frac{20}{2}=10\\ \\text{m/s}$$$$\\lambda_2=\\frac{v_2}{f}=\\frac{10}{\\underbrace{5}_{f\\ \\text{não muda}}}=2\\ \\text{m}$$'},
+
+{tipo:'escolha',rot:'Na prova',
+ dado:'A luz passa do ar para o vidro e fica mais lenta.',
+ fala:'O que acontece com a frequência e com o comprimento de onda?',
+ fig:{jan:JR,asp:1.6,eixos:false,anima:true,extra:function(g){figRefr(g,4,g.st.fim)}},
+ opcoes:['$f$ diminui, $\\lambda$ fica igual','$f$ fica igual, $\\lambda$ diminui','$f$ e $\\lambda$ diminuem','$f$ fica igual, $\\lambda$ aumenta'],certa:1,
+ porque:'A frequência é imposta pela fonte e atravessa a fronteira intacta. Com $v$ menor, as cristas ficam mais próximas.'},
+
+{tipo:'meta',
+ fala:'Uma onda reta chega a uma parede com uma abertura. Feche a abertura até a onda se espalhar para todos os lados.',
+ fig:{jan:[-6,6,-4.2,4.2],asp:1.43,eixos:false,anima:true,
+  controles:[{k:'a',rot:'abertura',min:1.5,max:7.5,passo:1.5,v:6,d:1,un:' m'}],extra:figDif,
+  leitura:function(st){return[['comprimento de onda λ','1,5 m'],['abertura ÷ λ',fmt(st.v.a/1.5,0)]]}},
+ meta:function(st){return st.v.a<=1.5},
+ porque:'Isso é difração: a onda se curva e se espalha ao passar por uma abertura ou contornar um obstáculo. Fica mais forte quando a abertura tem tamanho próximo de $\\lambda$.',
+ guarda:{nome:'Difração',tex:'$$\\text{abertura}\\sim\\lambda\\ \\Rightarrow\\ \\text{espalha muito}$$',nota:'Curvatura ou espalhamento das ondas ao passarem por um obstáculo ou por uma abertura.'}},
+
+{tipo:'escolha',rot:'Na prova · aplicação aos projetos (slides)',
+ dado:'Numa fábrica, o sinal de rádio de um sensor chega a um receptor escondido atrás de um tanque de aço, sem linha de visão.',
+ fala:'Que fenômeno permite ao sinal contornar o tanque?',g2:true,
+ fig:{jan:[-6,6,-4.2,4.2],asp:1.43,eixos:false,anima:true,controles:[{k:'a',rot:'abertura',min:1.5,max:7.5,passo:1.5,v:3,d:1,un:' m'}],extra:figDif},
+ opcoes:['Refração','Reflexão','Difração','Interferência'],certa:2,
+ porque:'Contornar obstáculo ou espalhar depois de uma abertura é difração. Refração é trocar de meio, reflexão é rebater.'},
+
+{tipo:'meta',
+ dado:'Duas ondas iguais no mesmo lugar: o resultado é a soma dos deslocamentos, ponto a ponto.',
+ fala:'Atrase a onda 2 até a soma desaparecer.',
+ fig:{jan:[0,12,-5.2,5.2],asp:1.35,eixos:false,anima:true,
+  controles:[{k:'fi',rot:'defasagem',min:0,max:360,passo:30,v:60,un:'°'}],extra:figFase,
+  leitura:function(st){return[['atraso em ciclos',fmt(st.v.fi/360,2)],['amplitude da soma',fmt(2*Math.abs(Math.cos(st.v.fi*PI/360)),2)]]}},
+ meta:function(st){return st.v.fi===180},
+ porque:'Com meio ciclo de atraso ($180^\\circ$), crista cai em cima de vale e as duas se cancelam: interferência destrutiva. Com $0^\\circ$ ou $360^\\circ$, crista com crista: construtiva.',
+ guarda:{nome:'Interferência (superposição)',tex:'$$y=y_1+y_2$$',nota:'Soma algébrica dos deslocamentos. Construtiva: amplitudes se somam. Destrutiva: se cancelam.'}},
+
+{tipo:'meta',rot:'De onde vem · 1',
+ dado:'Duas fontes vibram juntas, $\\lambda=2$ m. A onda 1 anda $d_1=6$ m até $P$. A onda 2 anda $d_2$.',
+ fala:'Afaste a fonte 2 até o ponto $P$ ficar parado.',
+ fig:{jan:[0,12,-5.2,5.2],asp:1.35,eixos:false,anima:true,
+  controles:[{k:'d2',rot:'d₂',min:6,max:10,passo:.5,v:8,d:1,un:' m'}],extra:function(g){figCam(g)},
+  leitura:function(st){var D=st.v.d2-6;return[['diferença de caminho d₂ − d₁',fmt(D,1)+' m'],['em comprimentos de onda',fmt(D/2,2)+' λ'],['amplitude em P',fmt(.8*ampP(st.v.d2),2)]]}},
+ meta:function(st){return ampP(st.v.d2)<.01},
+ porque:'A onda 2 andou meio comprimento de onda a mais (ou um e meio) e chegou meio ciclo atrasada: crista com vale.'},
+
+{tipo:'deducao',rot:'De onde vem · 2',
+ dado:'Fontes em fase, $\\lambda=2$ m, $d_1=6$ m.',
+ fala:'O atraso da onda 2 é a diferença de caminho medida em comprimentos de onda.',
+ fig:{jan:[0,12,-5.2,5.2],asp:1.35,eixos:false,anima:true,extra:function(g){figCam(g,g.st.n>=3?7:8)}},
+ linhas:[
+  {eq:'$$\\Delta=d_2-d_1=8-6=2\\ \\text{m}=1\\,\\lambda$$',por:'Posição inicial do slider. A onda 2 chega atrasada exatamente um ciclo inteiro: crista com crista, amplitude dobrada.'},
+  {eq:'$$\\Delta=n\\,\\lambda\\quad(n=0,1,2,\\dots)\\ \\Rightarrow\\ \\text{construtiva}$$',por:'Atrasar um número inteiro de ciclos não muda nada: o seno se repete.'},
+  {eq:'$$\\Delta=7-6=1\\ \\text{m}=\\tfrac12\\,\\lambda$$',por:'Um dos pontos em que $P$ ficou parado ($d_2=7$ m). Meio ciclo de atraso: crista com vale.'},
+  {eq:'$$\\Delta=\\left(n+\\tfrac12\\right)\\lambda\\ \\Rightarrow\\ \\text{destrutiva}$$',por:'Meio ciclo, um e meio, dois e meio: sempre sobra meio ciclo de atraso.'}],
+ guarda:{nome:'Diferença de caminho',tex:'$$\\Delta=n\\lambda$$$$\\Delta=\\left(n+\\tfrac12\\right)\\lambda$$',nota:'Primeira: construtiva. Segunda: destrutiva. $\\Delta=d_2-d_1$ é a diferença de caminho, com fontes em fase e $n=0,1,2,\\dots$'}},
+
+{tipo:'escolha',rot:'Na prova',
+ dado:'Duas antenas em fase emitem com $\\lambda=4$ m. Um receptor está a $10$ m de uma e a $16$ m da outra.',
+ fala:'Como é a interferência no receptor?',g2:true,
+ opcoes:['Construtiva','Destrutiva'],certa:1,
+ porque:'Sobra meio comprimento de onda: uma onda chega meio ciclo atrasada em relação à outra.',
+ conta:'$$\\Delta=16-10=6\\ \\text{m}\\qquad\\frac{\\Delta}{\\lambda}=\\frac{6}{4}=1{,}5=1+\\tfrac12$$'},
+
+{tipo:'escolha',rot:'Na prova',
+ dado:'Duas ondas de mesma amplitude $y_m$ se encontram em interferência totalmente construtiva.',
+ fala:'Qual a amplitude da onda resultante?',g2:true,
+ fig:{jan:[0,12,-5.2,5.2],asp:1.35,eixos:false,anima:true,controles:[{k:'fi',rot:'defasagem',min:0,max:360,passo:30,v:0,un:'°'}],extra:figFase},
+ opcoes:['$0$','$y_m$','$2\\,y_m$','$y_m^2$'],certa:2,
+ porque:'A resultante é a soma algébrica dos deslocamentos. Na destrutiva seria $y_m-y_m=0$.',
+ conta:'$$y_m+y_m=2\\,y_m$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'Um pulso para cima reflete numa extremidade livre. Como ele volta?',
+ opcoes:['Para cima, sem inverter','Para baixo, invertido','Não volta'],certa:0,
+ porque:'Só a extremidade fixa inverte. Na livre a ponta sobe junto e devolve o pulso do mesmo lado.'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'Na refração, qual grandeza permanece constante?',g2:true,
+ opcoes:['Velocidade','Comprimento de onda','Frequência','Nenhuma'],certa:2,
+ porque:'Cristas que chegam por segundo = cristas que saem por segundo. Velocidade e comprimento de onda mudam juntos.'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'Fontes em fase, $\\lambda=0{,}5$ m. Distâncias até o ponto: $d_1=3$ m e $d_2=4$ m.',
+ fala:'Que interferência acontece nesse ponto?',g2:true,
+ opcoes:['Construtiva','Destrutiva'],certa:0,
+ porque:'A diferença de caminho é um número inteiro de comprimentos de onda.',
+ conta:'$$\\Delta=4-3=1\\ \\text{m}\\qquad\\frac{\\Delta}{\\lambda}=\\frac{1}{0{,}5}=2\\ \\text{(inteiro)}$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'Você ouve alguém falando do outro lado de uma porta entreaberta, sem ver a pessoa. Que fenômeno espalha o som depois da fresta?',g2:true,
+ opcoes:['Difração','Refração','Interferência','Reflexão'],certa:0,
+ porque:'Espalhamento da onda ao passar por uma abertura: difração.'}
+]});
+})();
+
+</script>
+</body>
+</html>
