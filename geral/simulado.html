@@ -2508,7 +2508,8 @@ passos:[
   {eq:'$$\\frac{F}{q}=\\frac{9\\ \\text{nN}}{1\\ \\text{nC}}=\\frac{18\\ \\text{nN}}{2\\ \\text{nC}}=\\frac{36\\ \\text{nN}}{4\\ \\text{nC}}=9\\ \\frac{\\text{N}}{\\text{C}}$$',por:'São as leituras do slider: a força dobra junto com a carga de teste, a razão fica igual.'},
   {eq:'$$\\vec E=\\frac{\\vec F}{q}$$',por:'Campo elétrico: força por unidade de carga de teste. Pertence ao ponto, não à carga que você põe lá. Unidade N/C, que é o mesmo que V/m.'},
   {eq:'$$E=\\frac{F}{q}=\\frac{1}{q}\\cdot\\frac{K\\,|Q|\\,q}{r^2}=\\frac{K\\,|Q|}{r^2}$$',por:'Lei de Coulomb no lugar de $F$: a carga de teste $q$ cancela. Sobra só a carga que cria o campo e a distância.'},
-  {eq:'$$E=\\frac{9\\cdot10^{9}\\cdot4\\cdot10^{-9}}{2^2}=\\frac{36}{4}=9\\ \\text{N/C}$$',por:'Confere com o 9 N/C da tela anterior.'}],
+  {eq:'$$E=\\frac{9\\cdot10^{9}\\cdot4\\cdot10^{-9}}{2^2}=\\frac{36}{4}=9\\ \\text{N/C}$$',por:'Confere com o 9 N/C da tela anterior.'},
+  {eq:'$$\\vec E=\\frac{\\vec F}{q}\\quad\\Longrightarrow\\quad\\vec F=q\\,\\vec E$$',por:'A mesma definição lida ao contrário: passe o $q$ multiplicando. Se você já tem o campo no ponto, a força sobre qualquer carga colocada ali sai por multiplicação.'}],
  guarda:{nome:'Campo elétrico',tex:'$$\\vec E=\\frac{\\vec F}{q}$$',nota:'Força por unidade de carga de teste. Vetor. Unidade: N/C = V/m.'}},
 
 {tipo:'numero',
@@ -2540,7 +2541,7 @@ passos:[
     if(g.st.fim){g.seta(1.86,0,.9,0,'ink',4.5);g.texto(.9,0,'F','ink',16,-4,-14)}
     carga(g,0,0,1,'Q');carga(g,2,0,-1,'q = −2 nC',-30,36)}},
  opcoes:['Para a direita, junto com $\\vec E$','Para a esquerda, contra $\\vec E$','Força nula'],certa:1,
- porque:'$\\vec F=q\\vec E$ com $q$ negativo inverte o sentido. O campo não muda: ele é do ponto, não da carga de teste.',
+ porque:'Da definição $\\vec E=\\vec F/q$ sai $\\vec F=q\\vec E$. Com $q$ negativo o sentido inverte. O campo não muda: ele é do ponto, não da carga de teste.',
  guarda:{nome:'Força sobre carga de teste',tex:'$$\\vec F=q\\,\\vec E$$',nota:'$q&gt;0$: força no sentido de $\\vec E$. $q&lt;0$: sentido contrário.'}},
 
 {tipo:'numero',rot:'Força sobre carga de teste',
