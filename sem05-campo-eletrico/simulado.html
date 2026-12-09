@@ -1,0 +1,1336 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lição</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Motor de lição: uma ideia por tela, figura grande, uma frase, uma ação. */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#16202e; --muted:#566376; --line:#d7deea;
+  --accent:#1c4fd6; --grad:#a85a00; --div:#0a6f82; --rot:#8f2fb0; --ok:#1f8a3b; --bad:#c0392b;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+    --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+  --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--cor:var(--accent)}
+
+/* topo */
+.top{display:flex;align-items:center;gap:1rem;padding:.9rem clamp(16px,3vw,48px)}
+.top .ic{flex:none;border:0;background:none;color:var(--muted);font-size:1.35rem;line-height:1;padding:.3rem .5rem;border-radius:8px}
+.top .ic:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.prog{flex:1;height:14px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:var(--cor);transition:width .35s ease}
+.top .cad{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.3rem .8rem;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.top .cad b{color:var(--cor)}
+.top .seq{flex:none;font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:right}
+.top .seq b{color:var(--ok)}
+
+a.ic{text-decoration:none}
+.volta{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.volta:hover{color:var(--ink)}
+/* palco */
+.stage{min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,5rem);
+  align-items:center;padding:0 clamp(16px,4vw,72px);max-width:1700px;width:100%;margin:0 auto}
+.stage.solo{grid-template-columns:minmax(0,1fr);max-width:900px}
+.figcol{min-width:0;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.figbox{width:min(100%,calc((100dvh - 300px) * var(--asp,1)))}
+canvas.fig{display:block;width:100%;aspect-ratio:var(--asp,1);background:var(--surface);border:2px solid var(--line);border-radius:18px;touch-action:none}
+canvas.fig.drag{cursor:grab}
+.read{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;min-height:2.2rem}
+.read span{font-family:var(--mono);font-size:.85rem;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:.25rem .65rem;color:var(--muted)}
+.read b{font-weight:500;color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:.8rem;width:min(100%,560px);font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.ctl input{flex:1;accent-color:var(--cor);height:28px}
+.ctl output{min-width:4rem;text-align:right;color:var(--ink)}
+
+.panel{min-width:0;display:flex;flex-direction:column;gap:1.1rem;max-height:100%;overflow:auto;padding-block:.5rem}
+.kick{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cor)}
+.fala{font-family:var(--display);font-weight:600;font-size:clamp(1.35rem,1.2vw + .9rem,2.05rem);line-height:1.25;text-wrap:balance}
+.fala small{display:block;font-family:var(--body);font-weight:400;font-size:.62em;color:var(--muted);margin-top:.6rem;line-height:1.4}
+.dado,.conta{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.55rem 1rem;font-size:1.25rem;overflow-x:auto;animation:entra .3s ease}
+.dado span,.conta span{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.dado{border-left:5px solid var(--cor)}
+.conta.ok{border-color:var(--ok)} .conta.bad{border-color:var(--bad)}
+.conta mjx-container[display="true"]{margin:.3em 0 !important;text-align:left !important}
+.ops{display:grid;gap:.65rem}
+.ops.g2{grid-template-columns:1fr 1fr}
+.op{display:flex;align-items:center;gap:.8rem;text-align:left;background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:.7rem 1rem;min-height:56px}
+.op:hover{border-color:color-mix(in srgb,var(--cor) 55%,var(--line))}
+.op .k{flex:none;font-family:var(--mono);font-size:.75rem;color:var(--muted);border:2px solid var(--line);border-radius:7px;width:1.6rem;height:1.6rem;display:grid;place-items:center}
+.op[aria-pressed="true"]{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 14%,var(--surface))}
+.op.certa{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.op.errada{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.op:disabled{cursor:default}
+.num{display:flex;align-items:center;gap:.7rem;font-family:var(--mono)}
+.num input{font:inherit;font-size:1.4rem;width:9rem;padding:.55rem .8rem;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink)}
+.num input:focus{outline:none;border-color:var(--cor)}
+.ded{display:grid;gap:.6rem}
+.ded .ln{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;background:var(--surface);border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.55rem .9rem;animation:entra .3s ease}
+.ded .ln .por{font-size:.82rem;color:var(--muted)}
+.ded .ln.nova{border-color:var(--cor)}
+.ded .eq{overflow-x:auto}
+.ded mjx-container[display="true"]{margin:.25em 0 !important;text-align:left !important}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* barra de baixo */
+.bar{border-top:2px solid var(--line);padding:1rem clamp(16px,4vw,72px);transition:background .2s}
+.bar .in{max-width:1700px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;min-height:64px}
+.bar .fb{flex:1;min-width:0}
+.bar .fb h4{margin:0 0 .15rem;font-family:var(--display);font-size:1.35rem}
+.bar .fb p{margin:0;font-size:1.12rem;line-height:1.4}
+.bar.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg))} .bar.ok h4{color:var(--ok)}
+.bar.bad{background:color-mix(in srgb,var(--bad) 15%,var(--bg))} .bar.bad h4{color:var(--bad)}
+.go{flex:none;margin-left:auto;border:0;border-bottom:4px solid color-mix(in srgb,var(--cor) 60%,#000);background:var(--cor);color:var(--bg);
+  font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;border-radius:14px;padding:.8rem 2.2rem;min-width:190px}
+.go:active{transform:translateY(2px);border-bottom-width:2px}
+.go:disabled{background:color-mix(in srgb,var(--ink) 14%,transparent);border-bottom-color:transparent;color:var(--muted);cursor:default}
+.bar.ok .go{background:var(--ok);border-bottom-color:color-mix(in srgb,var(--ok) 60%,#000)}
+.bar.bad .go{background:var(--bad);border-bottom-color:color-mix(in srgb,var(--bad) 60%,#000)}
+
+/* caderno e fim */
+.gav{position:fixed;inset:0 0 0 auto;width:min(460px,92vw);background:var(--surface);border-left:2px solid var(--line);padding:1.4rem;overflow:auto;z-index:20;transform:translateX(105%);transition:transform .25s}
+.gav.on{transform:none}
+.gav h3,.fim h2{font-family:var(--display);margin:0 0 1rem}
+.fx{border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.5rem .9rem;margin-bottom:.6rem;background:var(--bg)}
+.fx{min-width:0;overflow:hidden}
+.fx mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.fx mjx-container[display="true"]{margin:.35em 0 !important;text-align:left !important}
+.fx .nt{font-size:.92rem;color:var(--muted);line-height:1.35;padding-bottom:.2rem}
+.fx .n{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fim{grid-column:1/-1;max-width:1100px;margin:0 auto;width:100%;max-height:100%;overflow:auto}
+.fim .pl{display:flex;gap:1rem;margin:0 0 1.4rem;flex-wrap:wrap}
+.fim .pl div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.6rem 1.2rem;font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.fim .pl b{display:block;font-family:var(--display);font-size:1.7rem;color:var(--ink)}
+.fim .fxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.7rem}
+.fim .fxs .fx{margin:0;background:var(--surface)}
+
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  .stage{grid-template-columns:minmax(0,1fr);align-items:start;gap:1rem}
+  .figbox{width:min(100%,calc(46dvh * var(--asp,1)))}
+  .bar{position:sticky;bottom:0;background:var(--bg)}
+  .bar .in{flex-direction:column;align-items:stretch;gap:.7rem}
+  .go{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.simr{display:grid;gap:.5rem;margin:0 0 1rem;max-width:760px}
+.sr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) 3rem 3.6rem;align-items:center;gap:.9rem;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:.6rem .9rem}
+.sr span{font-weight:600}
+.sr .pg{height:10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+.sr .pg i{display:block;height:100%;background:var(--ok)}
+.sr.bad{border-color:var(--bad)}.sr.bad .pg i{background:var(--bad)}
+.sr b{font-family:var(--mono);text-align:right}
+.sr a{color:var(--bad);font-family:var(--mono);font-size:.8rem}.sr em{font-style:normal;font-family:var(--mono);font-size:.8rem;color:var(--ok)}
+.simv{color:var(--muted);max-width:760px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]]},svg:{fontCache:"global"}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body>
+<script>
+/* Motor de lição passo a passo.
+   Uso: Licao({ titulo, cor, proxima, passos:[ ... ] })
+
+   Passo = {
+     tipo: 'ver' | 'meta' | 'escolha' | 'numero' | 'deducao',
+     rot:  rótulo curto acima da frase (opcional),
+     fala: UMA frase (HTML, fórmulas com $...$). <small> para um complemento curto.
+     fig:  figura (opcional, ver abaixo),
+     dado: função ou dados do problema (HTML). OBRIGATÓRIO em toda tela que usa uma função: nunca dependa da tela anterior.
+     porque: uma frase mostrada ao resolver (o motivo, não só "certo"),
+     conta: a conta completa, termo a termo ($$...$$), mostrada grande no painel ao resolver. OBRIGATÓRIO em toda questão de cálculo.
+     guarda: {nome, tex, nota} fórmula que entra no caderno. tex = SÓ a fórmula, curta ($$...$$, sem frases em \text). Palavras vão em nota (texto normal, quebra linha).
+
+     escolha: opcoes:[html], certa: índice, g2:true para duas colunas
+     numero:  resposta: número, tol (padrão 0.01), un: unidade
+     meta:    meta: function(st){ return true quando o aluno atingiu o objetivo mexendo na figura }
+     deducao: linhas:[{eq:'$$...$$', por:'motivo do passo'}]  (aparecem uma por clique)
+   }
+
+   fig = {
+     jan:[x0,x1,y0,y1] janela em coordenadas do mundo (padrão [-3,3,-3,3]), asp: largura/altura (padrão 1),
+     s:(x,y)=>número   campo escalar (mapa de cor + curvas de nível; levels, sColor),
+     f:(x,y)=>[u,v]    campo vetorial em setas (N, fColor),
+     eixos:false para esconder eixos, grade:true,
+     ponto:[x,y] ponto inicial; arrasta:true deixa o aluno mover (fica em st.p),
+     controles:[{k,rot,min,max,passo,v,un}] sliders (valor em st.v[k]),
+     anima:true redesenha a cada quadro (tempo em st.t, segundos),
+     extra:function(g){...} desenho livre por cima,
+     leitura:function(st){ return [[rótulo, valor], ...] } números ao vivo embaixo da figura
+   }
+   g = { c, W, H, T, st, X(x), Y(y), seta(x0,y0,x1,y1,cor,w), ponto(x,y,cor,rotulo), texto(x,y,s,cor,px),
+         linha([[x,y]...],cor,w,traco), curva(fn,cor,w,x0,x1), circ(x,y,rPx,cor,traco,fill), nivel(valor,cor,w) }
+   st = { p:[x,y], v:{}, t, fim (passo resolvido), ok (acertou), sel }
+   cor: nome de token ('ink','muted','accent','grad','div','rot','ok','bad') ou cor CSS. */
+(function(){
+'use strict';
+var T={},L,fila=[],i=0,P,st,raf=0,seq=0,nq=0,nok=0,caderno=[],D={},cv,t0=0,errs=[],soErros=false,por={},ini=0;
+var retoma=false;
+function salvaPos(){if(!retoma)return;try{localStorage.setItem(chave()+':pos',JSON.stringify({i:i,nq:nq,nok:nok,seq:seq,err:errs,por:por,ini:ini,cad:caderno.map(function(f){return f.nome}),rev:fila.slice(L.passos.length).map(function(q){return L.passos.findIndex(function(o){return o.fala===q.fala&&o.rot===q.rot})}),t:Date.now()}))}catch(e){}}
+function lePos(){try{var o=JSON.parse(localStorage.getItem(chave()+':pos')||'null');if(!o||!(o.i>0))return;(o.rev||[]).forEach(function(x){if(L.passos[x])fila.push(Object.assign({},L.passos[x],{_rev:true}))});if(o.i>=fila.length)return;i=o.i;nq=o.nq||0;nok=o.nok||0;seq=o.seq||0;errs=o.err||[];por=o.por||{};ini=o.ini||ini;L.passos.forEach(function(q){if(q.guarda&&(o.cad||[]).indexOf(q.guarda.nome)>=0&&!caderno.some(function(f){return f.nome===q.guarda.nome}))caderno.push(q.guarda)});D.cadn.textContent=caderno.length}catch(e){}}
+function chave(){return 'trilha:'+location.pathname.split('/').slice(-2).join('/')}
+var KS=['ink','muted','line','accent','grad','div','rot','surface','ok','bad','bg'];
+function tok(){var cs=getComputedStyle(document.documentElement);KS.forEach(function(k){T[k]=cs.getPropertyValue('--'+k).trim()})}
+function C(k){return T[k]||k}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function fmt(v,d){d=d==null?2:d;var s=(Math.abs(v)<.5*Math.pow(10,-d)?0:v).toFixed(d);return s.replace('-','−').replace('.',',')}
+window.fmt=fmt;
+function mj(e){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([e]).catch(function(){})}
+
+/* ---------- desenho ---------- */
+function grade(F,J){
+  if(F._g&&F._g.s===F.s)return F._g;
+  var nx=60,ny=60,v=[],mn=1e9,mx=-1e9,hx=(J[1]-J[0])/nx,hy=(J[3]-J[2])/ny,a,b,q;
+  for(a=0;a<=nx;a++){v[a]=[];for(b=0;b<=ny;b++){q=F.s(J[0]+a*hx,J[2]+b*hy);v[a][b]=q;if(q<mn)mn=q;if(q>mx)mx=q}}
+  return F._g={s:F.s,v:v,mn:mn,mx:mx,nx:nx,ny:ny,hx:hx,hy:hy};
+}
+function contorno(c,G,J,X,Y,lv){
+  var v=G.v,p,a,b,e;
+  function ed(a0,b0,a1,b1){var A=v[a0][b0],B=v[a1][b1];if((A<lv)!==(B<lv)){var t=(lv-A)/(B-A);
+    p.push([X(J[0]+(a0+t*(a1-a0))*G.hx),Y(J[2]+(b0+t*(b1-b0))*G.hy)])}}
+  c.beginPath();
+  for(a=0;a<G.nx;a++)for(b=0;b<G.ny;b++){p=[];ed(a,b,a+1,b);ed(a+1,b,a+1,b+1);ed(a+1,b+1,a,b+1);ed(a,b+1,a,b);
+    for(e=0;e+1<p.length;e+=2){c.moveTo(p[e][0],p[e][1]);c.lineTo(p[e+1][0],p[e+1][1])}}
+  c.stroke();
+}
+function setaPx(c,x0,y0,x1,y1,w,col,head){
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  var a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);
+  c.lineTo(x1-head*Math.cos(a-.45),y1-head*Math.sin(a-.45));c.lineTo(x1-head*Math.cos(a+.45),y1-head*Math.sin(a+.45));c.closePath();c.fill();
+}
+function desenha(){
+  var F=P&&P.fig;if(!F||!cv)return;
+  var bb=cv.getBoundingClientRect(),W=Math.round(bb.width),H=Math.round(bb.height);if(W<30)return;
+  var dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  var J=F.jan||[-3,3,-3,3];
+  var X=function(x){return (x-J[0])/(J[1]-J[0])*W},Y=function(y){return (J[3]-y)/(J[3]-J[2])*H},a,b,k;
+  var G=F.s?grade(F,J):null;
+  if(G){
+    var col=C(F.sColor||'grad');
+    if(!G.img||G.col!==col){var oc=document.createElement('canvas');oc.width=G.nx+1;oc.height=G.ny+1;var ox=oc.getContext('2d');
+      ox.fillStyle=col;ox.fillRect(0,0,1,1);var rgb=ox.getImageData(0,0,1,1).data,im=ox.createImageData(G.nx+1,G.ny+1),o;
+      for(a=0;a<=G.nx;a++)for(b=0;b<=G.ny;b++){o=((G.ny-b)*(G.nx+1)+a)*4;im.data[o]=rgb[0];im.data[o+1]=rgb[1];im.data[o+2]=rgb[2];
+        im.data[o+3]=255*(.03+.5*(G.v[a][b]-G.mn)/((G.mx-G.mn)||1))}
+      ox.putImageData(im,0,0);G.img=oc;G.col=col}
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(G.img,.5,.5,G.nx,G.ny,0,0,W,H);
+    c.globalAlpha=.8;c.strokeStyle=col;c.lineWidth=1.1;var Lv=F.levels==null?8:F.levels;
+    for(k=1;k<=Lv;k++)contorno(c,G,J,X,Y,G.mn+(G.mx-G.mn)*k/(Lv+1));
+    c.globalAlpha=1;
+  }
+  if(F.grade){c.strokeStyle=C('line');c.lineWidth=1;c.beginPath();
+    for(a=Math.ceil(J[0]);a<=J[1];a++){c.moveTo(X(a),0);c.lineTo(X(a),H)}
+    for(b=Math.ceil(J[2]);b<=J[3];b++){c.moveTo(0,Y(b));c.lineTo(W,Y(b))}c.stroke()}
+  if(F.eixos!==false){c.strokeStyle=C('muted');c.globalAlpha=.55;c.lineWidth=1;c.beginPath();
+    c.moveTo(X(0),0);c.lineTo(X(0),H);c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.stroke();c.globalAlpha=1;
+    c.fillStyle=C('muted');c.font='12px ui-monospace,Menlo,monospace';c.fillText(F.ex||'x',W-14,Y(0)-7);c.fillText(F.ey||'y',X(0)+7,14)}
+  if(F.f){
+    var N=F.N||11,sx=(J[1]-J[0])/N,sy=(J[3]-J[2])/N,pts=[],max=0,cell=Math.min(W,H)/N,fc=C(F.fColor||'ink');
+    for(a=0;a<N;a++)for(b=0;b<N;b++){var x=J[0]+sx*(a+.5),y=J[2]+sy*(b+.5),w=F.f(x,y),mg=Math.hypot(w[0],w[1]);pts.push([x,y,w,mg]);if(mg>max)max=mg}
+    pts.forEach(function(q){if(q[3]<1e-9){c.fillStyle=fc;c.beginPath();c.arc(X(q[0]),Y(q[1]),1.5,0,7);c.fill();return}
+      var kk=Math.sqrt(q[3]/max),Ln=cell*(.28+.62*kk),ux=q[2][0]/q[3],uy=q[2][1]/q[3],cx=X(q[0]),cy=Y(q[1]);
+      c.globalAlpha=.35+.6*kk;setaPx(c,cx-ux*Ln/2,cy+uy*Ln/2,cx+ux*Ln/2,cy-uy*Ln/2,1.5,fc,Math.max(4,cell*.14));c.globalAlpha=1});
+  }
+  var g={c:c,W:W,H:H,T:T,st:st,X:X,Y:Y,
+    seta:function(x0,y0,x1,y1,cor,w){setaPx(c,X(x0),Y(y0),X(x1),Y(y1),w||3,C(cor||'accent'),Math.max(8,(w||3)*3.2))},
+    ponto:function(x,y,cor,rot){c.fillStyle=C(cor||'accent');c.beginPath();c.arc(X(x),Y(y),6,0,7);c.fill();c.strokeStyle=C('surface');c.lineWidth=2;c.stroke();
+      if(rot)g.texto(x,y,rot,cor,15,12,-10)},
+    texto:function(x,y,s,cor,px,dx,dy){c.font='600 '+(px||14)+'px "Space Grotesk",system-ui,sans-serif';var tx=X(x)+(dx||0),ty=Y(y)+(dy||0);
+      c.lineWidth=4;c.strokeStyle=C('surface');c.lineJoin='round';c.strokeText(s,tx,ty);c.fillStyle=C(cor||'ink');c.fillText(s,tx,ty)},
+    linha:function(ps,cor,w,tr){c.strokeStyle=C(cor||'ink');c.lineWidth=w||2;c.setLineDash(tr||[]);c.beginPath();
+      ps.forEach(function(p,n){n?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))});c.stroke();c.setLineDash([])},
+    curva:function(fn,cor,w,x0,x1){var ps=[],n=240;x0=x0==null?J[0]:x0;x1=x1==null?J[1]:x1;for(var q=0;q<=n;q++){var xx=x0+(x1-x0)*q/n;ps.push([xx,fn(xx)])}g.linha(ps,cor,w)},
+    circ:function(x,y,r,cor,tr,fill){c.setLineDash(tr||[]);c.strokeStyle=C(cor||'ink');c.lineWidth=2;c.beginPath();c.arc(X(x),Y(y),r,0,7);
+      if(fill){c.fillStyle=C(fill);c.fill()}c.stroke();c.setLineDash([])},
+    nivel:function(lv,cor,w){if(!G)return;c.strokeStyle=C(cor||'ink');c.lineWidth=w||2.5;contorno(c,G,J,X,Y,lv)}
+  };
+  if(F.extra)F.extra(g);
+  if(st.p&&F.arrasta){c.fillStyle=C('surface');c.strokeStyle=C(F.pCor||'accent');c.lineWidth=4;c.beginPath();c.arc(X(st.p[0]),Y(st.p[1]),8,0,7);c.fill();c.stroke()}
+  if(F.leitura&&D.read){var rs=F.leitura(st)||[];D.read.innerHTML=rs.map(function(r){return '<span>'+r[0]+' <b>'+r[1]+'</b></span>'}).join('')}
+}
+
+/* ---------- fluxo ---------- */
+function barra(estado,tit,txt){
+  D.bar.className='bar'+(estado?' '+estado:'');
+  D.fb.innerHTML=tit?'<h4>'+tit+'</h4>'+(txt?'<p>'+txt+'</p>':''):'';
+  if(tit)mj(D.fb);
+}
+function botao(txt,on,fn){D.go.textContent=txt;D.go.disabled=!on;D.go.onclick=fn}
+function resolve(ok){
+  if(st.fim)return;st.fim=true;st.ok=ok;
+  if(P.tipo!=='ver'&&P.tipo!=='deducao'){nq++;if(ok){nok++;seq++}else{seq=0;var ix=L.passos.indexOf(P);if(ix>=0&&errs.indexOf(ix)<0)errs.push(ix);if(!P._rev&&!L.simulado)fila.push(Object.assign({},P,{_rev:true}))}
+    if(P._de){var pq=por[P._de]||(por[P._de]=[0,0]);pq[1]++;if(ok)pq[0]++}}
+  if(P.guarda&&!caderno.some(function(f){return f.nome===P.guarda.nome})){caderno.push(P.guarda);D.cadn.textContent=caderno.length}
+  D.seq.innerHTML=seq>1?'<b>'+seq+'</b> seguidas':'';
+  if(P.tipo==='ver'||P.tipo==='deducao')return;
+  barra(ok?'ok':'bad',ok?(P.meta?'Achou.':'Isso.'):'Quase.',P.porque||'');
+  if(P.conta){var pn=D.stage.querySelector('.panel'),ct=el('div','conta '+(ok?'ok':'bad'),'<span>a conta</span>'+P.conta);pn.appendChild(ct);mj(ct);pn.scrollTop=pn.scrollHeight}
+  botao('Continuar',true,prox);desenha();
+}
+function checaMeta(){if(P.tipo==='meta'&&!st.fim&&P.meta(st))resolve(true)}
+function prox(){i++;mostra()}
+function mostra(){
+  cancelAnimationFrame(raf);
+  D.prog.style.width=(100*i/fila.length)+'%';
+  if(i>=fila.length)return fim();
+  salvaPos();
+  P=fila[i];var F=P.fig;
+  st={p:F&&F.ponto?F.ponto.slice():null,v:{},t:0,fim:false,ok:false,sel:null,n:1};
+  D.stage.innerHTML='';D.stage.className='stage'+(F?'':' solo');cv=null;D.read=null;barra('');
+  if(F){
+    var col=el('div','figcol'),box=el('div','figbox');box.style.setProperty('--asp',F.asp||1);
+    cv=el('canvas','fig'+(F.arrasta?' drag':''));box.appendChild(cv);col.appendChild(box);
+    if(F.leitura){D.read=el('div','read');col.appendChild(D.read)}
+    (F.controles||[]).forEach(function(k){
+      st.v[k.k]=k.v;var r=el('label','ctl','<span>'+k.rot+'</span>'),inp=el('input'),out=el('output');
+      inp.type='range';inp.min=k.min;inp.max=k.max;inp.step=k.passo||1;inp.value=k.v;
+      var sh=function(){out.textContent=fmt(+inp.value,k.d==null?0:k.d)+(k.un||'')};sh();
+      inp.oninput=function(){st.v[k.k]=+inp.value;sh();desenha();checaMeta()};
+      r.appendChild(inp);r.appendChild(out);col.appendChild(r)});
+    if(F.arrasta){var mv=function(e){if(e.type==='pointermove'&&!e.buttons&&e.pointerType==='mouse')return;
+        var b=cv.getBoundingClientRect(),J=F.jan||[-3,3,-3,3];
+        st.p=[Math.max(J[0],Math.min(J[1],J[0]+(e.clientX-b.left)/b.width*(J[1]-J[0]))),Math.max(J[2],Math.min(J[3],J[3]-(e.clientY-b.top)/b.height*(J[3]-J[2])))];
+        desenha();checaMeta()};
+      cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',mv)}
+    D.stage.appendChild(col);
+  }
+  var pn=el('div','panel');D.stage.appendChild(pn);
+  var rot=P.rot||{ver:'Observe',meta:'Mexa na figura',escolha:'Preveja',numero:'Calcule',deducao:'De onde vem'}[P.tipo];
+  pn.appendChild(el('div','kick',(P._rev?'Revisão · ':'')+rot));
+  if(P.dado)pn.appendChild(el('div','dado','<span>dado</span>'+P.dado));
+  pn.appendChild(el('div','fala',P.fala));
+  if(P.tipo==='escolha'){
+    var ops=el('div','ops'+(P.g2?' g2':''));
+    P.opcoes.forEach(function(o,n){var b=el('button','op','<span class="k">'+(n+1)+'</span><span>'+o+'</span>');b.type='button';
+      b.onclick=function(){if(st.fim)return;st.sel=n;[].forEach.call(ops.children,function(ch,j){ch.setAttribute('aria-pressed',j===n?'true':'false')});botao('Conferir',true,conf)};
+      ops.appendChild(b)});
+    var conf=function(){var ok=st.sel===P.certa;[].forEach.call(ops.children,function(ch,j){ch.disabled=true;if(j===P.certa)ch.classList.add('certa');else if(j===st.sel)ch.classList.add('errada')});resolve(ok)};
+    pn.appendChild(ops);botao('Conferir',false,conf);
+  }else if(P.tipo==='numero'){
+    var bx=el('div','num'),inp=el('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='?';inp.autocomplete='off';
+    bx.appendChild(inp);if(P.un)bx.appendChild(el('span',null,P.un));pn.appendChild(bx);
+    var cf=function(){var v=parseFloat(inp.value.replace(',','.').replace('−','-'));if(isNaN(v))return;inp.disabled=true;
+      var ok=Math.abs(v-P.resposta)<=(P.tol==null?.01:P.tol);if(!ok)P._txt=inp.value;resolve(ok);
+      if(!ok)D.fb.querySelector('h4').textContent='Quase. Resposta: '+fmt(P.resposta,P.d==null?(Number.isInteger(P.resposta)?0:2):P.d)+(P.un?' '+P.un:'')};
+    inp.oninput=function(){botao('Conferir',inp.value.trim()!=='',cf)};botao('Conferir',false,cf);
+    setTimeout(function(){inp.focus()},50);
+  }else if(P.tipo==='deducao'){
+    var dd=el('div','ded');pn.appendChild(dd);
+    var poe=function(){var l=P.linhas[st.n-1],ln=el('div','ln nova','<div class="eq">'+l.eq+'</div>'+(l.por?'<div class="por">'+l.por+'</div>':''));
+      [].forEach.call(dd.children,function(ch){ch.classList.remove('nova')});dd.appendChild(ln);mj(ln);pn.scrollTop=pn.scrollHeight;desenha();
+      if(st.n>=P.linhas.length){resolve(true);botao('Continuar',true,prox)}else botao('Próximo passo',true,function(){st.n++;poe()})};
+    poe();
+  }else if(P.tipo==='meta'){
+    botao('Continuar',false,prox);if(P.dica)barra('','',''),D.fb.innerHTML='<p style="color:var(--muted)">'+P.dica+'</p>';
+  }else{botao('Continuar',true,function(){resolve(true);prox()})}
+  mj(pn);
+  desenha();
+  if(F&&F.anima&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t0=performance.now();
+    var lp=function(now){st.t=(now-t0)/1000;desenha();raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)}
+}
+function fxHtml(){return caderno.map(function(f){return '<div class="fx"><div class="n">'+f.nome+'</div>'+f.tex+(f.nota?'<div class="nt">'+f.nota+'</div>':'')+'</div>'}).join('')||'<p style="color:var(--muted)">Vazio por enquanto. As fórmulas entram aqui conforme você as descobre.</p>'}
+function fimSim(){
+  var min=Math.max(1,Math.round((Date.now()-ini)/60000)),pct=nq?Math.round(100*nok/nq):0;
+  try{if(retoma){localStorage.removeItem(chave()+':pick');localStorage.setItem(chave(),JSON.stringify({ok:nok,q:nq,t:Date.now(),sim:1,por:por,min:min}))}}catch(e){}
+  var fracos=[],linhas=(L.grupos||[]).filter(function(g){return por[g[0]]}).map(function(g){var r=por[g[0]],f=r[0]/r[1]<.7;if(f)fracos.push(g[0]);
+    return '<div class="sr'+(f?' bad':'')+'"><span>'+g[0]+'</span><div class="pg"><i style="width:'+(100*r[0]/r[1])+'%"></i></div><b>'+r[0]+'/'+r[1]+'</b>'+(f?'<a href="'+g[1]+'">rever</a>':'<em>ok</em>')+'</div>'}).join('');
+  cv=null;D.stage.className='stage';barra('');
+  D.stage.innerHTML='<div class="fim"><div class="kick">Simulado concluído</div><h2>'+L.titulo+'</h2>'+
+    '<div class="pl"><div><b>'+nok+'/'+nq+'</b>acertos</div><div><b>'+pct+'%</b>aproveitamento</div><div><b>'+min+' min</b>tempo</div></div>'+
+    '<div class="simr">'+linhas+'</div><p class="simv">'+(fracos.length?'Rever antes da prova: <b>'+fracos.join(', ')+'</b>.':'Nada abaixo de 70%. Cada simulado sorteia questões novas, vale repetir.')+'</p>'+
+    '<p><a class="volta" href="../index.html">← Trilha com todas as lições</a></p></div>';
+  botao('Novo simulado',true,function(){location.href=location.pathname});
+}
+function fim(){
+  if(retoma){try{localStorage.removeItem(chave()+':pos')}catch(e){}}
+  try{if(location.hash!=='#fim'){var old=JSON.parse(localStorage.getItem(chave())||'null');
+    localStorage.setItem(chave(),JSON.stringify(soErros&&old?Object.assign(old,{err:errs,t:Date.now()}):{ok:nok,q:nq,t:Date.now(),err:errs}))}}catch(e){}
+  if(L.simulado)return fimSim();
+  cv=null;D.stage.className='stage';barra('');
+  D.stage.innerHTML='<div class="fim"><div class="kick">'+(soErros?'Treino de erros concluído'+(errs.length?' · ainda '+errs.length+' para rever':' · tudo certo agora'):'Lição concluída')+'</div><h2>'+L.titulo+'</h2>'+
+    '<div class="pl"><div><b>'+nok+'/'+nq+'</b>acertos de primeira</div><div><b>'+caderno.length+'</b>fórmulas no caderno</div></div>'+
+    '<div class="fxs">'+fxHtml()+'</div><p><a class="volta" href="../index.html">← Trilha com todas as lições</a></p></div>';
+  mj(D.stage);
+  if(L.proxima)botao('Próxima lição',true,function(){location.href=L.proxima});
+  else botao('Refazer',true,function(){location.reload()});
+}
+window.Licao=function(def){
+  L=def;fila=def.passos.slice();document.title=def.titulo;
+  var app=el('div','app');if(def.cor)app.style.setProperty('--cor','var(--'+def.cor+')');
+  app.innerHTML='<div class="top"><a class="ic" href="../index.html" title="Trilha" aria-label="Voltar para a trilha">⌂</a><button class="ic" id="bk" title="Voltar um passo" aria-label="Voltar um passo">←</button><div class="prog"><i></i></div>'+
+    '<div class="seq"></div><button class="cad" id="cd">Caderno <b>0</b></button></div><div class="stage"></div>'+
+    '<div class="bar"><div class="in"><div class="fb"></div><button class="go"></button></div></div><aside class="gav"></aside>';
+  document.body.appendChild(app);
+  D={stage:app.querySelector('.stage'),bar:app.querySelector('.bar'),fb:app.querySelector('.fb'),go:app.querySelector('.go'),
+     prog:app.querySelector('.prog i'),seq:app.querySelector('.seq'),cadn:app.querySelector('#cd b'),gav:app.querySelector('.gav')};
+  app.querySelector('#bk').onclick=function(){if(i>0){i--;mostra()}};
+  app.querySelector('#cd').onclick=function(){var on=D.gav.classList.toggle('on');if(on){D.gav.innerHTML='<h3>Caderno de fórmulas</h3>'+fxHtml();mj(D.gav)}};
+  D.stage.addEventListener('pointerdown',function(){D.gav.classList.remove('on')});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!D.go.disabled){e.preventDefault();D.go.click()}
+    else if(e.key==='Escape')D.gav.classList.remove('on')
+    else if(P&&P.tipo==='escolha'&&!st.fim&&/^[1-9]$/.test(e.key)){var b=D.stage.querySelectorAll('.op')[+e.key-1];if(b)b.click()}
+  });
+  tok();
+  ini=Date.now();if(!location.hash||location.hash==='#'){retoma=true;lePos()}
+  if(location.hash==='#erros'){try{var o=JSON.parse(localStorage.getItem(chave())||'null'),fe=((o&&o.err)||[]).map(function(x){return def.passos[x]}).filter(Boolean);if(fe.length){fila=fe;soErros=true}}catch(e){}}
+  var h=parseInt(location.hash.slice(1),10);if(h>0&&h<=fila.length)i=h-1;
+  if(location.hash==='#fim'){fila.forEach(function(q){if(q.guarda)caderno.push(q.guarda)});D.cadn.textContent=caderno.length;i=fila.length}
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){tok();desenha()});
+  window.addEventListener('resize',desenha);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(desenha);
+  mostra();
+  if(/^#\d+r$/.test(location.hash)&&P){if(P.tipo==='deducao'){var g=0;while(st.n<P.linhas.length&&g++<50)D.go.click()}else if(P.tipo!=='ver'){nq--;resolve(true)}}
+};
+})();
+
+</script>
+<script>
+window.__col=[];window.__real=window.Licao;window.Licao=function(d){window.__col.push(d)};
+(function(){
+// Sem05 · Lição 1 · Lei de Coulomb
+(function(){
+function sg(q){return (q>0?'+':(q<0?'−':''))+Math.abs(q)}
+// carga pontual: vermelho = positiva, azul = negativa
+function carga(g,x,y,q,rot){var c=g.c,cor=q>0?'bad':(q<0?'accent':'muted');
+  g.circ(x,y,13,cor,null,cor);
+  c.fillStyle=g.T.surface;c.font='700 18px "Space Grotesk",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(q>0?'+':(q<0?'−':'?'),g.X(x),g.Y(y)+1);c.textAlign='start';c.textBaseline='alphabetic';
+  if(rot)g.texto(x,y,rot,cor,14,-rot.length*3.8,-22)}
+// duas cargas num eixo. o.F: comprimento da seta de força (>0 repulsão, <0 atração, 0 nenhuma)
+function par(g,o){
+  var y=o.y||0,off=15/(g.X(1)-g.X(0));
+  g.linha([[o.x1,y-.5],[o.x2,y-.5]],'muted',1.5,[5,5]);
+  if(o.dist)g.texto((o.x1+o.x2)/2,y-.5,o.dist,'muted',14,-o.dist.length*3.8,20);
+  if(o.F){var L=Math.abs(o.F),s=o.F>0?-1:1,cor=o.cor||'ink';
+    g.seta(o.x1+s*off,y,o.x1+s*(off+L),y,cor,4);g.seta(o.x2-s*off,y,o.x2-s*(off+L),y,cor,4);
+    if(o.rf){g.texto(o.x1+s*(off+L/2),y,o.rf,cor,14,-o.rf.length*3.8,34);g.texto(o.x2-s*(off+L/2),y,o.rf,cor,14,-o.rf.length*3.8,34)}}
+  carga(g,o.x1,y,o.q1,o.r1);carga(g,o.x2,y,o.q2,o.r2);
+}
+var J2=[-3,3,-1.5,1.5];
+// tela 1 e 3: r = 0,3 m fixo, cargas em µC, F = 0,1·q1·q2 N
+function livre(g){var a=g.st.v.q1,b=g.st.v.q2,F=.1*a*b;
+  par(g,{x1:-1.5,x2:1.5,q1:a,q2:b,r1:'q₁ = '+sg(a)+' µC',r2:'q₂ = '+sg(b)+' µC',dist:'r = 0,3 m',F:.13*a*b,cor:F>0?'grad':'div'})}
+function leLivre(st){var a=st.v.q1,b=st.v.q2,p=a*b,F=Math.abs(.1*p);
+  if(!p)return[['força em 1','0 N'],['força em 2','0 N'],['tipo','sem força']];
+  return[['força em 1',fmt(F,1)+' N '+(p>0?'←':'→')],['força em 2',fmt(F,1)+' N '+(p>0?'→':'←')],['tipo',p>0?'repulsão':'atração']]}
+function ctlQ(a,b){return[{k:'q1',rot:'q₁',min:-3,max:3,passo:1,v:a,un:' µC'},{k:'q2',rot:'q₂',min:-3,max:3,passo:1,v:b,un:' µC'}]}
+// pirâmide do inverso do quadrado: a mesma influência cobre r × r quadrados
+function pir(g,r){
+  var c=g.c,k,i,j,O=[.4,0];
+  function quad(n,cor,w,gr){var x=2*n,h=.55*n,wx=.2*n,wy=.13*n;
+    var P=function(u,v){return[x+wx*u,h*v+wy*u]}; // u,v em [-1,1]
+    if(gr){c.globalAlpha=.3;c.fillStyle=g.T.accent;c.beginPath();
+      [[-1,1],[-1+2/n,1],[-1+2/n,1-2/n],[-1,1-2/n]].forEach(function(q,m){var p=P(q[0],q[1]);m?c.lineTo(g.X(p[0]),g.Y(p[1])):c.moveTo(g.X(p[0]),g.Y(p[1]))});
+      c.closePath();c.fill();c.globalAlpha=1}
+    g.linha([P(-1,-1),P(1,-1),P(1,1),P(-1,1),P(-1,-1)],cor,w);
+    if(gr)for(i=1;i<n;i++){var t=-1+2*i/n;g.linha([P(t,-1),P(t,1)],cor,1.2);g.linha([P(-1,t),P(1,t)],cor,1.2)}
+    return P}
+  var Pf=quad(r,'accent',2.5,true);
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(q){var p=Pf(q[0],q[1]);g.linha([O,p],'muted',1.2,[5,5])});
+  for(k=1;k<r;k++)quad(k,'muted',1.5,false);
+  carga(g,O[0],O[1],1,null);
+  g.texto(2*r,-.55*r-.13*r,'r = '+r+' m','accent',15,-24,22);
+  g.texto(2*r,.55*r+.13*r,r*r+(r>1?' quadrados':' quadrado'),'accent',15,-40,-10);
+}
+// tela do slider de distância: duas cargas de 2 µC, F = 36/r² mN
+function afasta(g){var r=g.st.v.r,F=36/(r*r);
+  g.linha([[0,-.5],[r,-.5]],'muted',1.5,[5,5]);g.texto(r/2,-.5,'r = '+fmt(r,1)+' m','muted',14,-30,20);
+  var off=15/(g.X(1)-g.X(0)),L=.75*F/36;
+  g.seta(-off,0,-off-L,0,'grad',4);g.seta(r+off,0,r+off+L,0,'grad',4);
+  g.texto(r,0,fmt(F,1)+' mN','grad',15,-22,-24);
+  carga(g,0,0,1,null);carga(g,r,0,1,null);
+  g.texto(0,0,'2 µC','bad',14,-16,34);g.texto(r,0,'2 µC','bad',14,-16,34);
+}
+
+Licao({
+titulo:'Lei de Coulomb',cor:'accent',proxima:'02-campo-superposicao.html',
+passos:[
+{tipo:'ver',
+ fala:'Duas cargas paradas. Troque os sinais e os valores. <small>Vermelho é positiva, azul é negativa. As setas são as forças.</small>',
+ fig:{jan:J2,asp:2,eixos:false,controles:ctlQ(2,1),extra:livre,leitura:leLivre}},
+
+{tipo:'escolha',
+ dado:'$q_1=+3\\ \\mu\\text{C}\\qquad q_2=+1\\ \\mu\\text{C}\\qquad r=0{,}3\\ \\text{m}$',
+ fala:'Qual das duas sente a força maior?',
+ fig:{jan:J2,asp:2,eixos:false,extra:function(g){
+   par(g,{x1:-1.5,x2:1.5,q1:3,q2:1,r1:'q₁ = +3 µC',r2:'q₂ = +1 µC',dist:'r = 0,3 m',F:g.st.fim?.39:0,cor:'grad',rf:'0,3 N'})}},
+ opcoes:['A de 1 µC, que é mais fraca','A de 3 µC, que é mais forte','As duas sentem a mesma força'],certa:2,
+ porque:'É ação e reação: a força que 1 faz em 2 tem o mesmo tamanho da que 2 faz em 1, com sentido oposto. O engano é achar que a carga maior "empurra mais".',
+ guarda:{nome:'Ação e reação',tex:'$$\\vec F_{21}=-\\vec F_{12}$$',nota:'Módulos iguais, $|\\vec F_{21}|=|\\vec F_{12}|$, mesmo com cargas diferentes.'}},
+
+{tipo:'meta',
+ dado:'$r=0{,}3\\ \\text{m}$ (fixo), cargas em $\\mu\\text{C}$',
+ fala:'Faça as cargas se <b>atraírem</b> com força de 0,6 N.',
+ fig:{jan:J2,asp:2,eixos:false,controles:ctlQ(1,1),extra:livre,leitura:leLivre},
+ meta:function(st){return st.v.q1*st.v.q2===-6},
+ porque:'Sinais opostos se atraem, sinais iguais se repelem. E a força seguiu o produto das cargas: $2\\times3=6$ deu 0,6 N.',
+ guarda:{nome:'Atração e repulsão',tex:'$$(+)(+)\\ \\text{ou}\\ (-)(-)\\ \\Rightarrow\\ \\text{repele}$$$$(+)(-)\\ \\Rightarrow\\ \\text{atrai}$$',nota:'A força fica sempre na reta que liga as duas cargas.'}},
+
+{tipo:'ver',rot:'De onde vem · 1',
+ fala:'A influência da carga se espalha como a luz de uma lâmpada. <small>Aumente a distância: a mesma influência cobre mais quadrados, e cada quadrado recebe menos.</small>',
+ fig:{jan:[0,9.6,-3.2,3.2],asp:1.5,eixos:false,controles:[{k:'r',rot:'distância',min:1,max:4,passo:1,v:1,un:' m'}],
+  extra:function(g){pir(g,g.st.v.r)},
+  leitura:function(st){var r=st.v.r;return[['quadrados cobertos',r+' × '+r+' = '+r*r],['cada quadrado recebe','1/'+r*r+' do total'],['área da esfera 4πr²',fmt(4*Math.PI*r*r,1)+' m²']]}}},
+
+{tipo:'meta',rot:'De onde vem · 2',
+ dado:'Duas cargas de $2\\ \\mu\\text{C}$. A $1$ m a força vale $36$ mN.',
+ fala:'Afaste as cargas até a força cair para 4 mN.',
+ fig:{jan:[-1,7,-1.4,1.4],asp:2.4,eixos:false,controles:[{k:'r',rot:'distância',min:1,max:6,passo:.5,v:1,d:1,un:' m'}],extra:afasta,
+  leitura:function(st){var r=st.v.r,F=36/(r*r);return[['força',fmt(F,1)+' mN'],['distância multiplicada por',fmt(r,1)],['força dividida por',fmt(r*r,2)]]}},
+ meta:function(st){return st.v.r===3},
+ porque:'Distância vezes 3, força dividida por 9. O divisor é sempre o quadrado do fator da distância.',
+ conta:'$$F(3\\ \\text{m})=\\frac{F(1\\ \\text{m})}{3^2}=\\frac{36}{9}=4\\ \\text{mN}$$'},
+
+{tipo:'deducao',rot:'De onde vem · 3',
+ dado:'Duas cargas de $2\\ \\mu\\text{C}$. A $1$ m a força vale $36$ mN.',
+ fala:'O que você fez com o slider, agora em símbolos.',
+ fig:{jan:[0,9.6,-3.2,3.2],asp:1.5,eixos:false,extra:function(g){pir(g,Math.min(4,g.st.n+1))}},
+ linhas:[
+  {eq:'$$F(2\\ \\text{m})=\\frac{36}{2^2}=9\\ \\text{mN}\\qquad F(3\\ \\text{m})=\\frac{36}{3^2}=4\\ \\text{mN}$$',por:'São os números do slider: dobrar a distância divide por 4, triplicar divide por 9.'},
+  {eq:'$$F\\ \\propto\\ \\frac{1}{4\\pi r^2}\\quad\\Rightarrow\\quad F\\ \\propto\\ \\frac{1}{r^2}$$',por:'A influência se reparte sobre a esfera de raio $r$, de área $4\\pi r^2$. Área cresce com $r^2$, então cada pedaço recebe $1/r^2$.'},
+  {eq:'$$F\\ \\propto\\ |q_1|\\cdot|q_2|$$',por:'Na primeira tela a força seguiu o produto: dobrar qualquer uma das cargas dobra a força.'},
+  {eq:'$$F=\\frac{K\\,|q_1|\\,|q_2|}{r^2}\\qquad K=9\\cdot10^{9}\\ \\frac{\\text{N}\\cdot\\text{m}^2}{\\text{C}^2}$$',por:'Juntando os dois. A constante eletrostática $K$ acerta as unidades para a força sair em newtons.'},
+  {eq:'$$F=\\frac{9\\cdot10^{9}\\cdot2\\cdot10^{-6}\\cdot2\\cdot10^{-6}}{1^2}=36\\cdot10^{-3}\\ \\text{N}$$',por:'Conferindo com o dado: duas cargas de $2\\ \\mu$C a 1 m dão mesmo 36 mN.'}],
+ guarda:{nome:'Lei de Coulomb',tex:'$$F=\\frac{K\\,|q_1|\\,|q_2|}{r^2}$$',nota:'$K=9\\cdot10^{9}$ N·m²/C². Cargas em C, distância em m, força em N. O $r^2$ vem da área da esfera, $4\\pi r^2$.'}},
+
+{tipo:'escolha',rot:'Dependência com a distância',
+ dado:'$F=\\dfrac{K\\,|q_1|\\,|q_2|}{r^2}$',
+ fala:'A distância cai pela <b>metade</b>. A força...',g2:true,
+ fig:{jan:J2,asp:2,eixos:false,extra:function(g){var f=g.st.fim;
+   par(g,{x1:-2,x2:2,y:.6,q1:1,q2:1,dist:'r',F:.2,cor:'grad',rf:'F'});
+   par(g,{x1:-1,x2:1,y:-.75,q1:1,q2:1,dist:'r/2',F:f?.8:0,cor:'grad',rf:'4F'})}},
+ opcoes:['dobra','quadruplica','cai à metade','cai a um quarto'],certa:1,
+ porque:'O $r$ está ao quadrado e embaixo: metade da distância, quatro vezes a força. "Dobra" é o engano de quem esquece o quadrado.',
+ conta:'$$F\'=\\frac{K|q_1||q_2|}{(r/2)^2}=\\frac{K|q_1||q_2|}{r^2/4}=4F$$'},
+
+{tipo:'escolha',rot:'Critério de dimensionamento',
+ dado:'$F=\\dfrac{K\\,|q_1|\\,|q_2|}{r^2}$',
+ fala:'Dobrei a distância. Para a força voltar ao valor original, multiplico $q_1$ por...',g2:true,
+ fig:{jan:J2,asp:2,eixos:false,extra:function(g){var f=g.st.fim;
+   par(g,{x1:-1,x2:1,y:.6,q1:1,q2:1,r1:'q₁',r2:'q₂',dist:'r',F:.5,cor:'grad',rf:'F'});
+   par(g,{x1:-2,x2:2,y:-.75,q1:1,q2:1,r1:f?'4q₁':'? · q₁',r2:'q₂',dist:'2r',F:f?.5:0,cor:'grad',rf:'F'})}},
+ opcoes:['2','4','8','16'],certa:1,
+ porque:'Dobrar $r$ divide a força por 4. Como a força é proporcional à carga, basta multiplicar uma carga por 4 para compensar.',
+ conta:'$$F\'=\\frac{K\\,(4|q_1|)\\,|q_2|}{(2r)^2}=\\frac{4}{4}\\cdot\\frac{K|q_1||q_2|}{r^2}=F$$',
+ guarda:{nome:'Escala da força',tex:'$$F\\propto\\frac{|q_1|\\,|q_2|}{r^2}$$',nota:'Carga $\\times n$: força $\\times n$. Distância $\\times n$: força $\\div n^2$.'}},
+
+{tipo:'numero',rot:'Critério de dimensionamento',
+ dado:'Duas cargas iguais, $q_1=q_2=1\\ \\mu\\text{C}$.$\\quad K=9\\cdot10^{9}$ N·m²/C²',
+ fala:'A que distância elas devem ficar para a força ser de 0,9 N? <small>Responda em centímetros.</small>',
+ fig:{jan:J2,asp:2,eixos:false,extra:function(g){par(g,{x1:-1.5,x2:1.5,q1:1,q2:1,r1:'1 µC',r2:'1 µC',dist:g.st.fim?'r = 10 cm':'r = ?',F:.5,cor:'grad',rf:'0,9 N'})}},
+ resposta:10,un:'cm',tol:.05,
+ porque:'Isole $r^2$ na Lei de Coulomb e tire a raiz só no fim.',
+ conta:'$$r^2=\\frac{K|q_1||q_2|}{F}=\\frac{9\\cdot10^{9}\\cdot10^{-6}\\cdot10^{-6}}{0{,}9}=\\frac{9\\cdot10^{-3}}{9\\cdot10^{-1}}=10^{-2}\\ \\text{m}^2$$$$r=\\sqrt{10^{-2}}=10^{-1}\\ \\text{m}=10\\ \\text{cm}$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 1 dos slides',
+ dado:'Carga de $+3{,}0\\ \\mu\\text{C}$ a $12$ cm de uma carga de $-1{,}5\\ \\mu\\text{C}$.',
+ fala:'A força eletrostática é atrativa ou repulsiva?',g2:true,
+ fig:{jan:J2,asp:2,eixos:false,extra:function(g){par(g,{x1:-1.5,x2:1.5,q1:3,q2:-1.5,r1:'+3,0 µC',r2:'−1,5 µC',dist:'12 cm',F:g.st.fim?-.6:0,cor:'div'})}},
+ opcoes:['Atrativa','Repulsiva'],certa:0,
+ porque:'Sinais opostos (+ e −): as cargas se atraem.'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 1 dos slides',
+ dado:'Carga de $+3{,}0\\ \\mu\\text{C}$ a $12$ cm de uma carga de $-1{,}5\\ \\mu\\text{C}$.',
+ fala:'Antes da conta, converta para o SI. Qual linha está certa?',
+ opcoes:['$r=0{,}12$ m e $|q_1|=3{,}0\\cdot10^{-6}$ C','$r=12$ m e $|q_1|=3{,}0\\cdot10^{-6}$ C','$r=0{,}12$ m e $|q_1|=3{,}0\\cdot10^{-9}$ C','$r=1{,}2$ m e $|q_1|=3{,}0\\cdot10^{-3}$ C'],certa:0,
+ porque:'Centi é $10^{-2}$ e micro é $10^{-6}$. Na fórmula entram os módulos, sem sinal.',
+ conta:'$$12\\ \\text{cm}=12\\cdot10^{-2}\\ \\text{m}=0{,}12\\ \\text{m}\\qquad 3{,}0\\ \\mu\\text{C}=3{,}0\\cdot10^{-6}\\ \\text{C}$$',
+ guarda:{nome:'Prefixos',tex:'$$\\mu=10^{-6}\\quad n=10^{-9}\\quad p=10^{-12}$$',nota:'Também: cm $=10^{-2}$ m e fm $=10^{-15}$ m. Converta tudo para o SI antes de usar $K$.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 1 dos slides',
+ dado:'$|q_1|=3{,}0\\cdot10^{-6}$ C$\\quad|q_2|=1{,}5\\cdot10^{-6}$ C$\\quad r=0{,}12$ m$\\quad K=9\\cdot10^{9}$ N·m²/C²',
+ fala:'Qual é o módulo da força?',g2:true,
+ fig:{jan:J2,asp:2,eixos:false,extra:function(g){par(g,{x1:-1.5,x2:1.5,q1:3,q2:-1.5,r1:'+3,0 µC',r2:'−1,5 µC',dist:'0,12 m',F:-.6,cor:'div',rf:g.st.fim?'2,8 N':'F = ?'})}},
+ opcoes:['$2{,}8$ N','$0{,}34$ N','$2{,}8\\cdot10^{-4}$ N','$-2{,}8$ N'],certa:0,
+ porque:'$0{,}34$ N esquece de elevar $r$ ao quadrado, $2{,}8\\cdot10^{-4}$ N usa $r$ em cm, e módulo nunca é negativo.',
+ conta:'$$F=\\frac{\\overbrace{9\\cdot10^{9}}^{K}\\cdot\\overbrace{3{,}0\\cdot10^{-6}}^{|q_1|}\\cdot\\overbrace{1{,}5\\cdot10^{-6}}^{|q_2|}}{\\underbrace{(0{,}12)^2}_{0{,}0144}}$$$$F=\\frac{40{,}5\\cdot10^{-3}}{1{,}44\\cdot10^{-2}}\\approx2{,}8\\ \\text{N}$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 2 dos slides',
+ dado:'Carga de $2$ nC e carga desconhecida a $0{,}5$ m. Força de $0{,}8$ N.$\\quad K=9\\cdot10^{9}$ N·m²/C²',
+ fala:'Qual é o módulo da carga desconhecida?',g2:true,
+ fig:{jan:J2,asp:2,eixos:false,extra:function(g){par(g,{x1:-1.5,x2:1.5,q1:1,q2:0,r1:'2 nC',r2:g.st.fim?'0,011 C':'|q₂| = ?',dist:'0,5 m',F:.5,cor:'ink',rf:'0,8 N'})}},
+ opcoes:['$0{,}011$ C','$0{,}022$ C','$90$ C','$1{,}1\\cdot10^{-11}$ C'],certa:0,
+ porque:'Isole $|q_2|$ antes de pôr números. $0{,}022$ C aparece quando o $r$ fica sem o quadrado. <small>O slide arredonda para $0{,}01$ C.</small>',
+ conta:'$$|q_2|=\\frac{F\\,r^2}{K\\,|q_1|}=\\frac{0{,}8\\cdot\\overbrace{(0{,}5)^2}^{0{,}25}}{\\underbrace{9\\cdot10^{9}\\cdot2\\cdot10^{-9}}_{18}}=\\frac{0{,}2}{18}\\approx0{,}011\\ \\text{C}$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 2 dos slides',
+ dado:'A carga conhecida vale $+2$ nC e a força entre as duas é <b>repulsiva</b>.',
+ fala:'Qual é o sinal da carga desconhecida?',g2:true,
+ fig:{jan:J2,asp:2,eixos:false,extra:function(g){par(g,{x1:-1.5,x2:1.5,q1:1,q2:g.st.fim?1:0,r1:'+2 nC',r2:g.st.fim?'positiva':'sinal?',dist:'0,5 m',F:.5,cor:'grad'})}},
+ opcoes:['Positiva','Negativa','Não dá para saber'],certa:0,
+ porque:'Repulsão exige sinais iguais. Como a carga conhecida é positiva, a outra também é.'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 2 dos slides',
+ dado:'$q_2=+0{,}0111$ C$\\qquad$carga elementar: $e=1{,}602\\cdot10^{-19}$ C',
+ fala:'Quantos elétrons essa carga tem em falta ou em excesso?',
+ opcoes:['$7\\cdot10^{16}$ elétrons em falta','$7\\cdot10^{16}$ elétrons em excesso','$1{,}8\\cdot10^{-21}$ elétrons em falta'],certa:0,
+ porque:'Carga positiva é falta de elétrons. Divida a carga total pela carga de um elétron (multiplicar dá o $1{,}8\\cdot10^{-21}$, que nem faz sentido como contagem).',
+ conta:'$$n=\\frac{|q_2|}{e}=\\frac{1{,}11\\cdot10^{-2}}{1{,}602\\cdot10^{-19}}\\approx0{,}69\\cdot10^{17}\\approx7\\cdot10^{16}$$',
+ guarda:{nome:'Carga elementar',tex:'$$e=1{,}602\\cdot10^{-19}\\ \\text{C}$$',nota:'Próton $+e$, elétron $-e$, nêutron sem carga. Toda carga é um múltiplo inteiro: $q=n\\,e$ (quantizada).'}},
+
+{tipo:'escolha',rot:'Autoestudo · carga quantizada e conservada',
+ dado:'$e=1{,}6\\cdot10^{-19}$ C',
+ fala:'Um bastão neutro é atritado e fica com carga de $+3{,}2\\cdot10^{-19}$ C. O que aconteceu?',
+ opcoes:['Perdeu 2 elétrons','Ganhou 2 prótons','Ganhou 2 elétrons','Criou carga positiva do nada'],certa:0,
+ porque:'Carga não é criada (é conservada): no atrito são elétrons que passam de um corpo para o outro. Perder elétrons deixa o corpo positivo.',
+ conta:'$$n=\\frac{q}{e}=\\frac{3{,}2\\cdot10^{-19}}{1{,}6\\cdot10^{-19}}=2\\ \\text{elétrons a menos}$$',
+ guarda:{nome:'Carga elétrica',tex:'$$q=\\pm\\,n\\,e$$',nota:'Quantizada e conservada. Corpo neutro tem o mesmo número de + e −. Ganha carga líquida por atrito, contato ou indução.'}},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$q_1=2\\ \\mu\\text{C}\\qquad q_2=5\\ \\mu\\text{C}\\qquad r=3\\ \\text{m}$',
+ fala:'Qual é o módulo da força entre elas? <small>Responda em milinewtons.</small>',
+ resposta:10,un:'mN',tol:.05,
+ porque:'Lei de Coulomb com tudo no SI, depois $10^{-3}$ N vira mN.',
+ conta:'$$F=\\frac{K|q_1||q_2|}{r^2}=\\frac{9\\cdot10^{9}\\cdot2\\cdot10^{-6}\\cdot5\\cdot10^{-6}}{3^2}$$$$F=\\frac{90\\cdot10^{-3}}{9}=10\\cdot10^{-3}\\ \\text{N}=10\\ \\text{mN}$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'Duas cargas se repelem com força de $18$ N.',
+ fala:'A distância entre elas triplica. Qual é a nova força?',
+ resposta:2,un:'N',tol:.01,
+ porque:'Distância vezes 3, força dividida por $3^2$.',
+ conta:'$$F\'=\\frac{F}{3^2}=\\frac{18}{9}=2\\ \\text{N}$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'$q_1=-2\\ \\mu\\text{C}\\qquad q_2=-4\\ \\mu\\text{C}$',
+ fala:'Como são as forças entre as duas?',
+ opcoes:['Repulsão, com módulos iguais','Atração, com módulos iguais','Repulsão, e a de $-4\\ \\mu$C sente o dobro','Repulsão, e a de $-2\\ \\mu$C sente o dobro'],certa:0,
+ porque:'Sinais iguais (dois negativos) se repelem. E ação e reação têm sempre o mesmo módulo: $\\vec F_{21}=-\\vec F_{12}$.'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'Qual destas é a Lei de Coulomb?',g2:true,
+ opcoes:['$F=\\dfrac{K\\,|q_1|\\,|q_2|}{r}$','$F=\\dfrac{K\\,|q_1|\\,|q_2|}{r^2}$','$F=\\dfrac{K\\,(|q_1|+|q_2|)}{r^2}$','$F=\\dfrac{|q_1|\\,|q_2|}{K\\,r^2}$'],certa:1,
+ porque:'Produto das cargas em cima, distância ao quadrado embaixo, $K=9\\cdot10^{9}$ N·m²/C² multiplicando.'}
+]});
+})();
+
+})();
+(function(){
+// Sem05 · Lição 2 · Campo elétrico e superposição
+// Unidades das figuras: posição em m, carga em nC, campo em N/C. Com K = 9·10⁹, E = 9·Q/r².
+(function(){
+function carga(g,x,y,q,rot,dx,dy){var c=g.c,cor=q>0?'bad':(q<0?'accent':'muted');
+  g.circ(x,y,13,cor,null,cor);
+  c.fillStyle=g.T.surface;c.font='700 18px "Space Grotesk",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(q>0?'+':(q<0?'−':'?'),g.X(x),g.Y(y)+1);c.textAlign='start';c.textBaseline='alphabetic';
+  if(rot)g.texto(x,y,rot,cor,14,dx==null?-rot.length*3.8:dx,dy==null?-22:dy)}
+// campo de carga pontual Q (nC) em (cx,cy). rmin limita o valor perto da carga.
+function Ept(Q,cx,cy,x,y,rmin){var dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy);if(r<1e-6)return[0,0];var rc=Math.max(r,rmin||.05),m=9*Q/(rc*rc);return[m*dx/r,m*dy/r]}
+function soma(a,b){return[a[0]+b[0],a[1]+b[1]]}
+function mod(a){return Math.hypot(a[0],a[1])}
+function par2(v){return '('+fmt(v[0],1)+' ; '+fmt(v[1],1)+')'}
+// seta de campo com comprimento limitado
+function vet(g,p,E,esc,cor,w,rot,max){var m=mod(E);if(m<1e-3)return;var k=Math.min(m,max||10)/m*esc,x=p[0]+E[0]*k,y=p[1]+E[1]*k;
+  g.seta(p[0],p[1],x,y,cor,w||4);if(rot)g.texto(x,y,rot,cor,15,E[0]>=0?8:-26,E[1]>=0?-8:18);return[x,y]}
+// paralelogramo: E1, E2 e a soma em p
+function parale(g,p,E1,E2,esc,max,so){
+  var a=vet(g,p,E1,esc,'grad',3.5,'E₁',max),b=vet(g,p,E2,esc,'rot',3.5,'E₂',max);
+  if(so===false||!a||!b)return;
+  var s=[a[0]+b[0]-p[0],a[1]+b[1]-p[1]];
+  g.linha([a,s],'muted',1.5,[5,5]);g.linha([b,s],'muted',1.5,[5,5]);
+  if(Math.hypot(s[0]-p[0],s[1]-p[1])>.04){g.seta(p[0],p[1],s[0],s[1],'ink',4.5);g.texto(s[0],s[1],'E','ink',16,8,-8)}
+}
+var Qa=4; // carga geradora das primeiras telas, na origem
+var fA=function(x,y){return Ept(Qa,0,0,x,y,.6)};
+// cenário da superposição: Q1 = +4 nC em (0,0), Q2 = −3 nC em (3,3)
+var S1=[4,0,0],S2=[-3,3,3],JS=[-1.5,5.5,-2.5,4.5];
+function campos(p,A,B){return[Ept(A[0],A[1],A[2],p[0],p[1]),Ept(B[0],B[1],B[2],p[0],p[1])]}
+function cenaS(g,p,so){var E=campos(p,S1,S2);
+  g.linha([[0,0],p],'muted',1,[3,5]);g.linha([[3,3],p],'muted',1,[3,5]);
+  parale(g,p,E[0],E[1],.25,8,so);
+  carga(g,0,0,1,'Q₁ = +4 nC',-30,34);carga(g,3,3,-1,'Q₂ = −3 nC');}
+// cenário do ponto de campo nulo: +4 nC em (0,0), +1 nC em (3,0)
+var Z1=[4,0,0],Z2=[1,3,0];
+// eixo x em cm da Atividade 4
+function eixo4(g){
+  g.seta(-48,0,97,0,'muted',1.5);g.texto(97,0,'x (cm)','muted',13,-44,-12);
+  [0,20,70].forEach(function(x){g.linha([[x,-2.5],[x,2.5]],'muted',1.5);g.texto(x,0,''+x,'muted',13,-8,36)});
+  carga(g,20,0,1,'q₁ = +21 nC',-40,-24);carga(g,70,0,-1,'q₂ = −84 nC',-40,-24);
+}
+var J4=[-50,100,-30,30];
+var dado4='$q_1=+21$ nC em $x=20$ cm<br>$q_2=-4q_1=-84$ nC em $x=70$ cm';
+
+Licao({
+titulo:'Campo elétrico e superposição',cor:'div',proxima:'03-potencial-gradiente.html',
+passos:[
+{tipo:'ver',
+ fala:'A carga $Q$ cria um campo elétrico em todo o espaço ao redor. <small>Arraste a carga de teste $q$: ela não toca em $Q$, sente o campo no ponto onde está.</small>',
+ fig:{f:fA,N:9,fColor:'muted',eixos:false,ponto:[1.2,1.6],arrasta:true,pCor:'div',
+  extra:function(g){var p=g.st.p,E=Ept(Qa,0,0,p[0],p[1],.3);
+    vet(g,p,E,.12,'div',4.5,'F',14);carga(g,0,0,1,'Q = +4 nC',-34,36);g.texto(p[0],p[1],'q = +1 nC','div',13,12,22)},
+  leitura:function(st){var r=Math.max(.3,mod(st.p));return[['distância r',fmt(r,2)+' m'],['força em q',fmt(36/(r*r),1)+' nN']]}}},
+
+{tipo:'ver',rot:'De onde vem · 1',
+ dado:'$Q=+4$ nC, ponto $P$ a $2$ m de $Q$',
+ fala:'Troque a carga de teste, sem sair do ponto $P$. <small>A força muda. A força por unidade de carga, não.</small>',
+ fig:{jan:[-1,4,-1.5,1.5],asp:5/3,eixos:false,controles:[{k:'q',rot:'carga de teste q',min:1,max:4,passo:1,v:1,un:' nC'}],
+  extra:function(g){var q=g.st.v.q;
+    g.linha([[0,-.5],[2,-.5]],'muted',1.5,[5,5]);g.texto(1,-.5,'r = 2 m','muted',14,-26,20);
+    g.seta(2.12,0,2.12+.045*9*q,0,'div',4.5);g.texto(2.12+.045*9*q,0,'F','div',16,8,6);
+    carga(g,0,0,1,'Q = +4 nC');g.ponto(2,0,'div');g.texto(2,0,'P','ink',15,-5,-16);g.texto(2,0,'q = '+q+' nC','div',13,-28,30)},
+  leitura:function(st){var q=st.v.q;return[['força F',9*q+' nN'],['F ÷ q',9*q+' ÷ '+q+' = 9 N/C']]}}},
+
+{tipo:'deducao',rot:'De onde vem · 2',
+ dado:'$Q=+4$ nC, ponto $P$ a $2$ m de $Q$',
+ fala:'Esse número que não muda tem nome.',
+ fig:{jan:[-1,4,-1.5,1.5],asp:5/3,eixos:false,extra:function(g){var n=g.st.n;
+    g.linha([[0,-.5],[2,-.5]],'muted',1.5,[5,5]);g.texto(1,-.5,'r = 2 m','muted',14,-26,20);
+    if(n>=2){g.seta(2.12,0,3.2,0,'div',4.5);g.texto(3.2,0,n>=4?'E = 9 N/C':'E','div',16,-20,-14)}
+    carga(g,0,0,1,'Q = +4 nC');g.ponto(2,0,'ink');g.texto(2,0,'P','ink',15,-5,-16)}},
+ linhas:[
+  {eq:'$$\\frac{F}{q}=\\frac{9\\ \\text{nN}}{1\\ \\text{nC}}=\\frac{18\\ \\text{nN}}{2\\ \\text{nC}}=\\frac{36\\ \\text{nN}}{4\\ \\text{nC}}=9\\ \\frac{\\text{N}}{\\text{C}}$$',por:'São as leituras do slider: a força dobra junto com a carga de teste, a razão fica igual.'},
+  {eq:'$$\\vec E=\\frac{\\vec F}{q}$$',por:'Campo elétrico: força por unidade de carga de teste. Pertence ao ponto, não à carga que você põe lá. Unidade N/C, que é o mesmo que V/m.'},
+  {eq:'$$E=\\frac{F}{q}=\\frac{1}{q}\\cdot\\frac{K\\,|Q|\\,q}{r^2}=\\frac{K\\,|Q|}{r^2}$$',por:'Lei de Coulomb no lugar de $F$: a carga de teste $q$ cancela. Sobra só a carga que cria o campo e a distância.'},
+  {eq:'$$E=\\frac{9\\cdot10^{9}\\cdot4\\cdot10^{-9}}{2^2}=\\frac{36}{4}=9\\ \\text{N/C}$$',por:'Confere com o 9 N/C da tela anterior.'}],
+ guarda:{nome:'Campo elétrico',tex:'$$\\vec E=\\frac{\\vec F}{q}$$',nota:'Força por unidade de carga de teste. Vetor. Unidade: N/C = V/m.'}},
+
+{tipo:'numero',
+ dado:'$Q=+4$ nC$\\qquad K=9\\cdot10^{9}$ N·m²/C²',
+ fala:'Qual é o módulo do campo a 3 m de $Q$?',
+ fig:{jan:[-1,4,-1.5,1.5],asp:5/3,eixos:false,extra:function(g){
+    g.linha([[0,-.5],[3,-.5]],'muted',1.5,[5,5]);g.texto(1.5,-.5,'r = 3 m','muted',14,-26,20);
+    g.seta(3.12,0,3.7,0,'div',4.5);g.texto(3.2,0,g.st.fim?'E = 4 N/C':'E = ?','div',15,-16,-16);
+    carga(g,0,0,1,'Q = +4 nC');g.ponto(3,0,'ink');g.texto(3,0,'P','ink',15,-5,26)}},
+ resposta:4,un:'N/C',tol:.01,
+ porque:'Mesmo $1/r^2$ da Lei de Coulomb: de 2 m para 3 m o campo caiu de 9 para 4 N/C.',
+ conta:'$$E=\\frac{K\\,|Q|}{r^2}=\\frac{9\\cdot10^{9}\\cdot4\\cdot10^{-9}}{3^2}=\\frac{36}{9}=4\\ \\text{N/C}$$',
+ guarda:{nome:'Campo de carga pontual',tex:'$$E=\\frac{K\\,|Q|}{r^2}$$',nota:'Vetor: $\\vec E=\\dfrac{KQ}{r^2}\\,\\hat r$. Aponta para fora da carga positiva e para dentro da negativa.'}},
+
+{tipo:'escolha',rot:'Linhas de campo',
+ fala:'As setas mostram o campo de duas cargas. Qual delas é a <b>negativa</b>?',g2:true,
+ fig:{jan:[-3,3,-3,3],eixos:false,N:11,fColor:'muted',
+  f:function(x,y){return soma(Ept(1,-1.5,0,x,y,.7),Ept(-1,1.5,0,x,y,.7))},
+  extra:function(g){var f=g.st.fim;carga(g,-1.5,0,f?1:0,'A',-5,-22);carga(g,1.5,0,f?-1:0,'B',-5,-22)}},
+ opcoes:['A','B'],certa:1,
+ porque:'As linhas de campo saem da carga positiva e terminam na negativa. As setas entram em B.',
+ guarda:{nome:'Linhas de campo',tex:'$$(+)\\ \\text{saem}\\qquad(-)\\ \\text{entram}$$',nota:'$\\vec E$ é tangente à linha em cada ponto. Linhas mais juntas: campo mais forte.'}},
+
+{tipo:'escolha',rot:'Força sobre carga de teste',
+ dado:'No ponto $P$ o campo $\\vec E$ aponta para a direita. Coloco em $P$ uma carga $q=-2$ nC.',
+ fala:'Para onde aponta a força sobre ela?',
+ fig:{jan:[-1,4,-1.5,1.5],asp:5/3,eixos:false,extra:function(g){
+    g.seta(2.14,0,3.3,0,'div',4.5);g.texto(3.3,0,'E','div',16,-4,-14);
+    if(g.st.fim){g.seta(1.86,0,.9,0,'ink',4.5);g.texto(.9,0,'F','ink',16,-4,-14)}
+    carga(g,0,0,1,'Q');carga(g,2,0,-1,'q = −2 nC',-30,36)}},
+ opcoes:['Para a direita, junto com $\\vec E$','Para a esquerda, contra $\\vec E$','Força nula'],certa:1,
+ porque:'$\\vec F=q\\vec E$ com $q$ negativo inverte o sentido. O campo não muda: ele é do ponto, não da carga de teste.',
+ guarda:{nome:'Força sobre carga de teste',tex:'$$\\vec F=q\\,\\vec E$$',nota:'$q&gt;0$: força no sentido de $\\vec E$. $q&lt;0$: sentido contrário.'}},
+
+{tipo:'numero',rot:'Força sobre carga de teste',
+ dado:'Num ponto, $E=200$ N/C. Coloco ali uma carga $q=3\\ \\mu$C.',
+ fala:'Qual o módulo da força sobre ela? <small>Responda em milinewtons.</small>',
+ resposta:.6,un:'mN',tol:.005,d:1,
+ porque:'Com o campo em mãos, a força sai por multiplicação. Não precisa saber quem criou o campo.',
+ conta:'$$F=|q|\\,E=3\\cdot10^{-6}\\cdot200=600\\cdot10^{-6}\\ \\text{N}=0{,}6\\cdot10^{-3}\\ \\text{N}=0{,}6\\ \\text{mN}$$'},
+
+{tipo:'ver',rot:'De onde vem · superposição 1',
+ dado:'$Q_1=+4$ nC em $(0\\,;\\,0)\\qquad Q_2=-3$ nC em $(3\\,;\\,3)$<br>Distâncias em m, campos em N/C',
+ fala:'Duas cargas, dois campos no mesmo ponto. <small>Arraste $P$: o campo total (preto) é a diagonal do paralelogramo de $\\vec E_1$ e $\\vec E_2$.</small>',
+ fig:{jan:JS,grade:true,ponto:[3,0],arrasta:true,pCor:'ink',
+  extra:function(g){cenaS(g,g.st.p)},
+  leitura:function(st){var E=campos(st.p,S1,S2),s=soma(E[0],E[1]);return[['E₁',par2(E[0])],['E₂',par2(E[1])],['soma',par2(s)],['|E|',fmt(mod(s),1)+' N/C']]}}},
+
+{tipo:'deducao',rot:'De onde vem · superposição 2',
+ dado:'$Q_1=+4$ nC em $(0\\,;\\,0)\\qquad Q_2=-3$ nC em $(3\\,;\\,3)$<br>Ponto $P=(3\\,;\\,0)$, distâncias em m',
+ fala:'A soma que a figura fez em $P$, agora no papel.',
+ fig:{jan:JS,grade:true,extra:function(g){cenaS(g,[3,0],g.st.n>=2);g.ponto(3,0,'ink');g.texto(3,0,'P','ink',15,-6,26)}},
+ linhas:[
+  {eq:'$$E_1=\\frac{9\\cdot4}{3^2}=4\\qquad E_2=\\frac{9\\cdot3}{3^2}=3\\quad\\text{N/C}$$',por:'Cada carga sozinha, a 3 m de $P$. São os módulos lidos na tela anterior.'},
+  {eq:'$$\\vec E_1=(4\\,;\\,0)\\qquad\\vec E_2=(0\\,;\\,3)$$',por:'$\\vec E_1$ foge da carga positiva (para a direita). $\\vec E_2$ vai para a carga negativa (para cima).'},
+  {eq:'$$\\vec E=\\vec E_1+\\vec E_2=(4+0\\,;\\,0+3)=(4\\,;\\,3)$$',por:'Superposição: cada carga cria o seu campo como se a outra não existisse. Somam-se os vetores, componente a componente.'},
+  {eq:'$$|\\vec E|=\\sqrt{4^2+3^2}=5\\ \\text{N/C}$$',por:'Não é $4+3=7$. Módulos só se somam direto quando os vetores têm a mesma direção e sentido.'}],
+ guarda:{nome:'Superposição',tex:'$$\\vec E=\\vec E_1+\\vec E_2+\\dots$$',nota:'Soma vetorial, componente a componente. Vale igual para forças: $\\vec F=\\vec F_1+\\vec F_2+\\dots$'}},
+
+{tipo:'meta',rot:'Teste a dedução',
+ dado:'$Q_1=+4$ nC em $x=0\\qquad Q_2=+1$ nC em $x=3$ m',
+ fala:'Duas cargas positivas. Arraste $P$ até o campo total zerar.',
+ fig:{jan:[-1.5,4.5,-3,3],grade:true,eixos:false,ponto:[1,1.5],arrasta:true,pCor:'ink',
+  extra:function(g){var p=g.st.p;if(Math.hypot(p[0]-2,p[1])<.15){p[0]=2;p[1]=0}
+    var E=campos(p,Z1,Z2);parale(g,p,E[0],E[1],.15,10);
+    carga(g,0,0,1,'+4 nC');carga(g,3,0,1,'+1 nC');
+    if(g.st.fim){g.texto(1,0,'2 m','muted',14,-12,24);g.texto(2.5,0,'1 m','muted',14,-12,24)}},
+  leitura:function(st){var E=campos(st.p,Z1,Z2),s=soma(E[0],E[1]);return[['E₁',par2(E[0])],['E₂',par2(E[1])],['|E| total',fmt(mod(s),1)+' N/C']]}},
+ meta:function(st){return Math.hypot(st.p[0]-2,st.p[1])<.15},
+ porque:'Entre cargas de mesmo sinal os campos são opostos. O empate fica mais perto da carga menor: a 2 m da de 4 nC e a 1 m da de 1 nC.',
+ conta:'$$E_1=\\frac{9\\cdot4}{2^2}=9\\ \\text{N/C}\\ (\\to)\\qquad E_2=\\frac{9\\cdot1}{1^2}=9\\ \\text{N/C}\\ (\\leftarrow)$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4a dos slides',
+ dado:'O campo de uma carga pontual vale $2{,}0$ N/C a $50$ cm dela.$\\quad K=9\\cdot10^{9}$ N·m²/C²',
+ fala:'Qual é o módulo dessa carga?',g2:true,
+ fig:{jan:[-1,4,-1.5,1.5],asp:5/3,eixos:false,extra:function(g){
+    g.linha([[0,-.5],[2.5,-.5]],'muted',1.5,[5,5]);g.texto(1.25,-.5,'r = 0,5 m','muted',14,-30,20);
+    g.seta(2.62,0,3.4,0,'div',4.5);g.texto(2.62,0,'E = 2,0 N/C','div',14,-10,-16);
+    carga(g,0,0,0,g.st.fim?'|q| = 56 pC':'|q| = ?');g.ponto(2.5,0,'ink')}},
+ opcoes:['$56$ pC','$110$ pC','$0{,}56\\ \\mu$C','$7{,}2\\cdot10^{10}$ C'],certa:0,
+ porque:'Isole $|q|$ em $E=K|q|/r^2$. $110$ pC esquece o quadrado do $r$, $0{,}56\\ \\mu$C usa $r$ em cm.',
+ conta:'$$|q|=\\frac{E\\,r^2}{K}=\\frac{2{,}0\\cdot\\overbrace{(0{,}5)^2}^{0{,}25}}{9\\cdot10^{9}}=\\frac{0{,}5}{9}\\cdot10^{-9}\\ \\text{C}$$$$|q|\\approx0{,}056\\cdot10^{-9}\\ \\text{C}=56\\cdot10^{-12}\\ \\text{C}=56\\ \\text{pC}$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4b dos slides',
+ dado:dado4,
+ fala:'Num ponto <b>entre</b> as duas cargas, os campos $\\vec E_1$ e $\\vec E_2$...',
+ fig:{jan:J4,asp:2.5,eixos:false,extra:function(g){eixo4(g);
+    if(g.st.fim){g.seta(45,7,58,7,'grad',3.5);g.texto(45,7,'E₁','grad',14,-6,-8);g.seta(45,-7,62,-7,'rot',3.5);g.texto(45,-7,'E₂','rot',14,-6,22)}
+    g.ponto(45,0,'ink')}},
+ opcoes:['apontam para o mesmo lado e se somam','apontam para lados opostos e podem se cancelar'],certa:0,
+ porque:'$\\vec E_1$ foge da carga positiva (direita) e $\\vec E_2$ vai para a negativa (direita também). Entre cargas de sinais opostos o campo nunca zera.'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4b dos slides',
+ dado:dado4,
+ fala:'Então o campo só pode zerar fora do intervalo. De que lado?',
+ fig:{jan:J4,asp:2.5,eixos:false,extra:function(g){eixo4(g);
+    if(g.st.fim){g.seta(-30,7,-42,7,'grad',3.5);g.texto(-42,7,'E₁','grad',14,-4,-8);g.seta(-30,-7,-18,-7,'rot',3.5);g.texto(-18,-7,'E₂','rot',14,-10,22);g.ponto(-30,0,'ink')}
+    else{g.texto(-30,0,'aqui?','muted',14,-18,-12);g.texto(88,0,'aqui?','muted',14,-18,-28)}}},
+ opcoes:['À esquerda de $q_1$, a carga mais fraca','À direita de $q_2$, a carga mais forte'],certa:0,
+ porque:'Para os módulos empatarem, o ponto tem de ficar mais perto da carga fraca e mais longe da forte. À direita de $q_2$ a carga forte está sempre mais perto e ganha.'},
+
+{tipo:'numero',rot:'Na prova · Atividade 4b dos slides',
+ dado:dado4+'<br>Ponto à esquerda de $q_1$: distância $d$ até $q_1$ e $d+0{,}50$ m até $q_2$.',
+ fala:'Em que $x$ o campo total é zero? <small>Responda em centímetros, com sinal.</small>',
+ fig:{jan:J4,asp:2.5,eixos:false,extra:function(g){eixo4(g);
+    if(g.st.fim){g.ponto(-30,0,'ok');g.texto(-30,0,'x = −30 cm','ok',14,-34,-14);g.linha([[-30,-12],[20,-12]],'muted',1.5,[5,5]);g.texto(-5,-12,'d = 50 cm','muted',13,-30,18)}}},
+ resposta:-30,un:'cm',tol:.5,
+ porque:'Iguale os módulos e tire a raiz dos dois lados. A outra raiz ($x\\approx36{,}7$ cm) cai entre as cargas, onde os campos se somam, e é descartada.',
+ conta:'$$\\frac{K|q_1|}{d^2}=\\frac{K\\cdot4|q_1|}{(d+0{,}50)^2}\\ \\Rightarrow\\ (d+0{,}50)^2=4d^2\\ \\Rightarrow\\ d+0{,}50=2d$$$$d=0{,}50\\ \\text{m}\\qquad x=0{,}20-0{,}50=-0{,}30\\ \\text{m}=-30\\ \\text{cm}$$'},
+
+{tipo:'numero',rot:'Na prova · força resultante (simulação da Atividade 3)',
+ dado:'Em $P$: $\\vec E_1=(4\\,;\\,0)$ e $\\vec E_2=(0\\,;\\,3)$ N/C. Coloco em $P$ uma carga de teste $q=2$ nC.',
+ fala:'Qual é o módulo da força resultante sobre ela? <small>Responda em nanonewtons.</small>',
+ fig:{jan:JS,grade:true,extra:function(g){cenaS(g,[3,0],g.st.fim);g.ponto(3,0,'ink');g.texto(3,0,'q = 2 nC','ink',14,-30,26)}},
+ resposta:10,un:'nN',tol:.05,
+ porque:'Some os campos como vetores e só depois multiplique por $q$. A resultante é a diagonal preta.',
+ conta:'$$\\vec E=(4\\,;\\,3)\\quad\\Rightarrow\\quad|\\vec E|=\\sqrt{16+9}=5\\ \\text{N/C}$$$$F=q\\,|\\vec E|=2\\cdot10^{-9}\\cdot5=10\\cdot10^{-9}\\ \\text{N}=10\\ \\text{nN}$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$Q=2$ nC$\\qquad r=3$ m$\\qquad K=9\\cdot10^{9}$ N·m²/C²',
+ fala:'Qual o módulo do campo elétrico nesse ponto?',
+ resposta:2,un:'N/C',tol:.01,
+ porque:'Campo de carga pontual: $K|Q|$ sobre $r^2$.',
+ conta:'$$E=\\frac{K|Q|}{r^2}=\\frac{9\\cdot10^{9}\\cdot2\\cdot10^{-9}}{3^2}=\\frac{18}{9}=2\\ \\text{N/C}$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'Carga $+Q$ à esquerda, carga $-Q$ à direita. No ponto médio, cada uma sozinha cria um campo de módulo $E_0$.',
+ fala:'Qual é o campo total no ponto médio?',
+ opcoes:['Zero, os dois se cancelam','$2E_0$, apontando para a carga negativa','$2E_0$, apontando para a carga positiva','$E_0$'],certa:1,
+ porque:'O campo da positiva foge dela (para a direita) e o da negativa vai até ela (para a direita também). Mesmo sentido: somam. Cancelar aconteceria com duas cargas iguais de mesmo sinal.',
+ conta:'$$\\vec E=(E_0\\,;\\,0)+(E_0\\,;\\,0)=(2E_0\\,;\\,0)$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$\\vec E_1=(6\\,;\\,0)$ N/C$\\qquad\\vec E_2=(0\\,;\\,-8)$ N/C',
+ fala:'Qual é o módulo do campo total?',
+ resposta:10,un:'N/C',tol:.01,
+ porque:'Soma componente a componente, depois Pitágoras. Somar os módulos direto (14) está errado.',
+ conta:'$$\\vec E=(6\\,;\\,-8)\\qquad|\\vec E|=\\sqrt{6^2+(-8)^2}=\\sqrt{100}=10\\ \\text{N/C}$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'Qual frase sobre o campo elétrico está certa?',
+ opcoes:['É a força por unidade de carga de teste, em N/C (ou V/m)','É a força vezes a carga de teste, em N·C','Seu valor num ponto depende da carga de teste usada','É um escalar, como o potencial'],certa:0,
+ porque:'$\\vec E=\\vec F/q$: dividir pela carga de teste é justamente o que a tira da conta. E é vetor, soma-se por componentes.'}
+]});
+})();
+
+})();
+(function(){
+// Sem05 · Lição 3 · Potencial elétrico e gradiente
+// Unidades das figuras: posição em m, carga em nC, potencial em V. Com K = 9·10⁹, V = 9·Q/r e E = 9·Q/r².
+(function(){
+function carga(g,x,y,q,rot,dx,dy){var c=g.c,cor=q>0?'bad':(q<0?'accent':'muted');
+  g.circ(x,y,13,cor,null,cor);
+  c.fillStyle=g.T.surface;c.font='700 18px "Space Grotesk",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(q>0?'+':(q<0?'−':'?'),g.X(x),g.Y(y)+1);c.textAlign='start';c.textBaseline='alphabetic';
+  if(rot)g.texto(x,y,rot,cor,14,dx==null?-rot.length*3.8:dx,dy==null?-22:dy)}
+function Vpt(Q,cx,cy,x,y,rmin){return 9*Q/Math.max(Math.hypot(x-cx,y-cy),rmin||.05)}
+function Ept(Q,cx,cy,x,y,rmin){var dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy);if(r<1e-6)return[0,0];var rc=Math.max(r,rmin||.05),m=9*Q/(rc*rc);return[m*dx/r,m*dy/r]}
+// morro: Q = +4 nC na origem, limitado perto da carga para o mapa de cor não saturar
+var morro=function(x,y){return Vpt(4,0,0,x,y,.6)};
+var Vm=function(p){return 36/Math.max(.3,Math.hypot(p[0],p[1]))};
+// dipolo: +4 nC em (−1,5; 0) e −4 nC em (1,5; 0)
+var dip=function(x,y){return Vpt(4,-1.5,0,x,y,.6)+Vpt(-4,1.5,0,x,y,.6)};
+var Edip=function(x,y,rm){var a=Ept(4,-1.5,0,x,y,rm||.6),b=Ept(-4,1.5,0,x,y,rm||.6);return[a[0]+b[0],a[1]+b[1]]};
+// campo uniforme: V = 60 − 200x
+var rampa=function(x){return 60-200*x};
+// eixos de gráfico: origem em (0,0), até (xm,ym)
+function eixosG(g,xm,ym,rx,ry,tx,ty){
+  g.seta(0,0,xm,0,'muted',1.5);g.seta(0,0,0,ym,'muted',1.5);
+  g.texto(xm,0,rx,'muted',13,-34,36);g.texto(0,ym,ry,'muted',13,10,8);
+  tx.forEach(function(x){g.linha([[x,0],[x,-ym*.02]],'muted',1.5);g.texto(x,0,''+x,'muted',12,-4,18)});
+  ty.forEach(function(y){g.linha([[0,y],[-xm*.015,y]],'muted',1.5);g.texto(0,y,''+y,'muted',12,-26,4)});
+}
+// área sob E(r) = 36/r², de r até a borda
+function areaE(g,r){var c=g.c,x,n=120,xm=6.9;
+  c.globalAlpha=.28;c.fillStyle=g.T.grad;c.beginPath();c.moveTo(g.X(r),g.Y(0));
+  for(x=0;x<=n;x++){var xx=r+(xm-r)*x/n;c.lineTo(g.X(xx),g.Y(36/(xx*xx)))}
+  c.lineTo(g.X(xm),g.Y(0));c.closePath();c.fill();c.globalAlpha=1;
+  eixosG(g,7,40,'r (m)','E (N/C)',[1,2,3,4,5,6],[9,18,36]);
+  g.curva(function(x){return 36/(x*x)},'ink',2.5,.95,6.9);
+  g.linha([[r,0],[r,36/(r*r)]],'grad',2,[5,4]);g.ponto(r,36/(r*r),'grad');
+  g.texto(r,36/(r*r),'P','grad',15,10,-8);
+  g.texto(3.3,24,'área pintada = V em P','grad',15,0,0);
+  g.texto(6.9,0,'→ ∞','muted',13,-22,20);
+}
+function numArea(r){var s=0,a=r,b,k;for(k=0;k<4000;k++){b=a*1.003;s+=36/(a*b)*(b-a);a=b}return s+36/a}
+// corte V(x) = 36/x com secante
+function corte(g,dx){
+  eixosG(g,6,42,'x (m)','V (V)',[1,2,3,4,5],[12,18,36]);
+  g.curva(function(x){return 36/x},'ink',2.5,.87,5.9);
+  var x1=2+dx,m=(36/x1-18)/dx;
+  g.linha([[.8,18+m*(.8-2)],[4.6,18+m*(4.6-2)]],'grad',2.5);
+  g.linha([[2,18],[x1,18],[x1,36/x1]],'muted',1.5,[4,4]);
+  g.texto(2+dx/2,18,'Δx','muted',13,-8,-8);g.texto(x1,(18+36/x1)/2,'ΔV','muted',13,8,4);
+  g.ponto(2,18,'ink');g.ponto(x1,36/x1,'grad');
+}
+var dadoA9='$V(x,y,z)=5x^2y-2yz^3+7z\\qquad\\vec E=-\\nabla V$';
+
+Licao({
+titulo:'Potencial elétrico e gradiente',cor:'grad',proxima:'04-energia-trabalho.html',
+passos:[
+{tipo:'ver',
+ fala:'O potencial elétrico $V$ de uma carga positiva é um morro visto de cima. <small>Cor forte é $V$ alto. Cada linha liga pontos de mesmo potencial: é uma equipotencial.</small>',
+ fig:{s:morro,levels:8,eixos:false,ponto:[2,0],arrasta:true,
+  extra:function(g){carga(g,0,0,1,'Q = +4 nC',-34,36)},
+  leitura:function(st){var r=Math.max(.3,Math.hypot(st.p[0],st.p[1]));return[['distância r',fmt(r,2)+' m'],['potencial V',fmt(36/r,1)+' V']]}}},
+
+{tipo:'escolha',
+ fala:'Solto uma carga de teste <b>positiva</b> em $P$, parada. Para onde ela vai?',g2:true,
+ fig:{s:morro,levels:8,eixos:false,extra:function(g){var f=g.st.fim,P=[1.2,.9],u=[.8,.6];
+   [['A',u[0],u[1]],['B',-u[0],-u[1]],['C',-u[1],u[0]]].forEach(function(k){var ok=k[0]==='A',cor=f?(ok?'ok':'muted'):'accent';
+     g.seta(P[0],P[1],P[0]+k[1]*1.05,P[1]+k[2]*1.05,cor,3.5);g.texto(P[0]+k[1]*1.05,P[1]+k[2]*1.05,k[0],cor,18,k[1]*16-5,-k[2]*16+6)});
+   carga(g,0,0,1,'Q',-5,34);g.ponto(P[0],P[1],'ink');g.texto(P[0],P[1],'P','ink',15,10,20)}},
+ opcoes:['A','B','C','Fica parada'],certa:0,
+ porque:'Positiva repele positiva: ela foge de $Q$. No mapa, isso é descer o morro de potencial pela ladeira mais íngreme, como a bola da semana 4.'},
+
+{tipo:'ver',rot:'De onde vem · 1',
+ dado:'$Q=+4$ nC, ponto $P$ a $2$ m de $Q$',
+ fala:'Trazer a carga de teste de muito longe até $P$ custa energia: é a energia potencial $U$. <small>Troque a carga de teste.</small>',
+ fig:{s:morro,levels:8,eixos:false,controles:[{k:'q',rot:'carga de teste q',min:1,max:4,passo:1,v:1,un:' nC'}],
+  extra:function(g){var q=g.st.v.q;g.linha([[3,0],[2.3,0]],'ink',2,[6,5]);g.seta(2.6,0,2.2,0,'ink',3);
+    carga(g,0,0,1,'Q = +4 nC',-34,36);g.ponto(2,0,'ink');g.texto(2,0,'P','ink',15,-5,-16);g.texto(2,0,'q = '+q+' nC','ink',13,-20,30)},
+  leitura:function(st){var q=st.v.q;return[['energia U',18*q+' nJ'],['U ÷ q',18*q+' ÷ '+q+' = 18 J/C']]}}},
+
+{tipo:'deducao',rot:'De onde vem · 2',
+ dado:'$Q=+4$ nC, ponto $P$ a $2$ m de $Q$',
+ fala:'De novo um número que não depende da carga de teste.',
+ fig:{s:morro,levels:8,eixos:false,extra:function(g){
+    carga(g,0,0,1,'Q = +4 nC',-34,36);g.ponto(2,0,'ink');g.texto(2,0,'P','ink',15,-5,-16);
+    if(g.st.n>=2)g.texto(2,0,'V = 18 V','ink',15,-20,30)}},
+ linhas:[
+  {eq:'$$\\frac{U}{q}=\\frac{18\\ \\text{nJ}}{1\\ \\text{nC}}=\\frac{36\\ \\text{nJ}}{2\\ \\text{nC}}=\\frac{72\\ \\text{nJ}}{4\\ \\text{nC}}=18\\ \\frac{\\text{J}}{\\text{C}}$$',por:'São as leituras do slider: a energia dobra junto com a carga de teste, a razão fica igual.'},
+  {eq:'$$V=\\frac{U}{q}$$',por:'Potencial elétrico: energia potencial por unidade de carga. É do ponto, como o campo. Mas é escalar: um número, sem direção.'},
+  {eq:'$$1\\ \\text{V}=1\\ \\frac{\\text{J}}{\\text{C}}$$',por:'A unidade ganha nome: volt.'},
+  {eq:'$$U=q\\,V$$',por:'De volta: a energia de qualquer carga colocada ali. Aqui, $2\\ \\text{nC}\\cdot18\\ \\text{V}=36$ nJ.'}],
+ guarda:{nome:'Potencial elétrico',tex:'$$V=\\frac{U}{q}$$',nota:'Energia potencial por unidade de carga. Escalar. $1$ V $=1$ J/C.'}},
+
+{tipo:'ver',rot:'De onde vem · 3',
+ dado:'$Q=+4$ nC$\\quad\\Rightarrow\\quad E(r)=\\dfrac{KQ}{r^2}=\\dfrac{36}{r^2}$ N/C',
+ fala:'Solta em $P$, a carga de teste é empurrada pelo campo até o infinito. <small>A área sob a curva de $E$ é o trabalho por unidade de carga nesse trajeto: é o potencial em $P$. Mude $r$.</small>',
+ fig:{jan:[-.9,7.3,-6,43],asp:1.3,eixos:false,controles:[{k:'r',rot:'distância r de P',min:1,max:6,passo:.5,v:2,d:1,un:' m'}],
+  extra:function(g){areaE(g,g.st.v.r)},
+  leitura:function(st){var r=st.v.r;return[['campo em P',fmt(36/(r*r),1)+' N/C'],['área de r até ∞',fmt(numArea(r),1)+' V'],['36 ÷ r',fmt(36/r,1)]]}}},
+
+{tipo:'deducao',rot:'De onde vem · 4',
+ dado:'$Q=+4$ nC$\\quad\\Rightarrow\\quad E(r)=\\dfrac{KQ}{r^2}=\\dfrac{36}{r^2}$ N/C',
+ fala:'A área que você mediu é uma integral.',
+ fig:{jan:[-.9,7.3,-6,43],asp:1.3,eixos:false,extra:function(g){areaE(g,2)}},
+ linhas:[
+  {eq:'$$V(2\\ \\text{m})=\\text{área de }2\\text{ até }\\infty=18\\ \\text{V}=\\frac{36}{2}$$',por:'Leitura da tela anterior: a área sempre deu $36\\div r$.'},
+  {eq:'$$V(r)=-\\int_{\\infty}^{r}\\vec E\\cdot d\\vec l=\\int_{r}^{\\infty}\\frac{KQ}{{r\'}^2}\\,dr\'$$',por:'Área é integral. A definição usa $V_\\infty=0$ e um sinal de menos, que some ao inverter os limites.'},
+  {eq:'$$V(r)=KQ\\left[-\\frac{1}{r\'}\\right]_{r}^{\\infty}=KQ\\left(0+\\frac{1}{r}\\right)$$',por:'A primitiva de $1/{r\'}^2$ é $-1/r\'$, e no infinito ela vale zero.'},
+  {eq:'$$V(r)=\\frac{KQ}{r}$$',por:'Entra o sinal de $Q$: carga negativa cria potencial negativo, um poço em vez de um morro. Confere: $9\\cdot10^{9}\\cdot4\\cdot10^{-9}\\div2=18$ V.'}],
+ guarda:{nome:'Potencial de carga pontual',tex:'$$V=\\frac{KQ}{r}$$',nota:'Com o sinal de $Q$. Zero no infinito. Cai com $1/r$, enquanto o campo cai com $1/r^2$.'}},
+
+{tipo:'escolha',
+ dado:'$V=\\dfrac{KQ}{r}\\qquad E=\\dfrac{K|Q|}{r^2}$',
+ fala:'A distância até a carga dobra. O que acontece com $V$ e com $E$?',
+ fig:{s:morro,levels:8,eixos:false,extra:function(g){var f=g.st.fim;
+    carga(g,0,0,1,'Q = +4 nC',-34,36);g.ponto(1,0,'ink');g.ponto(2,0,'ink');
+    g.texto(1,0,f?'36 V, 36 N/C':'r = 1 m','ink',13,-30,-14);g.texto(2,0,f?'18 V, 9 N/C':'r = 2 m','ink',13,-6,26)}},
+ opcoes:['$V$ cai à metade, $E$ cai a um quarto','Os dois caem à metade','Os dois caem a um quarto','$V$ cai a um quarto, $E$ cai à metade'],certa:0,
+ porque:'$V$ tem $r$ embaixo, $E$ tem $r^2$. Trocar um pelo outro é o engano mais comum deste assunto.',
+ conta:'$$V:\\ \\frac{36}{1}=36\\ \\to\\ \\frac{36}{2}=18\\ \\text{V}$$$$E:\\ \\frac{36}{1^2}=36\\ \\to\\ \\frac{36}{2^2}=9\\ \\text{N/C}$$'},
+
+{tipo:'meta',rot:'De onde vem · o sinal de menos 1',
+ dado:'Corte do morro ao longo de $x$: $V(x)=\\dfrac{36}{x}$ V<br>Campo em $x=2$ m: $E_x=\\dfrac{36}{2^2}=+9$ N/C',
+ fala:'Encolha o passo $\\Delta x$ até a inclinação da reta parar de mudar.',
+ fig:{jan:[-.8,6.3,-6,45],asp:1.3,eixos:false,controles:[{k:'dx',rot:'passo Δx',min:.05,max:1,passo:.05,v:1,d:2,un:' m'}],
+  extra:function(g){corte(g,g.st.v.dx)},
+  leitura:function(st){var dx=st.v.dx,v=36/(2+dx);return[['V(2)','18,0 V'],['V(2 + Δx)',fmt(v,1)+' V'],['inclinação ΔV ÷ Δx',fmt((v-18)/dx,1)+' V/m'],['campo E em x = 2','+9,0 N/C']]}},
+ meta:function(st){return st.v.dx<=.1},
+ porque:'A inclinação do morro tende a $-9$ V/m e o campo vale $+9$ N/C. Mesmo número, sinal trocado.',
+ conta:'$$\\frac{dV}{dx}=\\frac{d}{dx}\\left(\\frac{36}{x}\\right)=-\\frac{36}{x^2}\\ \\xrightarrow{x=2}\\ -9\\ \\text{V/m}$$'},
+
+{tipo:'deducao',rot:'De onde vem · o sinal de menos 2',
+ dado:'Em $x=2$ m:<br>inclinação $\\dfrac{\\partial V}{\\partial x}=-9$ V/m$\\qquad$ campo $E_x=+9$ N/C',
+ fala:'O campo é a inclinação do potencial, com o sinal trocado.',
+ fig:{s:morro,levels:8,eixos:false,extra:function(g){var n=g.st.n;
+    g.seta(2.12,0,2.85,0,'ink',4.5);g.texto(2.2,0,n>=3?'E = −∇V':'E','ink',15,0,-14);
+    if(n>=3){g.seta(1.88,0,1.05,0,'grad',4.5);g.texto(1.05,0,'∇V','grad',15,-4,-14)}
+    carga(g,0,0,1,'Q',-5,34);g.ponto(2,0,'ink');g.texto(2,0,'P','ink',15,-5,26)}},
+ linhas:[
+  {eq:'$$E_x=+9\\qquad\\frac{\\partial V}{\\partial x}=-9\\qquad\\Rightarrow\\qquad E_x=-\\frac{\\partial V}{\\partial x}$$',por:'O que a tela anterior mostrou em $x=2$ m.'},
+  {eq:'$$E_x=-\\frac{\\partial V}{\\partial x}\\qquad E_y=-\\frac{\\partial V}{\\partial y}\\qquad E_z=-\\frac{\\partial V}{\\partial z}$$',por:'O mesmo raciocínio vale em cada direção.'},
+  {eq:'$$\\vec E=-\\nabla V$$',por:'$\\nabla V$ aponta para onde $V$ sobe mais rápido (semana 4). A carga positiva é empurrada para onde $V$ cai. Sentidos opostos: daí o sinal de menos.'},
+  {eq:'$$-\\frac{d}{dr}\\left(\\frac{KQ}{r}\\right)=\\frac{KQ}{r^2}$$',por:'Teste com a carga pontual: derivar o potencial e trocar o sinal devolve o campo da lição anterior.'}],
+ guarda:{nome:'Campo a partir do potencial',tex:'$$\\vec E=-\\nabla V$$',nota:'$E_x=-\\partial V/\\partial x$, e igual em $y$ e $z$. O campo aponta para onde o potencial cai mais rápido.'}},
+
+{tipo:'meta',rot:'Teste a dedução',
+ dado:'Dipolo: $+4$ nC à esquerda (morro) e $-4$ nC à direita (poço)',
+ fala:'Arraste $P$ até um ponto onde $V=0$.',
+ fig:{s:dip,levels:8,f:function(x,y){return Edip(x,y)},N:11,fColor:'muted',eixos:false,ponto:[-1.6,1.6],arrasta:true,pCor:'ink',
+  extra:function(g){var p=g.st.p;if(Math.abs(p[0])<.08)p[0]=0;
+    var E=Edip(p[0],p[1],.3),m=Math.hypot(E[0],E[1]),k=Math.min(m,40)/m*.03;
+    g.nivel(dip(p[0],p[1]),'ink',2.5);
+    if(m>1e-3){g.seta(p[0],p[1],p[0]+E[0]*k,p[1]+E[1]*k,'ink',4.5);g.texto(p[0]+E[0]*k,p[1]+E[1]*k,'E','ink',16,8,-8)}
+    carga(g,-1.5,0,1,'+4 nC');carga(g,1.5,0,-1,'−4 nC')},
+  leitura:function(st){var p=st.p,E=Edip(p[0],p[1],.3);return[['V em P',fmt(Vpt(4,-1.5,0,p[0],p[1],.3)+Vpt(-4,1.5,0,p[0],p[1],.3),1)+' V'],['|E| em P',fmt(Math.hypot(E[0],E[1]),1)+' N/C']]}},
+ meta:function(st){return Math.abs(st.p[0])<.08},
+ porque:'No meio do caminho o $+$ e o $-$ se cancelam, mas o campo ali não é zero. $V=0$ não quer dizer $E=0$: o campo é a inclinação, não a altura. E a seta sempre cruza a equipotencial em ângulo reto.'},
+
+{tipo:'escolha',rot:'Equipotencial',
+ dado:'Numa equipotencial, $V$ tem o mesmo valor em todos os pontos.',
+ fala:'Num passo ao longo dela, quanto vale a componente de $\\vec E$ na direção do passo?',
+ fig:{s:morro,levels:8,eixos:false,extra:function(g){var P=[1.2,1.6];
+    g.nivel(18,'ink',2.5);g.seta(P[0],P[1],P[0]+.8*.9,P[1]-.6*.9,'accent',4);g.texto(P[0]+.72,P[1]-.54,'passo','accent',14,8,10);
+    if(g.st.fim){g.seta(P[0],P[1],P[0]+.6*.9,P[1]+.8*.9,'ink',4.5);g.texto(P[0]+.54,P[1]+.72,'E','ink',16,8,-6)}
+    carga(g,0,0,1,'Q',-5,34);g.ponto(P[0],P[1],'ink');g.texto(P[0],P[1],'P','ink',15,-22,6);g.texto(-1.9,-.6,'V = 18 V','ink',13,-30,0)}},
+ opcoes:['Zero','O módulo inteiro de $\\vec E$','Depende do sentido do passo'],certa:0,
+ porque:'Se $V$ não muda ao longo do passo, a derivada nessa direção é zero, e $\\vec E$ não tem componente ali. Sobra só a direção perpendicular, igual a $\\nabla f$ e curva de nível.',
+ guarda:{nome:'Equipotencial',tex:'$$\\vec E\\perp\\text{equipotencial}$$',nota:'Mesmo $V$ em todos os pontos. Equipotenciais apertadas: campo forte. $V=0$ não implica $E=0$.'}},
+
+{tipo:'numero',rot:'Diferença de potencial no espaço',
+ dado:'Campo uniforme na direção $x$.<br>$V=60$ V em $x=0\\qquad V=20$ V em $x=0{,}2$ m',
+ fala:'Qual é o módulo do campo? <small>Em V/m.</small>',
+ fig:{jan:[-.06,.26,-.16,.16],s:function(x){return rampa(x)},levels:7,eixos:false,extra:function(g){
+    g.linha([[0,-.16],[0,.16]],'ink',2.5);g.linha([[.2,-.16],[.2,.16]],'ink',2.5);
+    g.texto(0,.13,'60 V','ink',15,-48,0);g.texto(.2,.13,'20 V','ink',15,8,0);
+    g.linha([[0,-.12],[.2,-.12]],'muted',1.5,[5,5]);g.texto(.1,-.12,'0,2 m','muted',14,-18,20);
+    if(g.st.fim)[-.04,.04].forEach(function(y){g.seta(.03,y,.17,y,'ink',4.5)});
+    if(g.st.fim)g.texto(.1,.04,'E = 200 V/m','ink',15,-44,-12)}},
+ resposta:200,un:'V/m',tol:.5,
+ porque:'O potencial cai 40 V em 0,2 m. O campo aponta para $+x$, o lado onde $V$ diminui.',
+ conta:'$$E_x=-\\frac{\\Delta V}{\\Delta x}=-\\frac{20-60}{0{,}2-0}=+\\frac{40}{0{,}2}=200\\ \\text{V/m}$$',
+ guarda:{nome:'Campo uniforme',tex:'$$E=\\frac{|\\Delta V|}{d}$$',nota:'Vem de $V_f-V_i=-\\int_i^f\\vec E\\cdot d\\vec l$. $\\vec E$ aponta do potencial maior para o menor.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 9 dos slides',
+ dado:dadoA9,
+ fala:'Quanto vale $E_x$?',g2:true,
+ opcoes:['$-10xy$','$10xy$','$-5x^2$','$-10x$'],certa:0,
+ porque:'Deriva em $x$ com $y$ e $z$ parados, e troca o sinal. Esquecer o menos dá $10xy$.',
+ conta:'$$E_x=-\\frac{\\partial V}{\\partial x}=-\\Big(\\underbrace{5x^2y}_{10xy}\\ \\underbrace{-\\,2yz^3}_{0}\\ \\underbrace{+\\,7z}_{0}\\Big)=-10xy$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 9 dos slides',
+ dado:dadoA9,
+ fala:'E $E_y$?',g2:true,
+ opcoes:['$-5x^2+2z^3$','$5x^2-2z^3$','$-5x^2-2z^3$','$-10xy+2z^3$'],certa:0,
+ porque:'Derivando em $y$, tanto $5x^2$ quanto $-2z^3$ são números multiplicando $y$. O menos da frente troca os dois sinais.',
+ conta:'$$E_y=-\\frac{\\partial V}{\\partial y}=-\\Big(\\underbrace{5x^2y}_{5x^2}\\ \\underbrace{-\\,2yz^3}_{-2z^3}\\ \\underbrace{+\\,7z}_{0}\\Big)=-5x^2+2z^3$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 9 dos slides',
+ dado:dadoA9,
+ fala:'E $E_z$?',g2:true,
+ opcoes:['$6yz^2-7$','$-6yz^2+7$','$6yz^2+7$','$-6yz^2$'],certa:0,
+ porque:'$-6yz^2+7$ é a derivada $\\partial V/\\partial z$, ainda sem trocar o sinal.',
+ conta:'$$E_z=-\\frac{\\partial V}{\\partial z}=-\\Big(\\underbrace{5x^2y}_{0}\\ \\underbrace{-\\,2yz^3}_{-6yz^2}\\ \\underbrace{+\\,7z}_{7}\\Big)=6yz^2-7$$$$\\vec E=-10xy\\,\\vec i+(-5x^2+2z^3)\\,\\vec j+(6yz^2-7)\\,\\vec k$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 6 dos slides',
+ dado:'Quadrado de lado $a=10$ cm.$\\quad q_1=+10$ nC, $q_2=-20$ nC, $q_3=+30$ nC, $q_4=+5$ nC.$\\quad V=0$ no infinito.',
+ fala:'Qual é o potencial elétrico no centro do quadrado?',g2:true,
+ fig:{jan:[-5,15,-5,15],eixos:false,extra:function(g){
+    g.linha([[0,0],[10,0],[10,10],[0,10],[0,0]],'muted',1.5);
+    [[0,10],[10,10],[10,0],[0,0]].forEach(function(p){g.linha([[5,5],p],'muted',1.2,[4,5])});
+    g.texto(5,0,'a = 10 cm','muted',14,-34,22);g.texto(2.5,7.5,g.st.fim?'r = 7,07 cm':'r','muted',14,8,4);
+    carga(g,0,10,1,'q₁ = +10 nC');carga(g,10,10,-1,'q₂ = −20 nC');carga(g,10,0,1,'q₃ = +30 nC',-40,36);carga(g,0,0,1,'q₄ = +5 nC',-40,36);
+    g.ponto(5,5,'ink');g.texto(5,5,g.st.fim?'V ≈ 3,2 kV':'V = ?','ink',15,12,6)}},
+ opcoes:['$\\approx3{,}2$ kV','$2{,}25$ kV','$\\approx8{,}3$ kV','Zero'],certa:0,
+ porque:'Potencial é escalar: soma algébrica, cada carga com seu sinal, sem componentes. Todas estão a meia diagonal do centro. $2{,}25$ kV usa $r=a$ e $8{,}3$ kV soma os módulos. <small>O slide arredonda para 3 kV.</small>',
+ conta:'$$r=\\frac{a\\sqrt2}{2}=\\frac{a}{\\sqrt2}\\approx0{,}0707\\ \\text{m}$$$$V=\\frac{K}{r}\\,(q_1+q_2+q_3+q_4)$$$$V=\\frac{9\\cdot10^{9}\\cdot\\overbrace{25\\cdot10^{-9}}^{10-20+30+5}}{0{,}10/\\sqrt2}=2250\\cdot\\sqrt2$$$$V\\approx2250\\cdot1{,}414\\approx3182\\ \\text{V}$$',
+ guarda:{nome:'Potencial de várias cargas',tex:'$$V=K\\sum_i\\frac{Q_i}{r_i}$$',nota:'Soma algébrica (escalar), cada carga com o seu sinal. Sem componentes.'}},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$Q=+2$ nC$\\qquad r=3$ m$\\qquad K=9\\cdot10^{9}$ N·m²/C²',
+ fala:'Qual é o potencial elétrico nesse ponto?',
+ resposta:6,un:'V',tol:.01,
+ porque:'No potencial o $r$ não vai ao quadrado.',
+ conta:'$$V=\\frac{KQ}{r}=\\frac{9\\cdot10^{9}\\cdot2\\cdot10^{-9}}{3}=\\frac{18}{3}=6\\ \\text{V}$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'$V(x,y)=4x^2-3y$',
+ fala:'Qual é o campo elétrico no ponto $(1\\,;\\,2)$?',g2:true,
+ opcoes:['$(-8\\,;\\,3)$','$(8\\,;\\,-3)$','$(-8\\,;\\,-3)$','$(-4\\,;\\,3)$'],certa:0,
+ porque:'Gradiente primeiro, sinal trocado depois, números só no fim.',
+ conta:'$$\\nabla V=(8x\\,;\\,-3)\\qquad\\vec E=-\\nabla V=(-8x\\,;\\,3)\\ \\xrightarrow{(1;\\,2)}\\ (-8\\,;\\,3)$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'Numa região, o potencial $V$ aumenta da esquerda para a direita.',
+ fala:'Para onde aponta $\\vec E$, e para onde vai um elétron solto ali?',
+ opcoes:['$\\vec E$ para a esquerda, elétron para a direita','$\\vec E$ para a direita, elétron para a esquerda','Os dois para a esquerda','Os dois para a direita'],certa:0,
+ porque:'$\\vec E$ aponta para onde $V$ cai (esquerda). A força no elétron é contra $\\vec E$: carga negativa sobe o morro de potencial.'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'Num certo ponto do espaço, $V=0$.',
+ fala:'O que dá para afirmar sobre o campo elétrico nesse ponto?',
+ opcoes:['Nada: $\\vec E$ depende de como $V$ varia em volta','$\\vec E$ é nulo','$\\vec E$ é máximo'],certa:0,
+ porque:'$\\vec E=-\\nabla V$ é inclinação, não altura. No meio do dipolo $V=0$ e o campo é forte.'}
+]});
+})();
+
+})();
+(function(){
+// Sem05 · Lição 4 · Energia e trabalho eletrostático
+// Unidades das figuras: posição em m, carga em nC, potencial em V, energia em nJ. Q = +4 nC na origem: V = 36/r, E = 36/r².
+(function(){
+function carga(g,x,y,q,rot,dx,dy){var c=g.c,cor=q>0?'bad':(q<0?'accent':'muted');
+  g.circ(x,y,13,cor,null,cor);
+  c.fillStyle=g.T.surface;c.font='700 18px "Space Grotesk",system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillText(q>0?'+':(q<0?'−':'?'),g.X(x),g.Y(y)+1);c.textAlign='start';c.textBaseline='alphabetic';
+  if(rot)g.texto(x,y,rot,cor,14,dx==null?-rot.length*3.8:dx,dy==null?-22:dy)}
+function Ept(x,y){var r=Math.hypot(x,y),m=36/(r*r);return[m*x/r,m*y/r]}
+var morro=function(x,y){return 36/Math.max(Math.hypot(x,y),.6)};
+var Vex=function(p){return 36/Math.max(.3,Math.hypot(p[0],p[1]))};
+// dois caminhos de A = (1,0), 36 V, até B = (0,2), 18 V
+var A=[1,0],B=[0,2],Cb=[4.5,3],JC=[-1.5,4,-2,3.5];
+function cam1(t){var s=t*(1+Math.PI);if(s<=1)return[1+s,0];var a=(s-1)/2;return[2*Math.cos(a),2*Math.sin(a)]} // reta radial, depois arco na equipotencial
+function cam2(t){var u=1-t;return[u*u*A[0]+2*t*u*Cb[0]+t*t*B[0],u*u*A[1]+2*t*u*Cb[1]+t*t*B[1]]}      // desvio curvo
+// trabalho acumulado somando E·Δl em passos pequenos (q = 1 nC, resultado em nJ)
+function tab(fn){var N=800,P=[fn(0)],W=[0],k,p=P[0],q,E;
+  for(k=1;k<=N;k++){q=fn(k/N);E=Ept((p[0]+q[0])/2,(p[1]+q[1])/2);W.push(W[k-1]+E[0]*(q[0]-p[0])+E[1]*(q[1]-p[1]));P.push(q);p=q}
+  return{P:P,W:W,N:N}}
+var T1=tab(cam1),T2=tab(cam2);
+function caminhos(g,fr,rot){
+  g.linha(T1.P,'accent',2.5);g.linha(T2.P,'div',2.5);
+  g.texto(2.08,.45,'caminho 1','accent',14,0,0);g.texto(2.6,2.1,'caminho 2','div',14,0,0);
+  carga(g,0,0,1,'Q',-5,34);
+  g.ponto(A[0],A[1],'ink');g.texto(A[0],A[1],'A (36 V)','ink',14,-66,22);
+  g.ponto(B[0],B[1],'ink');g.texto(B[0],B[1],'B (18 V)','ink',14,-70,-4);
+  if(fr!=null){var k=Math.round(fr*T1.N),a=T1.P[k],b=T2.P[k];
+    g.circ(a[0],a[1],8,'accent',null,'surface');g.circ(b[0],b[1],8,'div',null,'surface');
+    if(rot&&k>0){g.texto(a[0],a[1],fmt(T1.W[k],1)+' nJ','accent',13,12,24);g.texto(b[0],b[1],fmt(T2.W[k],1)+' nJ','div',13,14,-18)}}
+}
+// carga solta em A andando ao longo de x, com barra de energia
+function solta(g,r){var U=36/r,K=36-U,y=-1.45;
+  carga(g,0,0,1,'Q = +4 nC',-34,36);
+  g.linha([[1,0],[6.4,0]],'muted',1.2,[4,5]);g.ponto(1,0,'ink');g.texto(1,0,'A','ink',14,-5,-14);
+  if(K>.01)g.seta(r+.12,0,r+.12+.22*Math.sqrt(K),0,'accent',4);
+  g.circ(r,0,8,'ink',null,'surface');g.texto(r,0,'q','ink',14,-4,28);
+  var c=g.c,x0=g.X(.4),x1=g.X(6.4),xm=x0+(x1-x0)*U/36,h=18,yy=g.Y(y);
+  c.fillStyle=g.T.grad;c.fillRect(x0,yy,xm-x0,h);c.fillStyle=g.T.accent;c.fillRect(xm,yy,x1-xm,h);
+  g.texto(.4,y,'U = '+fmt(U,1)+' nJ','grad',14,0,-8);if(K>.01)g.texto(6.4,y,'K = '+fmt(K,1)+' nJ','accent',14,-96,36);
+}
+var JSo=[-1,7,-2,2];
+
+Licao({
+titulo:'Energia e trabalho eletrostático',cor:'rot',
+passos:[
+{tipo:'ver',
+ dado:'$Q=+4$ nC no centro, carga de teste $q=+1$ nC. Em $A$, $V_A=36$ V.',
+ fala:'Leve a carga de teste para onde quiser. <small>O número é o trabalho que a força elétrica fez desde $A$. Descer o morro rende trabalho, subir custa.</small>',
+ fig:{s:morro,levels:8,eixos:false,ponto:[2,0],arrasta:true,pCor:'rot',
+  extra:function(g){carga(g,0,0,1,'Q',-5,34);g.ponto(1,0,'ink');g.texto(1,0,'A','ink',15,-5,-14);g.texto(g.st.p[0],g.st.p[1],'q','rot',14,12,-8)},
+  leitura:function(st){var v=Vex(st.p);return[['V em A','36,0 V'],['V onde q está',fmt(v,1)+' V'],['trabalho desde A',fmt(36-v,1)+' nJ']]}}},
+
+{tipo:'escolha',
+ dado:'Carga de teste $q=+1$ nC vai de $A$ até $B$ por dois caminhos.',
+ fala:'Em qual caminho a força elétrica faz mais trabalho?',
+ fig:{jan:JC,s:morro,levels:8,eixos:false,extra:function(g){caminhos(g,g.st.fim?1:null,true)}},
+ opcoes:['No caminho 1, o mais curto','No caminho 2, o mais longo','O mesmo nos dois'],certa:2,
+ porque:'Trabalho não é força vezes comprimento do trajeto. Só conta o pedaço de cada passo na direção da força: o que o desvio ganha descendo a mais, devolve subindo de volta.'},
+
+{tipo:'meta',rot:'De onde vem · 1',
+ dado:'$q=+1$ nC$\\qquad V_A=36$ V$\\qquad V_B=18$ V',
+ fala:'Leve as duas cargas de teste de $A$ até $B$, cada uma pelo seu caminho. <small>Os rótulos somam força vezes passo, pedacinho por pedacinho.</small>',
+ fig:{jan:JC,s:morro,levels:8,eixos:false,controles:[{k:'t',rot:'avanço',min:0,max:100,passo:5,v:0,un:' %'}],
+  extra:function(g){caminhos(g,g.st.v.t/100,true)},
+  leitura:function(st){var k=Math.round(st.v.t/100*T1.N);return[['trabalho no caminho 1',fmt(T1.W[k],1)+' nJ'],['trabalho no caminho 2',fmt(T2.W[k],1)+' nJ']]}},
+ meta:function(st){return st.v.t>=100},
+ porque:'Os dois chegam com 18 nJ. No caminho 1 dá para ver o motivo: o trecho reto desce de 36 V para 18 V, e o arco anda sobre a equipotencial, onde a força é perpendicular ao passo e não trabalha.'},
+
+{tipo:'deducao',rot:'De onde vem · 2',
+ dado:'$q=+1$ nC$\\qquad V_A=36$ V$\\qquad V_B=18$ V<br>Trabalho medido: $18$ nJ nos dois caminhos',
+ fala:'Por que o caminho não importa.',
+ fig:{jan:JC,s:morro,levels:8,eixos:false,extra:function(g){caminhos(g,1,true)}},
+ linhas:[
+  {eq:'$$18\\ \\text{nJ}=\\underbrace{1\\ \\text{nC}}_{q}\\cdot\\big(\\underbrace{36}_{V_A}-\\underbrace{18}_{V_B}\\big)\\ \\text{V}$$',por:'O número medido bate com carga vezes a queda de potencial.'},
+  {eq:'$$W=\\int_A^B\\vec F\\cdot d\\vec l=q\\int_A^B\\vec E\\cdot d\\vec l$$',por:'Trabalho é força vezes passo, somado ao longo do caminho. E a força é $\\vec F=q\\vec E$.'},
+  {eq:'$$\\vec E=-\\nabla V\\quad\\Rightarrow\\quad\\vec E\\cdot d\\vec l=-\\nabla V\\cdot d\\vec l=-dV$$',por:'Da lição do gradiente: $\\nabla V\\cdot\\text{passo}$ é quanto $V$ muda naquele passo.'},
+  {eq:'$$W=-q\\int_A^B dV=-q\\,(V_B-V_A)=q\\,(V_A-V_B)$$',por:'Somar todas as variações de $V$ dá só $V$ final menos $V$ inicial. O caminho sumiu da conta.'}],
+ guarda:{nome:'Trabalho da força elétrica',tex:'$$W=q\\,(V_A-V_B)$$',nota:'De $A$ até $B$. Só depende dos pontos inicial e final, nunca do caminho.'}},
+
+{tipo:'ver',rot:'De onde vem · energia 1',
+ dado:'$Q=+4$ nC, carga de teste $q=+1$ nC solta parada em $A$ ($r=1$ m)',
+ fala:'Deixe o campo empurrar a carga para longe. <small>A energia potencial $U$ cai, a cinética $K$ sobe, e a soma não muda.</small>',
+ fig:{jan:JSo,asp:2,s:morro,levels:8,eixos:false,controles:[{k:'r',rot:'posição r',min:1,max:6,passo:.5,v:1,d:1,un:' m'}],
+  extra:function(g){solta(g,g.st.v.r)},
+  leitura:function(st){var r=st.v.r,U=36/r;return[['V',fmt(U,1)+' V'],['U = q × V',fmt(U,1)+' nJ'],['K',fmt(36-U,1)+' nJ'],['U + K','36,0 nJ']]}}},
+
+{tipo:'deducao',rot:'De onde vem · energia 2',
+ dado:'$q=+1$ nC solta parada em $A$ ($V_A=36$ V). Em $r=2$ m, $V=18$ V.',
+ fala:'O trabalho do campo sai da energia potencial.',
+ fig:{jan:JSo,asp:2,s:morro,levels:8,eixos:false,extra:function(g){solta(g,2)}},
+ linhas:[
+  {eq:'$$\\underbrace{36}_{U_A}+\\underbrace{0}_{K_A}=\\underbrace{18}_{U}+\\underbrace{18}_{K}\\quad\\text{nJ}$$',por:'Leitura do slider em $r=2$ m: a soma continua 36 nJ.'},
+  {eq:'$$U=q\\,V$$',por:'Da definição $V=U/q$. Em $A$: $1\\ \\text{nC}\\cdot36\\ \\text{V}=36$ nJ.'},
+  {eq:'$$\\Delta U=q\\,(V_B-V_A)=-W$$',por:'O campo fez $W=+18$ nJ e a energia potencial caiu 18 nJ. O que um ganha, o outro perde.'},
+  {eq:'$$K_i+U_i=K_f+U_f$$',por:'Esse trabalho vira energia cinética. Com só a força elétrica atuando, $K+U$ se conserva.'}],
+ guarda:{nome:'Energia potencial elétrica',tex:'$$U=q\\,V\\qquad\\Delta U=-W$$',nota:'Energia de uma carga de teste $q$ num ponto de potencial $V$. Entra o sinal de $q$.'}},
+
+{tipo:'escolha',rot:'Energia de um par de cargas',
+ dado:'Carga $q_2$ a uma distância $r$ de $q_1$. Potencial criado por $q_1$ nesse ponto: $V_1=\\dfrac{Kq_1}{r}$',
+ fala:'Qual é a energia potencial do par?',g2:true,
+ fig:{jan:[-3,3,-1.5,1.5],asp:2,eixos:false,extra:function(g){
+    g.linha([[-1.5,-.5],[1.5,-.5]],'muted',1.5,[5,5]);g.texto(0,-.5,'r','muted',15,-4,20);
+    carga(g,-1.5,0,1,'q₁');carga(g,1.5,0,1,'q₂')}},
+ opcoes:['$\\dfrac{Kq_1q_2}{r}$','$\\dfrac{Kq_1q_2}{r^2}$','$\\dfrac{Kq_1}{r}$','$\\dfrac{K(q_1+q_2)}{r}$'],certa:0,
+ porque:'É $U=q_2V_1$. Com $r^2$ embaixo é a força de Coulomb, não a energia.',
+ conta:'$$U=q_2\\,V_1=q_2\\cdot\\frac{Kq_1}{r}=\\frac{Kq_1q_2}{r}$$',
+ guarda:{nome:'Energia de um par',tex:'$$U=\\frac{Kq_1q_2}{r}$$',nota:'Com os sinais: positiva se as cargas se repelem, negativa se se atraem. Zero no infinito.'}},
+
+{tipo:'numero',rot:'Trabalho com sinal',
+ dado:'$q=+2\\ \\mu$C vai de $A$ ($V_A=20$ V) até $B$ ($V_B=50$ V).',
+ fala:'Qual é o trabalho da força elétrica? <small>Em µJ, com sinal.</small>',
+ fig:{s:function(x){return x},levels:7,eixos:false,extra:function(g){
+    g.seta(-1.3,0,1.3,0,'ink',3);g.ponto(-1.5,0,'ink');g.ponto(1.5,0,'ink');
+    g.texto(-1.5,0,'A (20 V)','ink',14,-30,-14);g.texto(1.5,0,'B (50 V)','ink',14,-30,-14);g.texto(0,0,'q = +2 µC','ink',13,-34,24);
+    if(g.st.fim){g.seta(0,1,-1.2,1,'rot',4.5);g.texto(-1.2,1,'força elétrica','rot',14,0,-12)}}},
+ resposta:-60,un:'µJ',tol:.5,
+ porque:'A carga positiva subiu o morro de potencial: a força elétrica aponta contra o movimento, trabalho negativo. A energia potencial aumentou 60 µJ.',
+ conta:'$$W=q\\,(V_A-V_B)=2\\cdot10^{-6}\\cdot(20-50)$$$$W=-60\\cdot10^{-6}\\ \\text{J}=-60\\ \\mu\\text{J}$$'},
+
+{tipo:'numero',rot:'Energia de carga de teste',
+ dado:'$q=+2$ nC é solta parada num ponto com $V=50$ V e passa por um ponto com $V=20$ V. Só a força elétrica atua.',
+ fala:'Qual a energia cinética dela nesse segundo ponto? <small>Em nJ.</small>',
+ fig:{s:function(x){return -x},levels:7,eixos:false,extra:function(g){
+    g.seta(-1.3,0,1.3,0,'ink',3);g.ponto(-1.5,0,'ink');g.ponto(1.5,0,'ink');
+    g.texto(-1.5,0,'50 V, K = 0','ink',14,-40,-14);g.texto(1.5,0,g.st.fim?'20 V, K = 60 nJ':'20 V, K = ?','ink',14,-50,-14)}},
+ resposta:60,un:'nJ',tol:.5,
+ porque:'A energia potencial que a carga perde vira energia cinética.',
+ conta:'$$K_f=\\underbrace{K_i}_{0}+U_i-U_f=q\\,(V_i-V_f)$$$$K_f=2\\cdot10^{-9}\\cdot(50-20)=60\\cdot10^{-9}\\ \\text{J}$$'},
+
+{tipo:'escolha',rot:'Equipotencial',
+ dado:'A carga de teste anda de $C$ até $D$, dois pontos da mesma equipotencial ($V=18$ V).',
+ fala:'Qual é o trabalho da força elétrica nesse trajeto?',g2:true,
+ fig:{s:morro,levels:8,eixos:false,extra:function(g){g.nivel(18,'ink',2.5);
+    carga(g,0,0,1,'Q',-5,34);g.ponto(2,0,'ink');g.texto(2,0,'C','ink',15,10,-8);g.ponto(-1.2,1.6,'ink');g.texto(-1.2,1.6,'D','ink',15,-20,-10);
+    if(g.st.fim){g.seta(1.2,1.6,1.2+.6*.8,1.6+.8*.8,'ink',4);g.texto(1.68,2.24,'E','ink',15,8,0);g.seta(1.2,1.6,1.2-.8*.7,1.6+.6*.7,'accent',4);g.texto(.64,2.02,'passo','accent',14,-46,-6)}}},
+ opcoes:['Zero','Positivo','Negativo','Depende do caminho'],certa:0,
+ porque:'Mesmo potencial no começo e no fim. Sobre a equipotencial $\\vec E$ é perpendicular ao passo, então $\\vec E\\cdot d\\vec l=0$.',
+ conta:'$$W=q\\,(V_C-V_D)=q\\,(18-18)=0$$'},
+
+{tipo:'escolha',rot:'Caráter conservativo',
+ dado:'A carga sai de $A$, dá um passeio qualquer e volta para $A$.',
+ fala:'Qual é o trabalho total da força elétrica?',
+ fig:{jan:JC,s:morro,levels:8,eixos:false,extra:function(g){
+    g.linha(T1.P,'rot',2.5);g.linha(T2.P,'rot',2.5);g.seta(1.5,0,1.75,0,'rot',3);var m=T2.P[380],m2=T2.P[360];g.seta(m[0],m[1],m2[0],m2[1],'rot',3);
+    carga(g,0,0,1,'Q',-5,34);g.ponto(A[0],A[1],'ink');g.texto(A[0],A[1],'A','ink',15,-5,26)}},
+ opcoes:['Zero','Positivo: o campo empurra o tempo todo','Depende do tamanho da volta'],certa:0,
+ porque:'Começo e fim iguais: mesma altura no morro. Força cujo trabalho em qualquer volta fechada é zero se chama conservativa.',
+ conta:'$$W=q\\,(V_A-V_A)=0$$',
+ guarda:{nome:'Campo conservativo',tex:'$$\\oint\\vec E\\cdot d\\vec l=0$$',nota:'Trabalho independe do caminho. Equivale a $\\nabla\\times\\vec E=\\vec 0$ e a existir $V$ com $\\vec E=-\\nabla V$.'}},
+
+{tipo:'escolha',rot:'Caráter conservativo · rotacional',
+ dado:'Semana 4: campo conservativo tem rotacional nulo. Em 2D: $\\ \\text{rot}=\\dfrac{\\partial E_y}{\\partial x}-\\dfrac{\\partial E_x}{\\partial y}$',
+ fala:'Qual destes pode ser um campo eletrostático?',g2:true,
+ fig:{f:function(x,y){return[-y,x]},N:9,fColor:'muted',extra:function(g){
+    g.circ(0,0,(g.X(1.8)-g.X(0)),'rot',[6,5]);g.texto(-2.8,2.6,'campo (−y ; x)','muted',14,0,0);
+    if(g.st.fim)g.texto(-2.8,-2.6,'cada volta daria trabalho de graça','rot',14,0,0)}},
+ opcoes:['$\\vec E=(y\\,;\\,x)$','$\\vec E=(-y\\,;\\,x)$'],certa:0,
+ porque:'No redemoinho $(-y\\,;\\,x)$ a força acompanha a volta inteira e o trabalho num circuito fechado não é zero. Campo eletrostático nunca faz isso. Já $(y\\,;\\,x)$ vem do potencial $V=-xy$.',
+ conta:'$$(y\\,;\\,x):\\ \\frac{\\partial(x)}{\\partial x}-\\frac{\\partial(y)}{\\partial y}=1-1=0$$$$(-y\\,;\\,x):\\ \\frac{\\partial(x)}{\\partial x}-\\frac{\\partial(-y)}{\\partial y}=1-(-1)=2$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides',
+ dado:'Partícula alfa (2 prótons, 2 nêutrons) vem de muito longe contra um núcleo de ouro parado (79 prótons). Ela para a $r_f=9{,}23$ fm do núcleo e volta.',
+ fala:'O que a conservação de energia dá para a energia cinética inicial $K_i$?',g2:true,
+ fig:{jan:[-3,3,-1.5,1.5],asp:2,eixos:false,extra:function(g){
+    g.seta(-2.8,0,-1.6,0,'ink',3);g.texto(-2.8,0,'Kᵢ = ?','ink',14,0,-12);
+    g.linha([[-.3,-.6],[1.6,-.6]],'muted',1.5,[5,5]);g.texto(.65,-.6,'r = 9,23 fm','muted',14,-36,20);
+    g.circ(1.6,0,24,'bad',null,'bad');g.texto(1.6,0,'ouro, +79e','bad',14,-34,-34);
+    g.circ(-.3,0,11,'bad',null,'bad');g.texto(-.3,0,'alfa, +2e (parada)','bad',14,-60,-22)}},
+ opcoes:['$K_i=\\dfrac{Kq_1q_2}{r_f}$','$K_i=\\dfrac{Kq_1q_2}{r_f^2}$','$K_i=0$','$K_i=-\\dfrac{Kq_1q_2}{r_f}$'],certa:0,
+ porque:'Longe, só energia cinética. No ponto de retorno, só potencial. Toda a cinética virou $U$ do par.',
+ conta:'$$\\underbrace{K_i}_{?}+\\underbrace{U_i}_{0\\ (r\\to\\infty)}=\\underbrace{K_f}_{0\\ (\\text{parada})}+\\underbrace{U_f}_{Kq_1q_2/r_f}$$',
+ guarda:{nome:'Conservação de energia',tex:'$$K_i+U_i=K_f+U_f$$',nota:'Só força eletrostática atuando. Muito longe: $U=0$. Parada: $K=0$.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides',
+ dado:'Alfa: 2 prótons e 2 nêutrons. Ouro: 79 prótons.$\\quad e=1{,}602\\cdot10^{-19}$ C',
+ fala:'Quais são as cargas $q_1$ (alfa) e $q_2$ (ouro)?',
+ opcoes:['$3{,}2\\cdot10^{-19}$ C e $1{,}27\\cdot10^{-17}$ C','$1{,}6\\cdot10^{-19}$ C e $1{,}27\\cdot10^{-17}$ C','$6{,}4\\cdot10^{-19}$ C e $1{,}27\\cdot10^{-17}$ C','$3{,}2\\cdot10^{-19}$ C e $1{,}27\\cdot10^{-19}$ C'],certa:0,
+ porque:'Só os prótons têm carga, cada um $+e$. Nêutrons não entram na conta.',
+ conta:'$$q_1=2e=2\\cdot1{,}602\\cdot10^{-19}=3{,}204\\cdot10^{-19}\\ \\text{C}$$$$q_2=79e=79\\cdot1{,}602\\cdot10^{-19}=126{,}6\\cdot10^{-19}=1{,}266\\cdot10^{-17}\\ \\text{C}$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides',
+ dado:'$q_1=3{,}204\\cdot10^{-19}$ C$\\quad q_2=1{,}266\\cdot10^{-17}$ C$\\quad r_f=9{,}23\\cdot10^{-15}$ m$\\quad K=9\\cdot10^{9}$ N·m²/C²',
+ fala:'Quanto vale $K_i=\\dfrac{Kq_1q_2}{r_f}$?',g2:true,
+ opcoes:['$3{,}95\\cdot10^{-12}$ J','$3{,}65\\cdot10^{-26}$ J','$4{,}3\\cdot10^{2}$ J','$3{,}95\\cdot10^{-15}$ J'],certa:0,
+ porque:'Confira pela potência de 10: $9-19-17+15=-12$. $3{,}65\\cdot10^{-26}$ esquece de dividir por $r_f$, $4{,}3\\cdot10^{2}$ divide por $r_f^2$ (isso é a força, em N), e $10^{-15}$ erra o femto.',
+ conta:'$$K_i=\\frac{9\\cdot10^{9}\\cdot3{,}204\\cdot10^{-19}\\cdot1{,}266\\cdot10^{-17}}{9{,}23\\cdot10^{-15}}=\\frac{3{,}65\\cdot10^{-26}}{9{,}23\\cdot10^{-15}}\\approx3{,}95\\cdot10^{-12}\\ \\text{J}$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$q=2\\ \\mu$C vai de $A$ ($V_A=100$ V) até $B$ ($V_B=40$ V).',
+ fala:'Qual o trabalho da força elétrica? <small>Em µJ.</small>',
+ resposta:120,un:'µJ',tol:.5,
+ porque:'Carga vezes potencial inicial menos potencial final.',
+ conta:'$$W=q\\,(V_A-V_B)=2\\cdot10^{-6}\\cdot(100-40)$$$$W=120\\cdot10^{-6}\\ \\text{J}=120\\ \\mu\\text{J}$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'Carga de teste $q=-3$ nC num ponto onde $V=12$ V.',
+ fala:'Qual é a energia potencial dela? <small>Em nJ, com sinal.</small>',
+ resposta:-36,un:'nJ',tol:.5,
+ porque:'O sinal da carga entra na conta: carga negativa em potencial positivo tem energia negativa.',
+ conta:'$$U=q\\,V=(-3\\cdot10^{-9})\\cdot12=-36\\cdot10^{-9}\\ \\text{J}=-36\\ \\text{nJ}$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'A força elétrica fez um trabalho de $+5$ J sobre uma carga.',
+ fala:'Quanto variou a energia potencial elétrica dela?',g2:true,
+ opcoes:['$-5$ J','$+5$ J','Zero','Depende do caminho'],certa:0,
+ porque:'Para força conservativa, a variação da energia potencial é o negativo do trabalho.',
+ conta:'$$\\Delta U=-W=-5\\ \\text{J}$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'Três caminhos ligam $A$ a $B$, com 1 m, 2 m e 5 m. No de 1 m a força eletrostática faz 6 J de trabalho.',
+ fala:'Quanto ela faz no caminho de 5 m?',g2:true,
+ opcoes:['$6$ J','$30$ J','$1{,}2$ J','Não dá para saber'],certa:0,
+ porque:'Campo eletrostático é conservativo (rotacional nulo): o trabalho só depende de $V_A$ e $V_B$, que são os mesmos nos três caminhos.',
+ conta:'$$W=q\\,(V_A-V_B)\\ \\text{nos três caminhos}=6\\ \\text{J}$$'}
+]});
+})();
+
+})();
+window.Licao=window.__real;(function (CFG) {
+  var real = window.Licao, col = window.__col; window.Licao = real;
+  var K = 'trilha:' + location.pathname.split('/').slice(-2).join('/') + ':pick', pick = null;
+  function serve(p) { return p && (p.tipo === 'numero' || p.tipo === 'escolha') && p.dado }
+  try { pick = JSON.parse(localStorage.getItem(K) || 'null') } catch (e) { }
+  if (!pick || !pick.length || !pick.every(function (q) { return col[q[0]] && serve(col[q[0]].passos[q[1]]) })) {
+    var pools = CFG.grupos.map(function (g) {
+      var a = []; g.li.forEach(function (li) { col[li].passos.forEach(function (p, pi) {
+        if (serve(p)) a.push([li, pi, (p.tipo === 'numero' ? 2 : 0) + (/prova|Atividade|Sem olhar/i.test(p.rot || '') ? 1.5 : 0) + (p.conta ? 1 : 0) + Math.random() * 3.5]) }) });
+      return a.sort(function (x, y) { return y[2] - x[2] }) });
+    pick = []; var gi = 0, guard = 0;
+    while (pick.length < CFG.n && guard++ < 500) { var q = pools[gi % pools.length].shift(); if (q) pick.push([q[0], q[1]]); gi++ }
+    for (var j = pick.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = pick[j]; pick[j] = pick[r]; pick[r] = t }
+    try { if (!location.hash) localStorage.setItem(K, JSON.stringify(pick)) } catch (e) { }
+  }
+  var de = {}; CFG.grupos.forEach(function (g) { g.li.forEach(function (li) { de[li] = g.rot }) });
+  real({ titulo: CFG.titulo, cor: CFG.cor, simulado: true, grupos: CFG.grupos.map(function (g) { return [g.rot, g.href] }),
+    passos: pick.map(function (q, n) { var o = Object.assign({}, col[q[0]].passos[q[1]]); delete o.guarda; o.rot = 'Simulado · questão ' + (n + 1) + ' de ' + pick.length; o._de = de[q[0]]; return o }) });
+})({"titulo":"Simulado · Campo Elétrico","cor":"div","n":10,"grupos":[{"rot":"Lei de Coulomb","href":"01-coulomb.html","li":[0]},{"rot":"Campo elétrico e superposição","href":"02-campo-superposicao.html","li":[1]},{"rot":"Potencial elétrico e gradiente","href":"03-potencial-gradiente.html","li":[2]},{"rot":"Energia e trabalho eletrostático","href":"04-energia-trabalho.html","li":[3]}]});
+</script>
+</body>
+</html>

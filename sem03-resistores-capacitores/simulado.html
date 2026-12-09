@@ -1,0 +1,1350 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lição</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Motor de lição: uma ideia por tela, figura grande, uma frase, uma ação. */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#16202e; --muted:#566376; --line:#d7deea;
+  --accent:#1c4fd6; --grad:#a85a00; --div:#0a6f82; --rot:#8f2fb0; --ok:#1f8a3b; --bad:#c0392b;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+    --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+  --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--cor:var(--accent)}
+
+/* topo */
+.top{display:flex;align-items:center;gap:1rem;padding:.9rem clamp(16px,3vw,48px)}
+.top .ic{flex:none;border:0;background:none;color:var(--muted);font-size:1.35rem;line-height:1;padding:.3rem .5rem;border-radius:8px}
+.top .ic:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.prog{flex:1;height:14px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:var(--cor);transition:width .35s ease}
+.top .cad{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.3rem .8rem;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.top .cad b{color:var(--cor)}
+.top .seq{flex:none;font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:right}
+.top .seq b{color:var(--ok)}
+
+a.ic{text-decoration:none}
+.volta{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.volta:hover{color:var(--ink)}
+/* palco */
+.stage{min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,5rem);
+  align-items:center;padding:0 clamp(16px,4vw,72px);max-width:1700px;width:100%;margin:0 auto}
+.stage.solo{grid-template-columns:minmax(0,1fr);max-width:900px}
+.figcol{min-width:0;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.figbox{width:min(100%,calc((100dvh - 300px) * var(--asp,1)))}
+canvas.fig{display:block;width:100%;aspect-ratio:var(--asp,1);background:var(--surface);border:2px solid var(--line);border-radius:18px;touch-action:none}
+canvas.fig.drag{cursor:grab}
+.read{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;min-height:2.2rem}
+.read span{font-family:var(--mono);font-size:.85rem;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:.25rem .65rem;color:var(--muted)}
+.read b{font-weight:500;color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:.8rem;width:min(100%,560px);font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.ctl input{flex:1;accent-color:var(--cor);height:28px}
+.ctl output{min-width:4rem;text-align:right;color:var(--ink)}
+
+.panel{min-width:0;display:flex;flex-direction:column;gap:1.1rem;max-height:100%;overflow:auto;padding-block:.5rem}
+.kick{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cor)}
+.fala{font-family:var(--display);font-weight:600;font-size:clamp(1.35rem,1.2vw + .9rem,2.05rem);line-height:1.25;text-wrap:balance}
+.fala small{display:block;font-family:var(--body);font-weight:400;font-size:.62em;color:var(--muted);margin-top:.6rem;line-height:1.4}
+.dado,.conta{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.55rem 1rem;font-size:1.25rem;overflow-x:auto;animation:entra .3s ease}
+.dado span,.conta span{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.dado{border-left:5px solid var(--cor)}
+.conta.ok{border-color:var(--ok)} .conta.bad{border-color:var(--bad)}
+.conta mjx-container[display="true"]{margin:.3em 0 !important;text-align:left !important}
+.ops{display:grid;gap:.65rem}
+.ops.g2{grid-template-columns:1fr 1fr}
+.op{display:flex;align-items:center;gap:.8rem;text-align:left;background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:.7rem 1rem;min-height:56px}
+.op:hover{border-color:color-mix(in srgb,var(--cor) 55%,var(--line))}
+.op .k{flex:none;font-family:var(--mono);font-size:.75rem;color:var(--muted);border:2px solid var(--line);border-radius:7px;width:1.6rem;height:1.6rem;display:grid;place-items:center}
+.op[aria-pressed="true"]{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 14%,var(--surface))}
+.op.certa{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.op.errada{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.op:disabled{cursor:default}
+.num{display:flex;align-items:center;gap:.7rem;font-family:var(--mono)}
+.num input{font:inherit;font-size:1.4rem;width:9rem;padding:.55rem .8rem;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink)}
+.num input:focus{outline:none;border-color:var(--cor)}
+.ded{display:grid;gap:.6rem}
+.ded .ln{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;background:var(--surface);border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.55rem .9rem;animation:entra .3s ease}
+.ded .ln .por{font-size:.82rem;color:var(--muted)}
+.ded .ln.nova{border-color:var(--cor)}
+.ded .eq{overflow-x:auto}
+.ded mjx-container[display="true"]{margin:.25em 0 !important;text-align:left !important}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* barra de baixo */
+.bar{border-top:2px solid var(--line);padding:1rem clamp(16px,4vw,72px);transition:background .2s}
+.bar .in{max-width:1700px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;min-height:64px}
+.bar .fb{flex:1;min-width:0}
+.bar .fb h4{margin:0 0 .15rem;font-family:var(--display);font-size:1.35rem}
+.bar .fb p{margin:0;font-size:1.12rem;line-height:1.4}
+.bar.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg))} .bar.ok h4{color:var(--ok)}
+.bar.bad{background:color-mix(in srgb,var(--bad) 15%,var(--bg))} .bar.bad h4{color:var(--bad)}
+.go{flex:none;margin-left:auto;border:0;border-bottom:4px solid color-mix(in srgb,var(--cor) 60%,#000);background:var(--cor);color:var(--bg);
+  font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;border-radius:14px;padding:.8rem 2.2rem;min-width:190px}
+.go:active{transform:translateY(2px);border-bottom-width:2px}
+.go:disabled{background:color-mix(in srgb,var(--ink) 14%,transparent);border-bottom-color:transparent;color:var(--muted);cursor:default}
+.bar.ok .go{background:var(--ok);border-bottom-color:color-mix(in srgb,var(--ok) 60%,#000)}
+.bar.bad .go{background:var(--bad);border-bottom-color:color-mix(in srgb,var(--bad) 60%,#000)}
+
+/* caderno e fim */
+.gav{position:fixed;inset:0 0 0 auto;width:min(460px,92vw);background:var(--surface);border-left:2px solid var(--line);padding:1.4rem;overflow:auto;z-index:20;transform:translateX(105%);transition:transform .25s}
+.gav.on{transform:none}
+.gav h3,.fim h2{font-family:var(--display);margin:0 0 1rem}
+.fx{border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.5rem .9rem;margin-bottom:.6rem;background:var(--bg)}
+.fx{min-width:0;overflow:hidden}
+.fx mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.fx mjx-container[display="true"]{margin:.35em 0 !important;text-align:left !important}
+.fx .nt{font-size:.92rem;color:var(--muted);line-height:1.35;padding-bottom:.2rem}
+.fx .n{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fim{grid-column:1/-1;max-width:1100px;margin:0 auto;width:100%;max-height:100%;overflow:auto}
+.fim .pl{display:flex;gap:1rem;margin:0 0 1.4rem;flex-wrap:wrap}
+.fim .pl div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.6rem 1.2rem;font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.fim .pl b{display:block;font-family:var(--display);font-size:1.7rem;color:var(--ink)}
+.fim .fxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.7rem}
+.fim .fxs .fx{margin:0;background:var(--surface)}
+
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  .stage{grid-template-columns:minmax(0,1fr);align-items:start;gap:1rem}
+  .figbox{width:min(100%,calc(46dvh * var(--asp,1)))}
+  .bar{position:sticky;bottom:0;background:var(--bg)}
+  .bar .in{flex-direction:column;align-items:stretch;gap:.7rem}
+  .go{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.simr{display:grid;gap:.5rem;margin:0 0 1rem;max-width:760px}
+.sr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) 3rem 3.6rem;align-items:center;gap:.9rem;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:.6rem .9rem}
+.sr span{font-weight:600}
+.sr .pg{height:10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+.sr .pg i{display:block;height:100%;background:var(--ok)}
+.sr.bad{border-color:var(--bad)}.sr.bad .pg i{background:var(--bad)}
+.sr b{font-family:var(--mono);text-align:right}
+.sr a{color:var(--bad);font-family:var(--mono);font-size:.8rem}.sr em{font-style:normal;font-family:var(--mono);font-size:.8rem;color:var(--ok)}
+.simv{color:var(--muted);max-width:760px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]]},svg:{fontCache:"global"}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body>
+<script>
+/* Motor de lição passo a passo.
+   Uso: Licao({ titulo, cor, proxima, passos:[ ... ] })
+
+   Passo = {
+     tipo: 'ver' | 'meta' | 'escolha' | 'numero' | 'deducao',
+     rot:  rótulo curto acima da frase (opcional),
+     fala: UMA frase (HTML, fórmulas com $...$). <small> para um complemento curto.
+     fig:  figura (opcional, ver abaixo),
+     dado: função ou dados do problema (HTML). OBRIGATÓRIO em toda tela que usa uma função: nunca dependa da tela anterior.
+     porque: uma frase mostrada ao resolver (o motivo, não só "certo"),
+     conta: a conta completa, termo a termo ($$...$$), mostrada grande no painel ao resolver. OBRIGATÓRIO em toda questão de cálculo.
+     guarda: {nome, tex, nota} fórmula que entra no caderno. tex = SÓ a fórmula, curta ($$...$$, sem frases em \text). Palavras vão em nota (texto normal, quebra linha).
+
+     escolha: opcoes:[html], certa: índice, g2:true para duas colunas
+     numero:  resposta: número, tol (padrão 0.01), un: unidade
+     meta:    meta: function(st){ return true quando o aluno atingiu o objetivo mexendo na figura }
+     deducao: linhas:[{eq:'$$...$$', por:'motivo do passo'}]  (aparecem uma por clique)
+   }
+
+   fig = {
+     jan:[x0,x1,y0,y1] janela em coordenadas do mundo (padrão [-3,3,-3,3]), asp: largura/altura (padrão 1),
+     s:(x,y)=>número   campo escalar (mapa de cor + curvas de nível; levels, sColor),
+     f:(x,y)=>[u,v]    campo vetorial em setas (N, fColor),
+     eixos:false para esconder eixos, grade:true,
+     ponto:[x,y] ponto inicial; arrasta:true deixa o aluno mover (fica em st.p),
+     controles:[{k,rot,min,max,passo,v,un}] sliders (valor em st.v[k]),
+     anima:true redesenha a cada quadro (tempo em st.t, segundos),
+     extra:function(g){...} desenho livre por cima,
+     leitura:function(st){ return [[rótulo, valor], ...] } números ao vivo embaixo da figura
+   }
+   g = { c, W, H, T, st, X(x), Y(y), seta(x0,y0,x1,y1,cor,w), ponto(x,y,cor,rotulo), texto(x,y,s,cor,px),
+         linha([[x,y]...],cor,w,traco), curva(fn,cor,w,x0,x1), circ(x,y,rPx,cor,traco,fill), nivel(valor,cor,w) }
+   st = { p:[x,y], v:{}, t, fim (passo resolvido), ok (acertou), sel }
+   cor: nome de token ('ink','muted','accent','grad','div','rot','ok','bad') ou cor CSS. */
+(function(){
+'use strict';
+var T={},L,fila=[],i=0,P,st,raf=0,seq=0,nq=0,nok=0,caderno=[],D={},cv,t0=0,errs=[],soErros=false,por={},ini=0;
+var retoma=false;
+function salvaPos(){if(!retoma)return;try{localStorage.setItem(chave()+':pos',JSON.stringify({i:i,nq:nq,nok:nok,seq:seq,err:errs,por:por,ini:ini,cad:caderno.map(function(f){return f.nome}),rev:fila.slice(L.passos.length).map(function(q){return L.passos.findIndex(function(o){return o.fala===q.fala&&o.rot===q.rot})}),t:Date.now()}))}catch(e){}}
+function lePos(){try{var o=JSON.parse(localStorage.getItem(chave()+':pos')||'null');if(!o||!(o.i>0))return;(o.rev||[]).forEach(function(x){if(L.passos[x])fila.push(Object.assign({},L.passos[x],{_rev:true}))});if(o.i>=fila.length)return;i=o.i;nq=o.nq||0;nok=o.nok||0;seq=o.seq||0;errs=o.err||[];por=o.por||{};ini=o.ini||ini;L.passos.forEach(function(q){if(q.guarda&&(o.cad||[]).indexOf(q.guarda.nome)>=0&&!caderno.some(function(f){return f.nome===q.guarda.nome}))caderno.push(q.guarda)});D.cadn.textContent=caderno.length}catch(e){}}
+function chave(){return 'trilha:'+location.pathname.split('/').slice(-2).join('/')}
+var KS=['ink','muted','line','accent','grad','div','rot','surface','ok','bad','bg'];
+function tok(){var cs=getComputedStyle(document.documentElement);KS.forEach(function(k){T[k]=cs.getPropertyValue('--'+k).trim()})}
+function C(k){return T[k]||k}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function fmt(v,d){d=d==null?2:d;var s=(Math.abs(v)<.5*Math.pow(10,-d)?0:v).toFixed(d);return s.replace('-','−').replace('.',',')}
+window.fmt=fmt;
+function mj(e){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([e]).catch(function(){})}
+
+/* ---------- desenho ---------- */
+function grade(F,J){
+  if(F._g&&F._g.s===F.s)return F._g;
+  var nx=60,ny=60,v=[],mn=1e9,mx=-1e9,hx=(J[1]-J[0])/nx,hy=(J[3]-J[2])/ny,a,b,q;
+  for(a=0;a<=nx;a++){v[a]=[];for(b=0;b<=ny;b++){q=F.s(J[0]+a*hx,J[2]+b*hy);v[a][b]=q;if(q<mn)mn=q;if(q>mx)mx=q}}
+  return F._g={s:F.s,v:v,mn:mn,mx:mx,nx:nx,ny:ny,hx:hx,hy:hy};
+}
+function contorno(c,G,J,X,Y,lv){
+  var v=G.v,p,a,b,e;
+  function ed(a0,b0,a1,b1){var A=v[a0][b0],B=v[a1][b1];if((A<lv)!==(B<lv)){var t=(lv-A)/(B-A);
+    p.push([X(J[0]+(a0+t*(a1-a0))*G.hx),Y(J[2]+(b0+t*(b1-b0))*G.hy)])}}
+  c.beginPath();
+  for(a=0;a<G.nx;a++)for(b=0;b<G.ny;b++){p=[];ed(a,b,a+1,b);ed(a+1,b,a+1,b+1);ed(a+1,b+1,a,b+1);ed(a,b+1,a,b);
+    for(e=0;e+1<p.length;e+=2){c.moveTo(p[e][0],p[e][1]);c.lineTo(p[e+1][0],p[e+1][1])}}
+  c.stroke();
+}
+function setaPx(c,x0,y0,x1,y1,w,col,head){
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  var a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);
+  c.lineTo(x1-head*Math.cos(a-.45),y1-head*Math.sin(a-.45));c.lineTo(x1-head*Math.cos(a+.45),y1-head*Math.sin(a+.45));c.closePath();c.fill();
+}
+function desenha(){
+  var F=P&&P.fig;if(!F||!cv)return;
+  var bb=cv.getBoundingClientRect(),W=Math.round(bb.width),H=Math.round(bb.height);if(W<30)return;
+  var dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  var J=F.jan||[-3,3,-3,3];
+  var X=function(x){return (x-J[0])/(J[1]-J[0])*W},Y=function(y){return (J[3]-y)/(J[3]-J[2])*H},a,b,k;
+  var G=F.s?grade(F,J):null;
+  if(G){
+    var col=C(F.sColor||'grad');
+    if(!G.img||G.col!==col){var oc=document.createElement('canvas');oc.width=G.nx+1;oc.height=G.ny+1;var ox=oc.getContext('2d');
+      ox.fillStyle=col;ox.fillRect(0,0,1,1);var rgb=ox.getImageData(0,0,1,1).data,im=ox.createImageData(G.nx+1,G.ny+1),o;
+      for(a=0;a<=G.nx;a++)for(b=0;b<=G.ny;b++){o=((G.ny-b)*(G.nx+1)+a)*4;im.data[o]=rgb[0];im.data[o+1]=rgb[1];im.data[o+2]=rgb[2];
+        im.data[o+3]=255*(.03+.5*(G.v[a][b]-G.mn)/((G.mx-G.mn)||1))}
+      ox.putImageData(im,0,0);G.img=oc;G.col=col}
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(G.img,.5,.5,G.nx,G.ny,0,0,W,H);
+    c.globalAlpha=.8;c.strokeStyle=col;c.lineWidth=1.1;var Lv=F.levels==null?8:F.levels;
+    for(k=1;k<=Lv;k++)contorno(c,G,J,X,Y,G.mn+(G.mx-G.mn)*k/(Lv+1));
+    c.globalAlpha=1;
+  }
+  if(F.grade){c.strokeStyle=C('line');c.lineWidth=1;c.beginPath();
+    for(a=Math.ceil(J[0]);a<=J[1];a++){c.moveTo(X(a),0);c.lineTo(X(a),H)}
+    for(b=Math.ceil(J[2]);b<=J[3];b++){c.moveTo(0,Y(b));c.lineTo(W,Y(b))}c.stroke()}
+  if(F.eixos!==false){c.strokeStyle=C('muted');c.globalAlpha=.55;c.lineWidth=1;c.beginPath();
+    c.moveTo(X(0),0);c.lineTo(X(0),H);c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.stroke();c.globalAlpha=1;
+    c.fillStyle=C('muted');c.font='12px ui-monospace,Menlo,monospace';c.fillText(F.ex||'x',W-14,Y(0)-7);c.fillText(F.ey||'y',X(0)+7,14)}
+  if(F.f){
+    var N=F.N||11,sx=(J[1]-J[0])/N,sy=(J[3]-J[2])/N,pts=[],max=0,cell=Math.min(W,H)/N,fc=C(F.fColor||'ink');
+    for(a=0;a<N;a++)for(b=0;b<N;b++){var x=J[0]+sx*(a+.5),y=J[2]+sy*(b+.5),w=F.f(x,y),mg=Math.hypot(w[0],w[1]);pts.push([x,y,w,mg]);if(mg>max)max=mg}
+    pts.forEach(function(q){if(q[3]<1e-9){c.fillStyle=fc;c.beginPath();c.arc(X(q[0]),Y(q[1]),1.5,0,7);c.fill();return}
+      var kk=Math.sqrt(q[3]/max),Ln=cell*(.28+.62*kk),ux=q[2][0]/q[3],uy=q[2][1]/q[3],cx=X(q[0]),cy=Y(q[1]);
+      c.globalAlpha=.35+.6*kk;setaPx(c,cx-ux*Ln/2,cy+uy*Ln/2,cx+ux*Ln/2,cy-uy*Ln/2,1.5,fc,Math.max(4,cell*.14));c.globalAlpha=1});
+  }
+  var g={c:c,W:W,H:H,T:T,st:st,X:X,Y:Y,
+    seta:function(x0,y0,x1,y1,cor,w){setaPx(c,X(x0),Y(y0),X(x1),Y(y1),w||3,C(cor||'accent'),Math.max(8,(w||3)*3.2))},
+    ponto:function(x,y,cor,rot){c.fillStyle=C(cor||'accent');c.beginPath();c.arc(X(x),Y(y),6,0,7);c.fill();c.strokeStyle=C('surface');c.lineWidth=2;c.stroke();
+      if(rot)g.texto(x,y,rot,cor,15,12,-10)},
+    texto:function(x,y,s,cor,px,dx,dy){c.font='600 '+(px||14)+'px "Space Grotesk",system-ui,sans-serif';var tx=X(x)+(dx||0),ty=Y(y)+(dy||0);
+      c.lineWidth=4;c.strokeStyle=C('surface');c.lineJoin='round';c.strokeText(s,tx,ty);c.fillStyle=C(cor||'ink');c.fillText(s,tx,ty)},
+    linha:function(ps,cor,w,tr){c.strokeStyle=C(cor||'ink');c.lineWidth=w||2;c.setLineDash(tr||[]);c.beginPath();
+      ps.forEach(function(p,n){n?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))});c.stroke();c.setLineDash([])},
+    curva:function(fn,cor,w,x0,x1){var ps=[],n=240;x0=x0==null?J[0]:x0;x1=x1==null?J[1]:x1;for(var q=0;q<=n;q++){var xx=x0+(x1-x0)*q/n;ps.push([xx,fn(xx)])}g.linha(ps,cor,w)},
+    circ:function(x,y,r,cor,tr,fill){c.setLineDash(tr||[]);c.strokeStyle=C(cor||'ink');c.lineWidth=2;c.beginPath();c.arc(X(x),Y(y),r,0,7);
+      if(fill){c.fillStyle=C(fill);c.fill()}c.stroke();c.setLineDash([])},
+    nivel:function(lv,cor,w){if(!G)return;c.strokeStyle=C(cor||'ink');c.lineWidth=w||2.5;contorno(c,G,J,X,Y,lv)}
+  };
+  if(F.extra)F.extra(g);
+  if(st.p&&F.arrasta){c.fillStyle=C('surface');c.strokeStyle=C(F.pCor||'accent');c.lineWidth=4;c.beginPath();c.arc(X(st.p[0]),Y(st.p[1]),8,0,7);c.fill();c.stroke()}
+  if(F.leitura&&D.read){var rs=F.leitura(st)||[];D.read.innerHTML=rs.map(function(r){return '<span>'+r[0]+' <b>'+r[1]+'</b></span>'}).join('')}
+}
+
+/* ---------- fluxo ---------- */
+function barra(estado,tit,txt){
+  D.bar.className='bar'+(estado?' '+estado:'');
+  D.fb.innerHTML=tit?'<h4>'+tit+'</h4>'+(txt?'<p>'+txt+'</p>':''):'';
+  if(tit)mj(D.fb);
+}
+function botao(txt,on,fn){D.go.textContent=txt;D.go.disabled=!on;D.go.onclick=fn}
+function resolve(ok){
+  if(st.fim)return;st.fim=true;st.ok=ok;
+  if(P.tipo!=='ver'&&P.tipo!=='deducao'){nq++;if(ok){nok++;seq++}else{seq=0;var ix=L.passos.indexOf(P);if(ix>=0&&errs.indexOf(ix)<0)errs.push(ix);if(!P._rev&&!L.simulado)fila.push(Object.assign({},P,{_rev:true}))}
+    if(P._de){var pq=por[P._de]||(por[P._de]=[0,0]);pq[1]++;if(ok)pq[0]++}}
+  if(P.guarda&&!caderno.some(function(f){return f.nome===P.guarda.nome})){caderno.push(P.guarda);D.cadn.textContent=caderno.length}
+  D.seq.innerHTML=seq>1?'<b>'+seq+'</b> seguidas':'';
+  if(P.tipo==='ver'||P.tipo==='deducao')return;
+  barra(ok?'ok':'bad',ok?(P.meta?'Achou.':'Isso.'):'Quase.',P.porque||'');
+  if(P.conta){var pn=D.stage.querySelector('.panel'),ct=el('div','conta '+(ok?'ok':'bad'),'<span>a conta</span>'+P.conta);pn.appendChild(ct);mj(ct);pn.scrollTop=pn.scrollHeight}
+  botao('Continuar',true,prox);desenha();
+}
+function checaMeta(){if(P.tipo==='meta'&&!st.fim&&P.meta(st))resolve(true)}
+function prox(){i++;mostra()}
+function mostra(){
+  cancelAnimationFrame(raf);
+  D.prog.style.width=(100*i/fila.length)+'%';
+  if(i>=fila.length)return fim();
+  salvaPos();
+  P=fila[i];var F=P.fig;
+  st={p:F&&F.ponto?F.ponto.slice():null,v:{},t:0,fim:false,ok:false,sel:null,n:1};
+  D.stage.innerHTML='';D.stage.className='stage'+(F?'':' solo');cv=null;D.read=null;barra('');
+  if(F){
+    var col=el('div','figcol'),box=el('div','figbox');box.style.setProperty('--asp',F.asp||1);
+    cv=el('canvas','fig'+(F.arrasta?' drag':''));box.appendChild(cv);col.appendChild(box);
+    if(F.leitura){D.read=el('div','read');col.appendChild(D.read)}
+    (F.controles||[]).forEach(function(k){
+      st.v[k.k]=k.v;var r=el('label','ctl','<span>'+k.rot+'</span>'),inp=el('input'),out=el('output');
+      inp.type='range';inp.min=k.min;inp.max=k.max;inp.step=k.passo||1;inp.value=k.v;
+      var sh=function(){out.textContent=fmt(+inp.value,k.d==null?0:k.d)+(k.un||'')};sh();
+      inp.oninput=function(){st.v[k.k]=+inp.value;sh();desenha();checaMeta()};
+      r.appendChild(inp);r.appendChild(out);col.appendChild(r)});
+    if(F.arrasta){var mv=function(e){if(e.type==='pointermove'&&!e.buttons&&e.pointerType==='mouse')return;
+        var b=cv.getBoundingClientRect(),J=F.jan||[-3,3,-3,3];
+        st.p=[Math.max(J[0],Math.min(J[1],J[0]+(e.clientX-b.left)/b.width*(J[1]-J[0]))),Math.max(J[2],Math.min(J[3],J[3]-(e.clientY-b.top)/b.height*(J[3]-J[2])))];
+        desenha();checaMeta()};
+      cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',mv)}
+    D.stage.appendChild(col);
+  }
+  var pn=el('div','panel');D.stage.appendChild(pn);
+  var rot=P.rot||{ver:'Observe',meta:'Mexa na figura',escolha:'Preveja',numero:'Calcule',deducao:'De onde vem'}[P.tipo];
+  pn.appendChild(el('div','kick',(P._rev?'Revisão · ':'')+rot));
+  if(P.dado)pn.appendChild(el('div','dado','<span>dado</span>'+P.dado));
+  pn.appendChild(el('div','fala',P.fala));
+  if(P.tipo==='escolha'){
+    var ops=el('div','ops'+(P.g2?' g2':''));
+    P.opcoes.forEach(function(o,n){var b=el('button','op','<span class="k">'+(n+1)+'</span><span>'+o+'</span>');b.type='button';
+      b.onclick=function(){if(st.fim)return;st.sel=n;[].forEach.call(ops.children,function(ch,j){ch.setAttribute('aria-pressed',j===n?'true':'false')});botao('Conferir',true,conf)};
+      ops.appendChild(b)});
+    var conf=function(){var ok=st.sel===P.certa;[].forEach.call(ops.children,function(ch,j){ch.disabled=true;if(j===P.certa)ch.classList.add('certa');else if(j===st.sel)ch.classList.add('errada')});resolve(ok)};
+    pn.appendChild(ops);botao('Conferir',false,conf);
+  }else if(P.tipo==='numero'){
+    var bx=el('div','num'),inp=el('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='?';inp.autocomplete='off';
+    bx.appendChild(inp);if(P.un)bx.appendChild(el('span',null,P.un));pn.appendChild(bx);
+    var cf=function(){var v=parseFloat(inp.value.replace(',','.').replace('−','-'));if(isNaN(v))return;inp.disabled=true;
+      var ok=Math.abs(v-P.resposta)<=(P.tol==null?.01:P.tol);if(!ok)P._txt=inp.value;resolve(ok);
+      if(!ok)D.fb.querySelector('h4').textContent='Quase. Resposta: '+fmt(P.resposta,P.d==null?(Number.isInteger(P.resposta)?0:2):P.d)+(P.un?' '+P.un:'')};
+    inp.oninput=function(){botao('Conferir',inp.value.trim()!=='',cf)};botao('Conferir',false,cf);
+    setTimeout(function(){inp.focus()},50);
+  }else if(P.tipo==='deducao'){
+    var dd=el('div','ded');pn.appendChild(dd);
+    var poe=function(){var l=P.linhas[st.n-1],ln=el('div','ln nova','<div class="eq">'+l.eq+'</div>'+(l.por?'<div class="por">'+l.por+'</div>':''));
+      [].forEach.call(dd.children,function(ch){ch.classList.remove('nova')});dd.appendChild(ln);mj(ln);pn.scrollTop=pn.scrollHeight;desenha();
+      if(st.n>=P.linhas.length){resolve(true);botao('Continuar',true,prox)}else botao('Próximo passo',true,function(){st.n++;poe()})};
+    poe();
+  }else if(P.tipo==='meta'){
+    botao('Continuar',false,prox);if(P.dica)barra('','',''),D.fb.innerHTML='<p style="color:var(--muted)">'+P.dica+'</p>';
+  }else{botao('Continuar',true,function(){resolve(true);prox()})}
+  mj(pn);
+  desenha();
+  if(F&&F.anima&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t0=performance.now();
+    var lp=function(now){st.t=(now-t0)/1000;desenha();raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)}
+}
+function fxHtml(){return caderno.map(function(f){return '<div class="fx"><div class="n">'+f.nome+'</div>'+f.tex+(f.nota?'<div class="nt">'+f.nota+'</div>':'')+'</div>'}).join('')||'<p style="color:var(--muted)">Vazio por enquanto. As fórmulas entram aqui conforme você as descobre.</p>'}
+function fimSim(){
+  var min=Math.max(1,Math.round((Date.now()-ini)/60000)),pct=nq?Math.round(100*nok/nq):0;
+  try{if(retoma){localStorage.removeItem(chave()+':pick');localStorage.setItem(chave(),JSON.stringify({ok:nok,q:nq,t:Date.now(),sim:1,por:por,min:min}))}}catch(e){}
+  var fracos=[],linhas=(L.grupos||[]).filter(function(g){return por[g[0]]}).map(function(g){var r=por[g[0]],f=r[0]/r[1]<.7;if(f)fracos.push(g[0]);
+    return '<div class="sr'+(f?' bad':'')+'"><span>'+g[0]+'</span><div class="pg"><i style="width:'+(100*r[0]/r[1])+'%"></i></div><b>'+r[0]+'/'+r[1]+'</b>'+(f?'<a href="'+g[1]+'">rever</a>':'<em>ok</em>')+'</div>'}).join('');
+  cv=null;D.stage.className='stage';barra('');
+  D.stage.innerHTML='<div class="fim"><div class="kick">Simulado concluído</div><h2>'+L.titulo+'</h2>'+
+    '<div class="pl"><div><b>'+nok+'/'+nq+'</b>acertos</div><div><b>'+pct+'%</b>aproveitamento</div><div><b>'+min+' min</b>tempo</div></div>'+
+    '<div class="simr">'+linhas+'</div><p class="simv">'+(fracos.length?'Rever antes da prova: <b>'+fracos.join(', ')+'</b>.':'Nada abaixo de 70%. Cada simulado sorteia questões novas, vale repetir.')+'</p>'+
+    '<p><a class="volta" href="../index.html">← Trilha com todas as lições</a></p></div>';
+  botao('Novo simulado',true,function(){location.href=location.pathname});
+}
+function fim(){
+  if(retoma){try{localStorage.removeItem(chave()+':pos')}catch(e){}}
+  try{if(location.hash!=='#fim'){var old=JSON.parse(localStorage.getItem(chave())||'null');
+    localStorage.setItem(chave(),JSON.stringify(soErros&&old?Object.assign(old,{err:errs,t:Date.now()}):{ok:nok,q:nq,t:Date.now(),err:errs}))}}catch(e){}
+  if(L.simulado)return fimSim();
+  cv=null;D.stage.className='stage';barra('');
+  D.stage.innerHTML='<div class="fim"><div class="kick">'+(soErros?'Treino de erros concluído'+(errs.length?' · ainda '+errs.length+' para rever':' · tudo certo agora'):'Lição concluída')+'</div><h2>'+L.titulo+'</h2>'+
+    '<div class="pl"><div><b>'+nok+'/'+nq+'</b>acertos de primeira</div><div><b>'+caderno.length+'</b>fórmulas no caderno</div></div>'+
+    '<div class="fxs">'+fxHtml()+'</div><p><a class="volta" href="../index.html">← Trilha com todas as lições</a></p></div>';
+  mj(D.stage);
+  if(L.proxima)botao('Próxima lição',true,function(){location.href=L.proxima});
+  else botao('Refazer',true,function(){location.reload()});
+}
+window.Licao=function(def){
+  L=def;fila=def.passos.slice();document.title=def.titulo;
+  var app=el('div','app');if(def.cor)app.style.setProperty('--cor','var(--'+def.cor+')');
+  app.innerHTML='<div class="top"><a class="ic" href="../index.html" title="Trilha" aria-label="Voltar para a trilha">⌂</a><button class="ic" id="bk" title="Voltar um passo" aria-label="Voltar um passo">←</button><div class="prog"><i></i></div>'+
+    '<div class="seq"></div><button class="cad" id="cd">Caderno <b>0</b></button></div><div class="stage"></div>'+
+    '<div class="bar"><div class="in"><div class="fb"></div><button class="go"></button></div></div><aside class="gav"></aside>';
+  document.body.appendChild(app);
+  D={stage:app.querySelector('.stage'),bar:app.querySelector('.bar'),fb:app.querySelector('.fb'),go:app.querySelector('.go'),
+     prog:app.querySelector('.prog i'),seq:app.querySelector('.seq'),cadn:app.querySelector('#cd b'),gav:app.querySelector('.gav')};
+  app.querySelector('#bk').onclick=function(){if(i>0){i--;mostra()}};
+  app.querySelector('#cd').onclick=function(){var on=D.gav.classList.toggle('on');if(on){D.gav.innerHTML='<h3>Caderno de fórmulas</h3>'+fxHtml();mj(D.gav)}};
+  D.stage.addEventListener('pointerdown',function(){D.gav.classList.remove('on')});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!D.go.disabled){e.preventDefault();D.go.click()}
+    else if(e.key==='Escape')D.gav.classList.remove('on')
+    else if(P&&P.tipo==='escolha'&&!st.fim&&/^[1-9]$/.test(e.key)){var b=D.stage.querySelectorAll('.op')[+e.key-1];if(b)b.click()}
+  });
+  tok();
+  ini=Date.now();if(!location.hash||location.hash==='#'){retoma=true;lePos()}
+  if(location.hash==='#erros'){try{var o=JSON.parse(localStorage.getItem(chave())||'null'),fe=((o&&o.err)||[]).map(function(x){return def.passos[x]}).filter(Boolean);if(fe.length){fila=fe;soErros=true}}catch(e){}}
+  var h=parseInt(location.hash.slice(1),10);if(h>0&&h<=fila.length)i=h-1;
+  if(location.hash==='#fim'){fila.forEach(function(q){if(q.guarda)caderno.push(q.guarda)});D.cadn.textContent=caderno.length;i=fila.length}
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){tok();desenha()});
+  window.addEventListener('resize',desenha);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(desenha);
+  mostra();
+  if(/^#\d+r$/.test(location.hash)&&P){if(P.tipo==='deducao'){var g=0;while(st.n<P.linhas.length&&g++<50)D.go.click()}else if(P.tipo!=='ver'){nq--;resolve(true)}}
+};
+})();
+
+</script>
+<script>
+window.__col=[];window.__real=window.Licao;window.Licao=function(d){window.__col.push(d)};
+(function(){
+// Sem03 · Lição 1 · Leis de Kirchhoff
+(function(){
+/* ---------- desenho de circuito ---------- */
+var PI2=Math.PI*2;
+function cor(g,k){return g.T[k]||k}
+function px(g,d){return Math.abs(g.X(d)-g.X(0))}
+function ctr(g,x,y,s,k,p,dx,dy){var c=g.c;c.textAlign='center';c.textBaseline='middle';g.texto(x,y,s,k,p||17,dx||0,dy||0);c.textAlign='left';c.textBaseline='alphabetic'}
+function fio(g,ps,k,w,tr){g.linha(ps,k||'ink',w||2.5,tr)}
+function no(g,x,y,k,r){var c=g.c;c.fillStyle=cor(g,k||'ink');c.beginPath();c.arc(g.X(x),g.Y(y),r||5,0,PI2);c.fill()}
+function resistor(g,x0,y0,x1,y1,k,w){
+  var dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,b=Math.min(L,1.5),l0=(L-b)/2,a=.2,ps=[[x0,y0],[x0+ux*l0,y0+uy*l0]],n=6,q;
+  for(q=0;q<n;q++){var t=l0+b*(q+.5)/n,s=q%2?-1:1;ps.push([x0+ux*t+nx*a*s,y0+uy*t+ny*a*s])}
+  ps.push([x0+ux*(l0+b),y0+uy*(l0+b)]);ps.push([x1,y1]);g.linha(ps,k||'ink',w||2.5)}
+function fonteV(g,x,y,r,k){g.circ(x,y,px(g,r),k||'ink',null,'surface');ctr(g,x,y+r*.45,'+',k||'ink',18);ctr(g,x,y-r*.45,'−',k||'ink',18)}
+function fonteI(g,x,y,r,k){g.circ(x,y,px(g,r),k||'ink',null,'surface');g.seta(x,y-r*.6,x,y+r*.65,k||'ink',2.5)}
+function capacitor(g,x0,y0,x1,y1,k){
+  var dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,h=.13,p=.4,mx=(x0+x1)/2,my=(y0+y1)/2;
+  g.linha([[x0,y0],[mx-ux*h,my-uy*h]],k||'ink',2.5);g.linha([[mx+ux*h,my+uy*h],[x1,y1]],k||'ink',2.5);
+  g.linha([[mx-ux*h+nx*p,my-uy*h+ny*p],[mx-ux*h-nx*p,my-uy*h-ny*p]],k||'ink',3.5);
+  g.linha([[mx+ux*h+nx*p,my+uy*h+ny*p],[mx+ux*h-nx*p,my+uy*h-ny*p]],k||'ink',3.5)}
+function indutor(g,x0,y,x1,k){
+  var c=g.c,b=Math.min(x1-x0,1.4),a=(x0+x1)/2-b/2,r=b/8,q;
+  g.linha([[x0,y],[a,y]],k||'ink',2.5);g.linha([[a+b,y],[x1,y]],k||'ink',2.5);
+  c.strokeStyle=cor(g,k||'ink');c.lineWidth=2.5;c.beginPath();
+  for(q=0;q<4;q++)c.arc(g.X(a+r*(2*q+1)),g.Y(y),px(g,r),Math.PI,0);
+  c.stroke()}
+function cargas(g,ps,s0,n,k,r){
+  var L=[],tot=0,q,j;
+  for(q=0;q<ps.length-1;q++){var d=Math.hypot(ps[q+1][0]-ps[q][0],ps[q+1][1]-ps[q][1]);L.push(d);tot+=d}
+  for(j=0;j<n;j++){var s=((s0+j*tot/n)%tot+tot)%tot;
+    for(q=0;q<L.length;q++){if(s<=L[q]){var f=s/L[q];no(g,ps[q][0]+(ps[q+1][0]-ps[q][0])*f,ps[q][1]+(ps[q+1][1]-ps[q][1])*f,k||'accent',r||5);break}s-=L[q]}}}
+
+/* ---------- figuras desta lição ---------- */
+var LOOP=[[1.5,3.5],[1.5,6],[8.5,6],[8.5,1],[1.5,1],[1.5,3.5]];
+function circSimples(g,i,brilho){
+  fio(g,[[1.5,4.2],[1.5,6],[8.5,6]]);fio(g,[[8.5,1],[1.5,1],[1.5,2.8]]);
+  if(brilho){var c=g.c;c.globalAlpha=Math.min(.55,brilho);c.fillStyle=cor(g,'grad');c.beginPath();c.arc(g.X(8.5),g.Y(3.5),px(g,.5+brilho*1.6),0,PI2);c.fill();c.globalAlpha=1}
+  cargas(g,LOOP,g.st.t*i*.7,16,'accent');
+  resistor(g,8.5,6,8.5,1);fonteV(g,1.5,3.5,.7);
+}
+// nó com fios. fs: [{ang, i, ent, rot, txt, k}]
+function figNo(g,fs,saldo){
+  var cx=5,cy=3.5,ent=0,sai=0;
+  fs.forEach(function(f){
+    var a=f.ang*Math.PI/180,ux=Math.cos(a),uy=Math.sin(a),k=f.k||(f.ent?'accent':'div'),len=f.i==null?1.2:Math.max(.4,f.i*.5),nx=-uy,ny=ux;
+    if(ny<0){nx=-nx;ny=-ny}
+    fio(g,[[cx,cy],[cx+ux*4.2,cy+uy*4.2]],'muted',2);
+    if(f.i==null||f.i>.05){
+      if(f.ent)g.seta(cx+ux*(.55+len),cy+uy*(.55+len),cx+ux*.55,cy+uy*.55,k,5);
+      else g.seta(cx+ux*.55,cy+uy*.55,cx+ux*(.55+len),cy+uy*(.55+len),k,5)}
+    if(f.i!=null){if(f.ent)ent+=f.i;else sai+=f.i}
+    ctr(g,cx+ux*3.1+nx*.6,cy+uy*3.1+ny*.6,f.txt||(f.rot+' = '+fmt(f.i,f.d||0)+' A'),k,18);
+  });
+  var s=ent-sai,z=Math.abs(s)<.01;
+  if(saldo){no(g,cx,cy,z?'ok':'bad',8+Math.min(16,5*Math.abs(s)));
+    ctr(g,cx,cy-1.2,z?'nada sobra no nó':(s>0?'sobra ':'falta ')+fmt(Math.abs(s),1)+' C por segundo',z?'ok':'bad',17)}
+  else no(g,cx,cy,'ink',8);
+}
+// Atividade 3 dos slides. et = etapa em destaque
+function figA3(g,et){
+  var fim=g.st.fim,m='muted';
+  fio(g,[[.3,3.4],[5.2,3.4]]);fio(g,[[2.6,.6],[2.6,3.4]]);
+  fio(g,[[5.2,.6],[5.2,5.9],[1.2,5.9]]);fio(g,[[5.2,4.6],[9.7,4.6]]);
+  fio(g,[[5.2,2.4],[9.7,2.4]]);fio(g,[[7.4,2.4],[7.4,1],[9.7,1]]);
+  g.seta(.6,3.75,1.8,3.75,m,2.5);ctr(g,1.2,4.15,'i₂ = 2 A',et===1?'ink':m,17);
+  g.seta(2.25,1.2,2.25,2.4,m,2.5);ctr(g,1.5,1.8,'i₃ = 3 A',et===1?'ink':m,17);
+  g.seta(3.6,6.25,2.2,6.25,m,2.5);ctr(g,2.9,6.65,'i₁ = 1 A',et===2?'ink':m,17);
+  g.seta(7.2,4.95,8.6,4.95,m,2.5);ctr(g,7.9,5.35,'i₅ = 2 A',et===2?'ink':m,17);
+  g.seta(4.85,1.0,4.85,2.1,m,2.5);ctr(g,4.1,1.5,'i₄ = 4 A',et===2?'ink':m,17);
+  g.seta(9.3,2.75,8.1,2.75,m,2.5);ctr(g,8.7,3.15,'i₆ = 2 A',et===3?'ink':m,17);
+  // iA
+  g.seta(3.2,3.75,4.4,3.75,'accent',3.5);
+  ctr(g,3.8,4.15,(et>1||fim)?'iA = 5 A':'iA = ?','accent',18);
+  if(et>=2){g.seta(6.9,2.75,5.8,2.75,'rot',3.5);ctr(g,6.35,3.15,(et>2||fim)?'iB = −6 A':'iB = ?','rot',18)}
+  if(et>=3){g.seta(9.3,.65,8.1,.65,'grad',3.5);ctr(g,8.7,.3,fim?'i = −8 A':'i = ?','grad',18,0,-2);
+    if(fim){g.seta(8.1,1.35,9.3,1.35,'ok',4.5);ctr(g,8.7,1.75,'real: 8 A','ok',17)}}
+  no(g,2.6,3.4,et===1?'accent':'ink',et===1?8:5);
+  [[5.2,4.6],[5.2,3.4],[5.2,2.4]].forEach(function(p){no(g,p[0],p[1],et===2?'rot':'ink',et===2?7:5)});
+  if(et===2)fio(g,[[5.2,2.4],[5.2,4.6]],'rot',5);
+  no(g,7.4,2.4,et===3?'grad':'ink',et===3?8:5);
+}
+// malha com "altímetro" de tensão. janela [0,12,0,7]
+function figAlt(g,V,v1,v2,rot2){
+  var yv=function(v){return 1.8+v*.33},fimV=V-v1-v2,z=Math.abs(fimV)<.01;
+  fio(g,[[1.6,4.2],[1.6,5.8],[4.8,5.8]]);fio(g,[[4.8,1.2],[1.6,1.2],[1.6,2.8]]);
+  resistor(g,1.6,5.8,4.8,5.8,'div',3);resistor(g,4.8,5.8,4.8,1.2,'rot',3);fonteV(g,1.6,3.5,.7,'accent');
+  no(g,1.6,1.2,'ink',6);ctr(g,1.15,.9,'a','ink',18);
+  ctr(g,3.2,6.4,'R₁ cai '+v1+' V','div',17);ctr(g,.48,3.5,'+'+V+' V','accent',17);ctr(g,3.65,3.8,'R₂','rot',17);ctr(g,3.65,3.25,rot2||('cai '+v2+' V'),'rot',17);
+  // gráfico
+  fio(g,[[6.6,.7],[6.6,6.5]],'muted',1.5);ctr(g,9.1,6.72,'energia de cada coulomb (J/C = V)','muted',15);
+  fio(g,[[6.6,yv(0)],[11.7,yv(0)]],'muted',1.5,[5,5]);
+  fio(g,[[6.8,yv(0)],[7.4,yv(0)]],'ink',3);
+  fio(g,[[7.4,yv(0)],[7.4,yv(V)]],'accent',4);fio(g,[[7.4,yv(V)],[8.6,yv(V)]],'ink',3);
+  fio(g,[[8.6,yv(V)],[8.6,yv(V-v1)]],'div',4);fio(g,[[8.6,yv(V-v1)],[10,yv(V-v1)]],'ink',3);
+  fio(g,[[10,yv(V-v1)],[10,yv(fimV)]],'rot',4);fio(g,[[10,yv(fimV)],[11.3,yv(fimV)]],'ink',3);
+  ctr(g,7.4,yv(V)+.35,'fonte +'+V,'accent',16);ctr(g,9.25,yv(V-v1/2),'R₁ −'+v1,'div',16);
+  ctr(g,10.75,yv(V-v1-v2/2)+(v2<1.5?.4:0),'R₂ −'+v2,'rot',16);
+  no(g,6.8,yv(0),'ink',6);ctr(g,6.95,yv(0)-.38,'sai de a','ink',13,16);
+  no(g,11.3,yv(fimV),z?'ok':'bad',7);
+  ctr(g,10.6,yv(fimV)-.42,z?'voltou em a: 0 V':'chegou com '+fmt(fimV,0)+' V',z?'ok':'bad',16);
+}
+// Atividade 4 dos slides. janela [0,12,0,7.8]
+function figA4(g,modo){
+  var xs=[2,6,10],fim=g.st.fim,q;
+  fio(g,[[2,.6],[10,.6]]);
+  for(q=0;q<3;q++){var x=xs[q],a=3*q+1,b=3*q+2;
+    fio(g,[[x,6.6],[x,5.3]]);fio(g,[[x,4.1],[x,3.4]]);resistor(g,x,3.4,x,.6);fonteV(g,x,4.7,.6);
+    ctr(g,x-1,4.7,'v'+'₁₂₃₄₅₆₇₈'[a-1],'ink',18);ctr(g,x-1,2,'v'+'₁₂₃₄₅₆₇₈'[b-1],'ink',18);
+    ctr(g,x-.45,2.75,'+','ink',17);ctr(g,x-.45,1.25,'−','ink',17);
+    g.seta(x+.95,4.2,x+.95,5.2,'ok',3);ctr(g,x+1.4,4.7,'i'+'₁₂₃₄₅₆₇₈'[a-1],'ok',18);
+    g.seta(x+.6,2.5,x+.6,1.5,'bad',3);ctr(g,x+1.05,2,'i'+'₁₂₃₄₅₆₇₈'[b-1],'bad',18);
+    no(g,x,3.6,'ink',4)}
+  [[2,6,'₃'],[6,10,'₆']].forEach(function(r){
+    resistor(g,r[0],6.6,r[1],6.6);var m=(r[0]+r[1])/2;
+    ctr(g,m-1,6.98,'+','ink',17);ctr(g,m+1,6.98,'−','ink',17);ctr(g,m,6.05,'v'+r[2],'ink',18);
+    g.seta(m-.5,7.25,m+.5,7.25,'bad',3);ctr(g,m+.95,7.3,'i'+r[2],'bad',18)});
+  if(modo==='no'){g.circ(6,6.6,13,'accent',null,fim?'accent':null);if(!fim)no(g,6,6.6,'accent',6)}
+  else{no(g,6,6.6,'ink',5);
+    var c=g.c;c.strokeStyle=cor(g,'accent');c.lineWidth=3;c.setLineDash([7,6]);c.beginPath();c.arc(g.X(4),g.Y(3.9),px(g,.75),Math.PI*.9,Math.PI*2.6);c.stroke();c.setLineDash([]);
+    g.seta(4.62,4.32,4.45,4.5,'accent',3);ctr(g,4,3.9,'volta','accent',15)}
+  no(g,2,6.6,'ink',5);no(g,10,6.6,'ink',5);no(g,6,.6,'ink',5);
+}
+// circuito do slide de topologia
+function figTopo(g){
+  var fim=g.st.fim;
+  fio(g,[[1.5,4.2],[1.5,5.5]]);resistor(g,1.5,5.5,5,5.5);resistor(g,5,5.5,8.5,5.5);resistor(g,5,5.5,5,1.5);
+  fio(g,[[8.5,5.5],[8.5,4.2]]);fio(g,[[8.5,2.8],[8.5,1.5],[1.5,1.5],[1.5,2.8]],fim?'ok':'ink',fim?4:2.5);
+  fonteV(g,1.5,3.5,.7);fonteI(g,8.5,3.5,.7);
+  ctr(g,.4,3.5,'10 V');ctr(g,9.45,3.5,'2 A');ctr(g,3.25,6.1,'5 Ω');ctr(g,6.75,6.1,'3 Ω');ctr(g,5.7,3.5,'4 Ω');
+  no(g,1.5,5.5,'bad',6);no(g,5,5.5,'bad',6);no(g,8.5,5.5,'bad',6);
+  ctr(g,1.5,6.05,'A','bad',17);ctr(g,5,6.05,'B','bad',17);ctr(g,8.5,6.05,'C','bad',17);
+  if(fim){no(g,5,1.5,'ok',7);ctr(g,5,.85,'D: o fio de baixo inteiro é um nó só','ok',17)}
+  else{no(g,1.5,1.5,'ink',6);no(g,5,1.5,'ink',6);no(g,8.5,1.5,'ink',6)}
+}
+// circuito das Atividades 1 e 2. janela [0,10.6,0,7]
+function figA1(g){
+  var fim=g.st.fim,s=fim?'ok':'ink';
+  fio(g,[[1.2,4],[1.2,5.6]],s);resistor(g,1.2,5.6,3.6,5.6,s);fio(g,[[1.2,2.8],[1.2,1.2],[3.6,1.2]]);
+  indutor(g,3.6,5.6,5.5);capacitor(g,5.5,5.6,7,5.6);resistor(g,7,5.6,9.4,5.6);resistor(g,9.4,5.6,9.4,1.2);
+  capacitor(g,3.6,5.6,3.6,1.2);capacitor(g,7,5.6,7,1.2);resistor(g,3.6,1.2,7,1.2);fio(g,[[7,1.2],[9.4,1.2]]);
+  fonteV(g,1.2,3.4,.6,s);
+  ctr(g,.4,3.4,'Vs',s,18);ctr(g,2.4,6.2,'3 kΩ',s);ctr(g,4.55,6.2,'2 H');ctr(g,6.25,6.4,'0,5 pF');ctr(g,8.2,6.2,'5 kΩ');
+  ctr(g,10,3.4,'1 kΩ');ctr(g,4.35,3.4,'1 pF');ctr(g,7.75,3.4,'1 pF');ctr(g,5.3,.6,'2 kΩ');
+  [[1.2,5.6,'A',-.3,.4],[3.6,5.6,'B',0,.5],[5.5,5.6,'C',0,-.5],[7,5.6,'D',0,.5],[9.4,5.6,'E',.3,.4],[3.6,1.2,'F',0,-.5],[7,1.2,'G',0,-.5]].forEach(function(p){
+    no(g,p[0],p[1],'ink',5);ctr(g,p[0]+p[3],p[1]+p[4],p[2],'bad',18)});
+}
+// elemento genérico com polaridade e corrente
+function figRamo(g){
+  var fim=g.st.fim,c=g.c;
+  fio(g,[[5,6.4],[5,5]]);fio(g,[[5,2],[5,.6]]);
+  c.fillStyle=cor(g,'surface');c.strokeStyle=cor(g,'ink');c.lineWidth=3;c.beginPath();c.rect(g.X(3.8),g.Y(5),px(g,2.4),px(g,3));c.fill();c.stroke();
+  ctr(g,5,3.5,fim?'fornece 20 W':'ramo',fim?'ok':'ink',17);
+  ctr(g,4.3,4.5,'+','ink',22);ctr(g,4.3,2.5,'−','ink',22);ctr(g,2.9,3.5,'10 V','ink',17);
+  g.seta(5.5,5.3,5.5,6.3,'accent',4.5);ctr(g,6.6,5.8,'2 A sai pelo +','accent',16,26);
+  g.seta(5.5,.7,5.5,1.7,'accent',4.5);
+}
+function figSerie(g){
+  var fim=g.st.fim;
+  fio(g,[[1.5,4.2],[1.5,6]]);resistor(g,1.5,6,8.5,6,'div',3);resistor(g,8.5,6,8.5,1,'rot',3);fio(g,[[8.5,1],[1.5,1],[1.5,2.8]]);
+  fonteV(g,1.5,3.5,.7,'accent');
+  ctr(g,3.2,3.5,'fornece 24 W','accent',18);ctr(g,.4,3.5,'12 V','accent');
+  ctr(g,5,6.6,'R₁ = 2 Ω','div',18);ctr(g,5,5.3,'absorve 8 W','div',18);
+  ctr(g,7.3,3.8,'R₂ = 4 Ω','rot',18);ctr(g,7.3,3.2,fim?'absorve 16 W':'absorve ?','rot',18);
+  g.seta(2.4,6.45,3.4,6.45,'ink',2.5);ctr(g,2.9,6.8,'2 A','ink',16);
+}
+
+var J=[0,10,0,7],A=10/7;
+
+Licao({
+titulo:'Leis de Kirchhoff',cor:'accent',proxima:'02-redes-resistivas.html',
+passos:[
+{tipo:'ver',
+ fala:'Corrente é carga passando por segundo. <small>Mexa na corrente e veja as cargas andarem mais rápido pelo fio.</small>',
+ fig:{jan:J,asp:A,eixos:false,anima:true,
+  controles:[{k:'i',rot:'corrente i',min:1,max:5,passo:1,v:2,un:' A'}],
+  extra:function(g){var i=g.st.v.i;circSimples(g,i);
+    fio(g,[[5,5.35],[5,6.65]],'div',3,[6,5]);ctr(g,5,4.9,'por aqui passam '+i+' C a cada segundo','div',17);
+    g.seta(2.6,6.5,3.8,6.5,'accent',3);ctr(g,3.2,6.8,'i','accent',18);ctr(g,2.75,3.5,'fonte');ctr(g,7.55,3.5,'resistor')},
+  leitura:function(st){return[['corrente',st.v.i+' A'],['carga que passa em 1 s',st.v.i+' C'],['em 10 s',10*st.v.i+' C']]}},
+ guarda:{nome:'Corrente',tex:'$$i=\\frac{dq}{dt}$$',nota:'Carga por tempo. $1\\,\\text{A}=1\\,\\text{C/s}$. Sentido convencional: do $+$ para o $-$ por fora da fonte.'}},
+
+{tipo:'meta',
+ dado:'Entram no nó: $i_1=3\\,\\text{A}$ e $i_2$.$\\quad$Sai: $i_3=5\\,\\text{A}$.',
+ fala:'Ajuste $i_2$ até não sobrar nem faltar carga no nó.',
+ fig:{jan:J,asp:A,eixos:false,
+  controles:[{k:'i2',rot:'i₂',min:0,max:6,passo:.5,v:.5,d:1,un:' A'}],
+  extra:function(g){figNo(g,[{ang:150,i:3,ent:1,rot:'i₁'},{ang:210,i:g.st.v.i2,ent:1,rot:'i₂',d:1},{ang:0,i:5,ent:0,rot:'i₃'}],true)},
+  leitura:function(st){var e=3+st.v.i2;return[['entra por segundo','3 + '+fmt(st.v.i2,1)+' = '+fmt(e,1)+' C'],['sai por segundo','5 C'],['saldo no nó',fmt(e-5,1)+' C/s']]}},
+ meta:function(st){return Math.abs(st.v.i2-2)<.01},
+ porque:'Um nó é só um ponto de fio, não é um reservatório. Tudo que entra por segundo tem que sair.',
+ conta:'$$\\underbrace{3+2}_{\\text{entra}}=\\underbrace{5}_{\\text{sai}}$$'},
+
+{tipo:'escolha',
+ dado:'Num nó entram $2\\,\\text{A}$ e $4\\,\\text{A}$. Um terceiro fio, bem fino, é a única saída.',
+ fala:'Quanta corrente sai pelo fio fino?',g2:true,
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){var f=g.st.fim;
+   figNo(g,[{ang:150,i:2,ent:1,rot:'i₁'},{ang:210,i:4,ent:1,rot:'i₂'},{ang:0,i:f?6:null,ent:0,rot:'i₃',txt:f?'i₃ = 6 A':'i₃ = ?'}],f)}},
+ opcoes:['$6\\,\\text{A}$','Menos de $6\\,\\text{A}$, o fio fino segura','$3\\,\\text{A}$','$2\\,\\text{A}$'],certa:0,
+ porque:'Fio fino muda a corrente do circuito todo, mas no nó a conta sempre fecha: se entram 6, saem 6.',
+ conta:'$$i_3=i_1+i_2=2+4=6\\,\\text{A}$$'},
+
+{tipo:'deducao',rot:'De onde vem · LKC',
+ dado:'Entram $3\\,\\text{A}$ e $2\\,\\text{A}$, sai $5\\,\\text{A}$.',
+ fala:'A conta do nó, agora em símbolos.',
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){
+   figNo(g,[{ang:150,i:3,ent:1,rot:'i₁'},{ang:210,i:2,ent:1,rot:'i₂'},{ang:0,i:5,ent:0,rot:'i₃'}],g.st.n>=3)}},
+ linhas:[
+  {eq:'$$\\underbrace{3+2}_{\\text{entra, C/s}}-\\underbrace{5}_{\\text{sai, C/s}}=0$$',por:'É o saldo que você zerou com o slider.'},
+  {eq:'$$\\frac{dq_{\\text{nó}}}{dt}=\\sum i_{\\text{entra}}-\\sum i_{\\text{sai}}$$',por:'Conservação de carga: carga não some nem aparece. O que entra menos o que sai é o que ficaria parado no nó.'},
+  {eq:'$$\\frac{dq_{\\text{nó}}}{dt}=0$$',por:'Um nó não armazena nem acumula carga.'},
+  {eq:'$$\\sum i_{\\text{entra}}=\\sum i_{\\text{sai}}$$',por:'Lei de Kirchhoff das Correntes (LKC).'}],
+ guarda:{nome:'LKC (nó)',tex:'$$\\sum i_{\\text{entra}}=\\sum i_{\\text{sai}}$$',nota:'Vem da conservação de carga: nó não acumula carga.'}},
+
+{tipo:'numero',rot:'Na prova · Atividade 3 dos slides (1 de 3)',
+ dado:'No nó da esquerda entram $i_2=2\\,\\text{A}$ e $i_3=3\\,\\text{A}$. Sai $i_A$.',
+ fala:'Quanto vale $i_A$?',un:'A',
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){figA3(g,1)}},
+ resposta:5,porque:'Comece pelo nó em que só falta uma corrente.',
+ conta:'$$i_A=i_2+i_3=2+3=5\\,\\text{A}$$'},
+
+{tipo:'numero',rot:'Na prova · Atividade 3 dos slides (2 de 3)',
+ dado:'Nó central (a barra roxa é um nó só).<br>Entram: $i_A=5$, $i_4=4$ e $i_B$ (seta chutada entrando).<br>Saem: $i_1=1$ e $i_5=2$.',
+ fala:'Quanto vale $i_B$, com sinal?',un:'A',
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){figA3(g,2)}},
+ resposta:-6,porque:'Deu negativo: a corrente real vai contra a seta chutada. Não apague, siga com o sinal.',
+ conta:'$$\\underbrace{5+4+i_B}_{\\text{entra}}=\\underbrace{1+2}_{\\text{sai}}\\ \\Rightarrow\\ i_B=3-9=-6\\,\\text{A}$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 3 dos slides (3 de 3)',
+ dado:'Nó da direita: entram $i$ (seta chutada para a esquerda) e $i_6=2\\,\\text{A}$. Sai $i_B=-6\\,\\text{A}$.',
+ fala:'Qual é a corrente $i$ de verdade?',g2:true,
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){figA3(g,3)}},
+ opcoes:['$8\\,\\text{A}$ para a direita','$8\\,\\text{A}$ para a esquerda','$4\\,\\text{A}$ para a direita','$4\\,\\text{A}$ para a esquerda'],certa:0,
+ porque:'$i=-8\\,\\text{A}$ com a seta para a esquerda. O sinal negativo inverte: 8 A para a direita.',
+ conta:'$$i+i_6=i_B\\ \\Rightarrow\\ i=\\underbrace{-6}_{i_B}-\\underbrace{2}_{i_6}=-8\\,\\text{A}$$',
+ guarda:{nome:'Corrente negativa',tex:'$$i&lt;0\\ \\Rightarrow\\ \\text{sentido oposto}$$',nota:'Chute um sentido, faça a conta com sinal. Se der negativo, a corrente real vai contra a seta.'}},
+
+{tipo:'meta',
+ dado:'Volta completa saindo de $a$: a fonte sobe $12\\,\\text{V}$, $R_1$ cai $5\\,\\text{V}$, $R_2$ cai o que você escolher.',
+ fala:'Ajuste a queda em $R_2$ até a volta terminar na mesma altura em que começou.',
+ fig:{jan:[0,12,0,7],asp:12/7,eixos:false,
+  controles:[{k:'v2',rot:'queda em R₂',min:0,max:10,passo:1,v:2,un:' V'}],
+  extra:function(g){figAlt(g,12,5,g.st.v.v2)},
+  leitura:function(st){return[['sobe na fonte','+12 V'],['cai em R₁','−5 V'],['cai em R₂','−'+st.v.v2+' V'],['soma da volta',fmt(7-st.v.v2,0)+' V']]}},
+ meta:function(st){return st.v.v2===7},
+ porque:'Tensão é energia por carga. O coulomb que deu a volta está no mesmo ponto, então tem a mesma energia de antes.',
+ conta:'$$+12-5-7=0$$',
+ guarda:{nome:'Tensão',tex:'$$v=\\frac{dw}{dq}$$',nota:'Energia por carga. $1\\,\\text{V}=1\\,\\text{J/C}$.'}},
+
+{tipo:'deducao',rot:'De onde vem · LKT',
+ dado:'Fonte: $+12\\,\\text{V}$.$\\quad$Quedas: $5\\,\\text{V}$ em $R_1$ e $7\\,\\text{V}$ em $R_2$.',
+ fala:'A volta na malha, agora em símbolos.',
+ fig:{jan:[0,12,0,7],asp:12/7,eixos:false,extra:function(g){figAlt(g,12,5,7)}},
+ linhas:[
+  {eq:'$$+12-5-7=0$$',por:'A volta que você fechou: sobe na fonte, desce nos resistores.'},
+  {eq:'$$v=\\frac{dw}{dq}$$',por:'Tensão é energia por carga. A fonte dá 12 J a cada coulomb, os resistores tiram 5 J e 7 J.'},
+  {eq:'$$\\Delta w_{\\text{volta}}=0$$',por:'Conservação de energia: o coulomb voltou ao ponto $a$, então voltou à energia que tinha em $a$.'},
+  {eq:'$$\\sum_{\\text{malha}} v=0$$',por:'Lei de Kirchhoff das Tensões (LKT). Aumento entra com $+$, queda entra com $-$.'}],
+ guarda:{nome:'LKT (malha)',tex:'$$\\sum_{\\text{malha}} v=0$$',nota:'Vem da conservação de energia. Vale para qualquer caminho fechado. Aumentos com $+$, quedas com $-$.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4 dos slides',
+ dado:'Convenção passiva: no resistor a corrente entra pelo $+$. Na fonte ela sai pelo $+$. As setas já seguem essa regra.',
+ fala:'Qual é a LKC do nó marcado em azul?',
+ fig:{jan:[0,12,0,7.8],asp:12/7.8,eixos:false,extra:function(g){figA4(g,'no')}},
+ opcoes:['$i_3+i_4=i_6$','$i_3=i_4+i_6$','$i_3+i_4+i_6=0$','$i_4=i_6$'],certa:0,
+ porque:'$i_3$ e $i_4$ apontam para o nó, $i_6$ sai dele. (Os slides listam 6 equações e esquecem o nó entre $v_4$ e $v_5$: $i_4+i_5=0$.)',
+ conta:'$$\\underbrace{i_3+i_4}_{\\text{entram}}=\\underbrace{i_6}_{\\text{sai}}$$',
+ guarda:{nome:'Convenção passiva',tex:'$$\\text{passivo: } i \\text{ entra no } +$$',nota:'Resistor, capacitor, indutor: corrente entra pelo $+$ (queda de tensão). Fonte: corrente sai pelo $+$ (aumento de tensão).'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4 dos slides',
+ dado:'Malha da esquerda, sentido horário, começando embaixo à esquerda: $v_2 \\to v_1 \\to v_3 \\to v_4 \\to v_5$.',
+ fala:'Qual é a equação da LKT?',
+ fig:{jan:[0,12,0,7.8],asp:12/7.8,eixos:false,extra:function(g){figA4(g,'malha')}},
+ opcoes:['$+v_2+v_1-v_3-v_4-v_5=0$','$+v_2+v_1+v_3+v_4+v_5=0$','$+v_2+v_1-v_3+v_4+v_5=0$','$+v_1-v_3-v_4=0$'],certa:0,
+ porque:'Atravessou do $-$ para o $+$: subiu, sinal $+$. Atravessou do $+$ para o $-$: caiu, sinal $-$.',
+ conta:'$$\\underbrace{+v_2+v_1}_{\\text{subindo, de − para +}}\\ \\underbrace{-v_3-v_4-v_5}_{\\text{de + para −}}=0$$'},
+
+{tipo:'escolha',rot:'Modelagem topológica',
+ dado:'Ramo: um elemento. Nó: ponto onde ramos se ligam. Malha: caminho fechado.',
+ fala:'Quantos nós tem este circuito?',g2:true,
+ fig:{jan:J,asp:A,eixos:false,extra:figTopo},
+ opcoes:['4','6','5','3'],certa:0,
+ porque:'Fio ideal não tem diferença de potencial: os três pontos de baixo são o mesmo nó D. Ramos: 5 (um por elemento). Malhas: ABDA, BCDB, ABCDA.',
+ guarda:{nome:'Topologia',tex:'$$\\text{ramo}\\quad\\text{nó}\\quad\\text{malha}$$',nota:'Ramo: um elemento. Nó: ponto de ligação (o fio inteiro é um nó só). Malha: caminho que começa e termina no mesmo nó.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividades 1 e 2 dos slides',
+ dado:'Nós: A, B, C, D, E, F, G (7). Ramos: 9, um por componente.',
+ fala:'Qual par de componentes está em série?',
+ fig:{jan:[0,10.6,0,7],asp:10.6/7,eixos:false,extra:figA1},
+ opcoes:['A fonte Vs e o resistor de 3 kΩ','O resistor de 3 kΩ e o indutor de 2 H','Os dois capacitores de 1 pF','O resistor de 2 kΩ e o capacitor de 1 pF'],certa:0,
+ porque:'Série = mesma corrente: o nó entre os dois só pode ter esses dois ramos (nó A). Em B chegam três. Também em série: 2 H com 0,5 pF, e 5 kΩ com 1 kΩ. Em paralelo: nenhum par divide os mesmos dois nós.',
+ guarda:{nome:'Série e paralelo',tex:'$$\\text{série: mesma } i$$$$\\text{paralelo: mesma } v$$',nota:'Série: nó entre eles sem terceiro ramo. Paralelo: ligados nos mesmos dois nós. Pode não ser nenhum dos dois.'}},
+
+{tipo:'ver',rot:'De onde vem · potência (1)',
+ fala:'Cada coulomb entrega $v$ joules no resistor, e passam $i$ coulombs por segundo. <small>Mexa nos dois e veja quantos joules por segundo o resistor recebe.</small>',
+ fig:{jan:J,asp:A,eixos:false,anima:true,
+  controles:[{k:'v',rot:'v (J por C)',min:2,max:12,passo:2,v:6,un:' V'},{k:'i',rot:'i (C por s)',min:1,max:5,passo:1,v:2,un:' A'}],
+  extra:function(g){var v=g.st.v.v,i=g.st.v.i;circSimples(g,i,v*i/60);
+    ctr(g,.4,3.5,v+' V');ctr(g,5,3.9,'cada coulomb entrega '+v+' J','ink',17);ctr(g,5,3.2,'passam '+i+' coulombs por segundo','accent',17);
+    ctr(g,5,2.2,v*i+' J por segundo','grad',20)},
+  leitura:function(st){return[['joules por coulomb',st.v.v],['coulombs por segundo',st.v.i],['joules por segundo',st.v.v+' × '+st.v.i+' = '+st.v.v*st.v.i+' W']]}}},
+
+{tipo:'deducao',rot:'De onde vem · potência (2)',
+ dado:'$v=6\\,\\text{V}=6\\,\\text{J/C}\\qquad i=2\\,\\text{A}=2\\,\\text{C/s}$',
+ fala:'A mesma multiplicação, em símbolos.',
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){circSimples(g,2,.2);ctr(g,.4,3.5,'6 V');ctr(g,5,3.9,'cada coulomb entrega 6 J','ink',17);ctr(g,5,3.2,'passam 2 coulombs por segundo','accent',17);ctr(g,5,2.2,'12 J por segundo','grad',20)}},
+ linhas:[
+  {eq:'$$\\underbrace{6}_{\\text{J/C}}\\times\\underbrace{2}_{\\text{C/s}}=12\\,\\text{J/s}$$',por:'A conta dos dois sliders. O coulomb cancela.'},
+  {eq:'$$p=\\frac{dw}{dt}$$',por:'Definição de potência: energia por tempo. $1\\,\\text{W}=1\\,\\text{J/s}$.'},
+  {eq:'$$p=\\underbrace{\\frac{dw}{dq}}_{v}\\cdot\\underbrace{\\frac{dq}{dt}}_{i}$$',por:'Regra da cadeia: energia por carga vezes carga por tempo.'},
+  {eq:'$$p=v\\cdot i$$',por:'Vale para qualquer componente.'}],
+ guarda:{nome:'Potência',tex:'$$p=\\frac{dw}{dt}=v\\cdot i$$',nota:'Energia por carga vezes carga por tempo. $\\text{V}\\cdot\\text{A}=\\text{W}$.'}},
+
+{tipo:'escolha',rot:'Diagnóstico de ramo',
+ dado:'Num ramo, $v=10\\,\\text{V}$ e uma corrente de $2\\,\\text{A}$ <b>sai</b> pelo terminal $+$.',
+ fala:'O que esse ramo está fazendo?',g2:true,
+ fig:{jan:J,asp:A,eixos:false,extra:figRamo},
+ opcoes:['Fornece $20\\,\\text{W}$','Absorve $20\\,\\text{W}$','Fornece $5\\,\\text{W}$','Absorve $5\\,\\text{W}$'],certa:0,
+ porque:'Corrente saindo pelo $+$: a carga sai com mais energia do que entrou, o ramo age como fonte. Entrando pelo $+$, ele absorveria.',
+ conta:'$$p=v\\cdot i=10\\cdot 2=20\\,\\text{W}\\quad(\\text{fornecida})$$',
+ guarda:{nome:'Absorve ou fornece',tex:'$$i \\text{ entra no } + :\\ \\text{absorve}$$',nota:'Corrente entra pelo $+$: o ramo absorve $p=vi$ (passivo). Corrente sai pelo $+$: o ramo fornece $p=vi$ (ativo).'}},
+
+{tipo:'numero',rot:'Relação de potência',
+ dado:'Fonte de $12\\,\\text{V}$ com $2\\,\\text{A}$: fornece $24\\,\\text{W}$.$\\quad R_1$ absorve $8\\,\\text{W}$.',
+ fala:'Quanto $R_2$ absorve?',un:'W',
+ fig:{jan:J,asp:A,eixos:false,extra:figSerie},
+ resposta:16,porque:'Energia se conserva a cada segundo: potência fornecida = soma das potências absorvidas.',
+ conta:'$$\\underbrace{24}_{\\text{fornecida}}=\\underbrace{8}_{R_1}+p_2\\ \\Rightarrow\\ p_2=16\\,\\text{W}$$$$\\text{conferindo: }\\ v_2=12-\\underbrace{2\\cdot 2}_{v_1=4}=8\\,\\text{V},\\quad p_2=8\\cdot 2=16\\,\\text{W}$$',
+ guarda:{nome:'Balanço de potência',tex:'$$\\sum p_{\\text{fornecida}}=\\sum p_{\\text{absorvida}}$$',nota:'Num circuito inteiro, o que as fontes fornecem é o que os outros ramos absorvem.'}},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'Num nó entram $7\\,\\text{A}$ e $1\\,\\text{A}$. Saem $3\\,\\text{A}$ e $i$.',
+ fala:'Quanto vale $i$?',un:'A',
+ resposta:5,porque:'LKC: o que entra é igual ao que sai.',
+ conta:'$$\\underbrace{7+1}_{\\text{entra}}=\\underbrace{3+i}_{\\text{sai}}\\ \\Rightarrow\\ i=8-3=5\\,\\text{A}$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'Malha com uma fonte de $20\\,\\text{V}$ e três resistores. As quedas são $8\\,\\text{V}$, $5\\,\\text{V}$ e $v$.',
+ fala:'Quanto vale $v$?',un:'V',
+ resposta:7,porque:'LKT: a soma das tensões na volta completa é zero.',
+ conta:'$$+20-8-5-v=0\\ \\Rightarrow\\ v=20-13=7\\,\\text{V}$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'LKC e LKT vêm, nessa ordem, da conservação de quê?',g2:true,
+ opcoes:['Carga e energia','Energia e carga','Corrente e tensão','Potência e carga'],certa:0,
+ porque:'LKC: o nó não acumula carga. LKT: a carga que dá a volta retorna à mesma energia.'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'Qual destas é a definição de <b>tensão</b>?',g2:true,
+ opcoes:['$\\dfrac{dq}{dt}$','$\\dfrac{dw}{dq}$','$\\dfrac{dw}{dt}$','$\\dfrac{dq}{dw}$'],certa:1,
+ porque:'Tensão: energia por carga (J/C). $dq/dt$ é corrente (C/s) e $dw/dt$ é potência (J/s).',
+ conta:'$$i=\\frac{dq}{dt}\\qquad v=\\frac{dw}{dq}\\qquad p=\\frac{dw}{dt}=v\\cdot i$$'}
+]});
+})();
+
+})();
+(function(){
+// Sem03 · Lição 2 · Redes resistivas
+(function(){
+/* ---------- desenho de circuito ---------- */
+var PI2=Math.PI*2;
+function cor(g,k){return g.T[k]||k}
+function px(g,d){return Math.abs(g.X(d)-g.X(0))}
+function ctr(g,x,y,s,k,p,dx,dy){var c=g.c;c.textAlign='center';c.textBaseline='middle';g.texto(x,y,s,k,p||17,dx||0,dy||0);c.textAlign='left';c.textBaseline='alphabetic'}
+function fio(g,ps,k,w,tr){g.linha(ps,k||'ink',w||2.5,tr)}
+function no(g,x,y,k,r){var c=g.c;c.fillStyle=cor(g,k||'ink');c.beginPath();c.arc(g.X(x),g.Y(y),r||5,0,PI2);c.fill()}
+function resistor(g,x0,y0,x1,y1,k,w){
+  var dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,b=Math.min(L,1.5),l0=(L-b)/2,a=.2,ps=[[x0,y0],[x0+ux*l0,y0+uy*l0]],n=6,q;
+  for(q=0;q<n;q++){var t=l0+b*(q+.5)/n,s=q%2?-1:1;ps.push([x0+ux*t+nx*a*s,y0+uy*t+ny*a*s])}
+  ps.push([x0+ux*(l0+b),y0+uy*(l0+b)]);ps.push([x1,y1]);g.linha(ps,k||'ink',w||2.5)}
+function fonteV(g,x,y,r,k){g.circ(x,y,px(g,r),k||'ink',null,'surface');ctr(g,x,y+r*.45,'+',k||'ink',18);ctr(g,x,y-r*.45,'−',k||'ink',18)}
+function fonteI(g,x,y,r,k){g.circ(x,y,px(g,r),k||'ink',null,'surface');g.seta(x,y-r*.6,x,y+r*.65,k||'ink',2.5)}
+function capacitor(g,x0,y0,x1,y1,k){
+  var dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,h=.13,p=.4,mx=(x0+x1)/2,my=(y0+y1)/2;
+  g.linha([[x0,y0],[mx-ux*h,my-uy*h]],k||'ink',2.5);g.linha([[mx+ux*h,my+uy*h],[x1,y1]],k||'ink',2.5);
+  g.linha([[mx-ux*h+nx*p,my-uy*h+ny*p],[mx-ux*h-nx*p,my-uy*h-ny*p]],k||'ink',3.5);
+  g.linha([[mx+ux*h+nx*p,my+uy*h+ny*p],[mx+ux*h-nx*p,my+uy*h-ny*p]],k||'ink',3.5)}
+function indutor(g,x0,y,x1,k){
+  var c=g.c,b=Math.min(x1-x0,1.4),a=(x0+x1)/2-b/2,r=b/8,q;
+  g.linha([[x0,y],[a,y]],k||'ink',2.5);g.linha([[a+b,y],[x1,y]],k||'ink',2.5);
+  c.strokeStyle=cor(g,k||'ink');c.lineWidth=2.5;c.beginPath();
+  for(q=0;q<4;q++)c.arc(g.X(a+r*(2*q+1)),g.Y(y),px(g,r),Math.PI,0);
+  c.stroke()}
+function cargas(g,ps,s0,n,k,r){
+  var L=[],tot=0,q,j;
+  for(q=0;q<ps.length-1;q++){var d=Math.hypot(ps[q+1][0]-ps[q][0],ps[q+1][1]-ps[q][1]);L.push(d);tot+=d}
+  for(j=0;j<n;j++){var s=((s0+j*tot/n)%tot+tot)%tot;
+    for(q=0;q<L.length;q++){if(s<=L[q]){var f=s/L[q];no(g,ps[q][0]+(ps[q+1][0]-ps[q][0])*f,ps[q][1]+(ps[q+1][1]-ps[q][1])*f,k||'accent',r||5);break}s-=L[q]}}}
+/* ---------- figuras desta lição ---------- */
+var LOOP=[[1.5,3.5],[1.5,6],[8.5,6],[8.5,1],[1.5,1],[1.5,3.5]];
+var J=[0,10,0,7],A=10/7;
+function ret(g,x0,y0,x1,y1,k,al){var c=g.c;c.globalAlpha=al==null?1:al;c.fillStyle=cor(g,k);c.fillRect(g.X(x0),g.Y(y1),g.X(x1)-g.X(x0),g.Y(y0)-g.Y(y1));c.globalAlpha=1}
+// fonte + um resistor
+function figOhm(g,V,R,o){o=o||{};var i=V/R;
+  fio(g,[[1.5,4.2],[1.5,6],[8.5,6]]);fio(g,[[8.5,1],[1.5,1],[1.5,2.8]]);
+  cargas(g,LOOP,g.st.t*i*.5,16,'accent');
+  resistor(g,8.5,6,8.5,1,'div',3);
+  if(o.fonteI)fonteI(g,1.5,3.5,.7);else fonteV(g,1.5,3.5,.7);
+  ctr(g,o.fonteI?.45:.4,3.5,o.Vt||(V+' V'));ctr(g,7.3,3.5,o.Rt||('R = '+R+' Ω'),'div');
+  g.seta(4.3,6.45,5.7,6.45,'accent',3);ctr(g,5,6.82,o.it||('i = '+fmt(i,1)+' A'),'accent');
+  (o.txt||[]).forEach(function(t){ctr(g,t[0],t[1],t[2],t[3]||'ink',t[4]||17)});
+}
+// série (divisor de tensão)
+function figSer(g,V,R1,R2,o){o=o||{};var i=V/(R1+R2),v1=R1*i,v2=R2*i,d=1;
+  fio(g,[[1.5,4.2],[1.5,6]]);fio(g,[[8.5,1],[1.5,1],[1.5,2.8]]);
+  cargas(g,LOOP,g.st.t*i*.6,16,'accent');
+  resistor(g,1.5,6,8.5,6,'div',3);resistor(g,8.5,6,8.5,1,'rot',3);fonteV(g,1.5,3.5,.7);
+  ctr(g,.4,3.5,V+' V');
+  ctr(g,5,6.62,'R₁ = '+R1+' Ω','div');ctr(g,5,5.3,'v₁ = '+fmt(v1,d)+' V','div');
+  ctr(g,7.05,3.9,'R₂ = '+R2+' Ω','rot');ctr(g,7.05,3.3,(o.saida?'saída v₂ = ':'v₂ = ')+fmt(v2,d)+' V','rot');
+  g.seta(2.2,6.45,3.4,6.45,'accent',3);ctr(g,2.8,6.82,'i = '+fmt(i,d)+' A','accent');
+  var x0=2.6,x1=5.8,xm=x0+(x1-x0)*v1/V;
+  ret(g,x0,1.9,xm,2.4,'div',.85);ret(g,xm,1.9,x1,2.4,'rot',.85);
+  ctr(g,(x0+x1)/2,2.8,'os '+V+' V repartidos','muted',15);
+  ctr(g,(x0+xm)/2,1.55,fmt(v1,d),'div',15);ctr(g,(xm+x1)/2,1.55,fmt(v2,d),'rot',15);
+}
+// paralelo
+function figPar(g,V,R1,R2){var i1=V/R1,i2=V/R2,w=function(i){return Math.min(9,2+i*.6)};
+  fio(g,[[1.5,4.2],[1.5,6],[8.5,6]]);fio(g,[[8.5,1],[1.5,1],[1.5,2.8]]);
+  resistor(g,5.5,6,5.5,1,'div',3);resistor(g,8.5,6,8.5,1,'rot',3);fonteV(g,1.5,3.5,.7);no(g,5.5,6);no(g,5.5,1);
+  ctr(g,.4,3.5,V+' V');
+  ctr(g,4.1,4.6,'R₁ = '+R1+' Ω','div');ctr(g,4.1,2.3,'i₁ = '+fmt(i1,1)+' A','div');g.seta(5,4.1,5,2.9,'div',w(i1));
+  ctr(g,7.15,4.6,'R₂ = '+R2+' Ω','rot');ctr(g,7.15,2.3,'i₂ = '+fmt(i2,1)+' A','rot');g.seta(8,4.1,8,2.9,'rot',w(i2));
+  g.seta(2.4,6.45,3.8,6.45,'accent',w(i1+i2));ctr(g,3.1,6.85,'i = '+fmt(i1+i2,1)+' A','accent');
+  ctr(g,7,5.45,'os dois ligados em '+V+' V','muted',15);
+}
+// R1 em série com (R2 paralelo R3)
+function figMisto(g,txt){
+  fio(g,[[1.5,4.2],[1.5,6]]);resistor(g,1.5,6,5.5,6,'accent',3);fio(g,[[5.5,6],[8.5,6]]);fio(g,[[8.5,1],[1.5,1],[1.5,2.8]]);
+  resistor(g,5.5,6,5.5,1,'div',3);resistor(g,8.5,6,8.5,1,'rot',3);fonteV(g,1.5,3.5,.7);no(g,5.5,6);no(g,5.5,1);
+  ctr(g,.4,3.5,'12 V');ctr(g,3.5,6.62,'R₁ = 2 Ω','accent');ctr(g,4.35,3.5,'R₂ = 6 Ω','div');ctr(g,7.35,3.5,'R₃ = 3 Ω','rot');
+  (txt||[]).forEach(function(t){ctr(g,t[0],t[1],t[2],t[3]||'ok',t[4]||17)});
+}
+// Atividade 7 dos slides
+function figA7(g,et){
+  var fim=g.st.fim,k24=et===1?'div':'muted',k3=et===2?'rot':(et===3?'muted':'ink'),k15=et===3?'accent':'ink';
+  resistor(g,1,5.5,4.5,5.5,k15,3);resistor(g,4.5,5.5,8.8,5.5,k24,3);resistor(g,8.8,5.5,8.8,1.5,k24,3);
+  fio(g,[[8.8,1.5],[4.5,1.5]],k24);resistor(g,4.5,5.5,4.5,1.5,k3,3);resistor(g,4.5,1.5,1,1.5,k15,3);
+  no(g,4.5,5.5);no(g,4.5,1.5);no(g,1,5.5,'bad',7);no(g,1,1.5,'bad',7);
+  ctr(g,.45,5.5,'A','bad',19);ctr(g,.45,1.5,'B','bad',19);
+  ctr(g,2.75,6.12,'R₁ = 100 Ω',k15);ctr(g,6.65,6.12,'R₂ = 30 Ω',k24);ctr(g,7.75,3.5,'R₄ = 30 Ω',k24);
+  ctr(g,5.55,3.5,'R₃ = 50 Ω',k3);ctr(g,2.75,.88,'R₅ = 25 Ω',k15);
+  if(et===1&&fim)ctr(g,6.65,4.6,'30 + 30 = 60 Ω','ok');
+  if(et>=2)ctr(g,6.65,4.6,'R₂₄ = 60 Ω','div');
+  if(et===2&&fim)ctr(g,6.65,2.4,'60 ∥ 50 ≈ 27,3 Ω','ok');
+  if(et===3){ctr(g,6.65,2.4,'bloco ≈ 27,3 Ω','rot');if(fim)ctr(g,2.6,3.5,'Req ≈ 152,3 Ω','ok',19)}
+}
+// canos: em fila x lado a lado
+function figCanos(g){
+  var t=g.st.t,fim=g.st.fim,c=g.c;c.lineCap='butt';
+  g.linha([[.8,5.2],[9.2,5.2]],'line',30);
+  [[2.5,4.5],[5.5,7.5]].forEach(function(s){g.linha([[s[0],5.2],[s[1],5.2]],'surface',34);g.linha([[s[0],5.2],[s[1],5.2]],'div',10)});
+  cargas(g,[[.8,5.2],[9.2,5.2]],t*.5,7,'accent',4);
+  var up=[[.8,1.9],[3,1.9],[3.6,2.5],[6.4,2.5],[7,1.9],[9.2,1.9]],dn=[[.8,1.9],[3,1.9],[3.6,1.3],[6.4,1.3],[7,1.9],[9.2,1.9]];
+  g.linha([[.8,1.9],[3,1.9]],'line',30);g.linha([[7,1.9],[9.2,1.9]],'line',30);
+  g.linha(up.slice(1,5),'rot',10);g.linha(dn.slice(1,5),'rot',10);
+  cargas(g,up,t*1,7,'accent',4);cargas(g,dn,t*1+.6,7,'accent',4);
+  ctr(g,5,6.3,'em fila (série)','div',18);ctr(g,5,3.45,'lado a lado (paralelo)','rot',18);
+  if(fim){ctr(g,5,4.25,'6 + 6 = 12 Ω, passa 1 A','div');ctr(g,5,.45,'dois caminhos de 6 Ω, passam 2 + 2 = 4 A','rot')}
+}
+
+Licao({
+titulo:'Redes resistivas',cor:'div',proxima:'03-capacitores.html',
+passos:[
+{tipo:'ver',
+ fala:'Mais tensão empurra mais corrente, mais resistência segura. <small>Mexa em $v$ e em $R$ e acompanhe a corrente.</small>',
+ fig:{jan:J,asp:A,eixos:false,anima:true,
+  controles:[{k:'V',rot:'tensão v',min:2,max:12,passo:2,v:6,un:' V'},{k:'R',rot:'resistência R',min:1,max:6,passo:1,v:3,un:' Ω'}],
+  extra:function(g){figOhm(g,g.st.v.V,g.st.v.R)},
+  leitura:function(st){var i=st.v.V/st.v.R;return[['i = v / R',st.v.V+' / '+st.v.R+' = '+fmt(i,2)+' A'],['conferindo: R · i',st.v.R+' × '+fmt(i,2)+' = '+st.v.V+' V']]}},
+ guarda:{nome:'Lei de Ohm',tex:'$$v=R\\cdot i$$',nota:'Tensão no resistor = resistência vezes corrente. $\\Omega=\\text{V/A}$.'}},
+
+{tipo:'escolha',
+ dado:'Fonte de $12\\,\\text{V}$ ligada a um resistor $R$. A corrente é $i$.',
+ fala:'Trocando o resistor por um de $2R$, a corrente vira...',g2:true,
+ fig:{jan:J,asp:A,eixos:false,anima:true,extra:function(g){var f=g.st.fim;figOhm(g,12,f?12:6,{Rt:f?'2R':'R',it:f?'i / 2':'i'})}},
+ opcoes:['$i/2$','$2i$','$i$, a fonte manda a mesma corrente','$i/4$'],certa:0,
+ porque:'Fonte de tensão fixa a tensão, não a corrente. Com $v$ fixo, dobrar $R$ corta a corrente pela metade.',
+ conta:'$$i_{\\text{nova}}=\\frac{v}{2R}=\\frac12\\cdot\\underbrace{\\frac{v}{R}}_{i}=\\frac{i}{2}$$'},
+
+{tipo:'escolha',
+ dado:'Dois resistores iguais de $6\\,\\Omega$ e uma fonte de $12\\,\\text{V}$. Resistor = cano estreito.',
+ fala:'Em qual arranjo sai mais corrente da fonte?',
+ fig:{jan:J,asp:A,eixos:false,anima:true,extra:figCanos},
+ opcoes:['Lado a lado (paralelo)','Em fila (série)','Dá na mesma, são os mesmos resistores'],certa:0,
+ porque:'Em fila, a corrente tem que vencer os dois estreitamentos. Lado a lado, ela ganha um caminho a mais.',
+ conta:'$$\\text{série: }\\ i=\\frac{12}{6+6}=1\\,\\text{A}\\qquad\\text{paralelo: }\\ i=\\frac{12}{6}+\\frac{12}{6}=4\\,\\text{A}$$'},
+
+{tipo:'ver',rot:'De onde vem · série (1)',
+ dado:'Fonte de $12\\,\\text{V}$, $R_1$ e $R_2$ em fila: um caminho só.',
+ fala:'A mesma corrente passa pelos dois, e cada um fica com um pedaço dos 12 V. <small>Mexa nas resistências e some as duas quedas.</small>',
+ fig:{jan:J,asp:A,eixos:false,anima:true,
+  controles:[{k:'R1',rot:'R₁',min:1,max:6,passo:1,v:2,un:' Ω'},{k:'R2',rot:'R₂',min:1,max:6,passo:1,v:4,un:' Ω'}],
+  extra:function(g){figSer(g,12,g.st.v.R1,g.st.v.R2)},
+  leitura:function(st){var a=st.v.R1,b=st.v.R2,i=12/(a+b);return[['i = 12 / ('+a+' + '+b+')',fmt(i,2)+' A'],['v₁ = R₁·i',fmt(a*i,2)+' V'],['v₂ = R₂·i',fmt(b*i,2)+' V'],['v₁ + v₂','12 V']]}}},
+
+{tipo:'deducao',rot:'De onde vem · série (2)',
+ dado:'Fonte de $12\\,\\text{V}$, $R_1=2\\,\\Omega$ e $R_2=4\\,\\Omega$ em série. Corrente: $2\\,\\text{A}$.',
+ fala:'A soma das quedas, agora em símbolos.',
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){figSer(g,12,2,4)}},
+ linhas:[
+  {eq:'$$\\underbrace{2\\cdot 2}_{v_1=4}+\\underbrace{4\\cdot 2}_{v_2=8}=12\\,\\text{V}$$',por:'As duas quedas que você viu somarem a tensão da fonte.'},
+  {eq:'$$v=v_1+v_2$$',por:'LKT na malha: a fonte sobe $v$, os resistores descem $v_1$ e $v_2$.'},
+  {eq:'$$v=R_1\\,i+R_2\\,i$$',por:'Lei de Ohm em cada um, com a mesma corrente $i$ (só existe um caminho).'},
+  {eq:'$$v=(R_1+R_2)\\,i$$',por:'Para a fonte, os dois juntos agem como um resistor só.'},
+  {eq:'$$R_{eq}=R_1+R_2+\\dots+R_n$$',por:'Resistência equivalente em série: soma.'}],
+ guarda:{nome:'Série',tex:'$$R_{eq}=R_1+R_2+\\dots+R_n$$',nota:'Mesma corrente em todos, tensões somam (LKT).'}},
+
+{tipo:'meta',rot:'Divisor de tensão',
+ dado:'Fonte de $12\\,\\text{V}$, $R_1=6\\,\\Omega$ fixo. A saída é a tensão em $R_2$.',
+ fala:'Ajuste $R_2$ até a saída ser $3\\,\\text{V}$.',
+ fig:{jan:J,asp:A,eixos:false,
+  controles:[{k:'R2',rot:'R₂',min:1,max:12,passo:1,v:10,un:' Ω'}],
+  extra:function(g){figSer(g,12,6,g.st.v.R2,{saida:true})},
+  leitura:function(st){var b=st.v.R2,i=12/(6+b);return[['i = 12 / (6 + '+b+')',fmt(i,2)+' A'],['saída v₂ = R₂·i',fmt(b*i,2)+' V'],['fração R₂ / (R₁+R₂)',b+' / '+(6+b)]]}},
+ meta:function(st){return st.v.R2===2},
+ porque:'$R_2$ fica com a fração $R_2/(R_1+R_2)$ da tensão: aqui, 2 partes de 8.',
+ conta:'$$v_2=R_2\\cdot i=R_2\\cdot\\frac{v}{R_1+R_2}=\\underbrace{2}_{R_2}\\cdot\\underbrace{\\frac{12}{6+2}}_{i=1{,}5\\,\\text{A}}=3\\,\\text{V}$$',
+ guarda:{nome:'Divisor de tensão',tex:'$$v_2=v\\cdot\\frac{R_2}{R_1+R_2}$$',nota:'Em série, cada resistor fica com a fração da tensão igual à sua fração da resistência total. Vem de $v_2=R_2\\,i$ com $i=v/(R_1+R_2)$.'}},
+
+{tipo:'ver',rot:'De onde vem · paralelo (1)',
+ dado:'Fonte de $12\\,\\text{V}$, $R_1$ e $R_2$ ligados nos mesmos dois nós.',
+ fala:'Cada resistor recebe os 12 V inteiros e puxa a sua própria corrente. <small>Mexa nas resistências e some as duas correntes.</small>',
+ fig:{jan:J,asp:A,eixos:false,
+  controles:[{k:'R1',rot:'R₁',min:1,max:6,passo:1,v:3,un:' Ω'},{k:'R2',rot:'R₂',min:1,max:6,passo:1,v:6,un:' Ω'}],
+  extra:function(g){figPar(g,12,g.st.v.R1,g.st.v.R2)},
+  leitura:function(st){var a=st.v.R1,b=st.v.R2,i=12/a+12/b;return[['i₁ = 12 / '+a,fmt(12/a,2)+' A'],['i₂ = 12 / '+b,fmt(12/b,2)+' A'],['i = i₁ + i₂',fmt(i,2)+' A'],['a fonte enxerga 12 / i',fmt(12/i,2)+' Ω']]}}},
+
+{tipo:'deducao',rot:'De onde vem · paralelo (2)',
+ dado:'Fonte de $12\\,\\text{V}$, $R_1=3\\,\\Omega$ e $R_2=6\\,\\Omega$ em paralelo.',
+ fala:'A soma das correntes, agora em símbolos.',
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){figPar(g,12,3,6)}},
+ linhas:[
+  {eq:'$$\\underbrace{\\frac{12}{3}}_{i_1=4}+\\underbrace{\\frac{12}{6}}_{i_2=2}=6\\,\\text{A}$$',por:'As duas correntes que você viu somarem na fonte.'},
+  {eq:'$$i=i_1+i_2$$',por:'LKC no nó de cima: o que chega da fonte se divide entre os dois ramos.'},
+  {eq:'$$i=\\frac{v}{R_1}+\\frac{v}{R_2}$$',por:'Lei de Ohm em cada um, com a mesma tensão $v$ (mesmos dois nós).'},
+  {eq:'$$\\frac{i}{v}=\\frac{1}{R_1}+\\frac{1}{R_2}$$',por:'Dividindo tudo por $v$. O lado esquerdo é $1/R_{eq}$, pois $v=R_{eq}\\,i$.'},
+  {eq:'$$\\frac{1}{R_{eq}}=\\frac{1}{R_1}+\\frac{1}{R_2}+\\dots+\\frac{1}{R_n}$$',por:'Com 3 e 6: $\\frac13+\\frac16=\\frac12$, logo $R_{eq}=2\\,\\Omega$. Sempre menor que o menor resistor.'}],
+ guarda:{nome:'Paralelo',tex:'$$\\frac{1}{R_{eq}}=\\frac{1}{R_1}+\\frac{1}{R_2}+\\dots+\\frac{1}{R_n}$$',nota:'Mesma tensão em todos, correntes somam (LKC). Resultado menor que o menor resistor. Não esqueça de inverter no final.'}},
+
+{tipo:'escolha',rot:'De onde vem · potência no resistor',
+ dado:'$p=v\\cdot i\\qquad v=R\\cdot i$',
+ fala:'Juntando as duas, qual fórmula de potência vale para um resistor?',g2:true,
+ fig:{jan:J,asp:A,eixos:false,anima:true,extra:function(g){figOhm(g,6,3,{Vt:'v',Rt:'R',it:'i',txt:[[4.6,3.9,'p = v · i','ink',19],[4.6,3.1,'v = R · i','div',19]]})}},
+ opcoes:['$p=R\\,i^2$','$p=R^2\\,i$','$p=\\dfrac{R}{v^2}$','$p=\\dfrac{i^2}{R}$'],certa:0,
+ porque:'Os slides pedem para não decorar: troque $v$ (ou $i$) usando a Lei de Ohm.',
+ conta:'$$p=\\underbrace{v}_{R\\,i}\\cdot i=R\\,i^2\\qquad\\qquad p=v\\cdot\\underbrace{i}_{v/R}=\\frac{v^2}{R}$$',
+ guarda:{nome:'Potência no resistor',tex:'$$p=R\\,i^2=\\frac{v^2}{R}$$',nota:'Só para resistores. Sai de $p=v\\,i$ trocando $v=R\\,i$ ou $i=v/R$.'}},
+
+{tipo:'numero',rot:'Na prova · Atividade 6a dos slides',
+ dado:'Fonte de $30\\,\\text{V}$ ligada a um resistor de $5\\,\\text{k}\\Omega$.',
+ fala:'Qual a potência fornecida pela fonte, em mW?',un:'mW',
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){var f=g.st.fim;figOhm(g,30,5,{Rt:'5 kΩ',it:f?'i = 6 mA':'i = ?',txt:f?[[4.6,3.5,'p = 30 V · 6 mA = 180 mW','ok']]:[]})}},
+ resposta:180,porque:'Pela LKT, o resistor fica com os 30 V da fonte. Tudo em unidade base: 30 V · 0,006 A = 0,18 W, que são 180 mW.',
+ conta:'$$i=\\frac{30\\,\\text{V}}{5000\\,\\Omega}=0{,}006\\,\\text{A}=6\\,\\text{mA}$$$$p=v\\cdot i=30\\,\\text{V}\\cdot 0{,}006\\,\\text{A}=0{,}18\\,\\text{W}=180\\,\\text{mW}$$$$\\text{Atalho: }30\\,\\text{V}\\cdot 6\\,\\text{mA}=180\\,\\text{mW}$$',
+ guarda:{nome:'Prefixos',tex:'$$\\frac{\\text{V}}{\\text{k}\\Omega}=\\text{mA}\\qquad\\text{V}\\cdot\\text{mA}=\\text{mW}$$',nota:'Também: $\\text{k}\\Omega\\cdot\\text{mA}=\\text{V}$. O quilo cancela o mili.'}},
+
+{tipo:'numero',rot:'Na prova · Atividade 6b dos slides',
+ dado:'Fonte de <b>corrente</b> de $3\\,\\text{mA}$ ligada a um resistor de $10\\,\\text{k}\\Omega$.',
+ fala:'Qual a potência fornecida pela fonte, em mW?',un:'mW',
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){var f=g.st.fim;figOhm(g,6,3,{fonteI:true,Vt:'3 mA',Rt:'10 kΩ',it:'i = 3 mA',txt:f?[[4.6,3.9,'v = 10 kΩ · 3 mA = 30 V','div'],[4.6,3.1,'p = 30 V · 3 mA = 90 mW','ok']]:[[4.6,3.5,'v = ?','div',19]]})}},
+ resposta:90,porque:'Fonte de corrente fixa a corrente. A tensão é a que o resistor impuser: ache $v$ primeiro.',
+ conta:'$$v=R\\cdot i=10\\,\\text{k}\\Omega\\cdot 3\\,\\text{mA}=30\\,\\text{V}\\qquad p=v\\cdot i=30\\cdot 3=90\\,\\text{mW}$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides (1 de 3)',
+ dado:'Queremos $R_{eq}$ entre os terminais A e B.',
+ fala:'Por onde começar a simplificar?',
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){figA7(g,1)}},
+ opcoes:['$R_2$ e $R_4$, em série','$R_2$ e $R_3$, em paralelo','$R_1$ e $R_3$, em série','$R_3$ e $R_4$, em paralelo'],certa:0,
+ porque:'Comece longe dos terminais. Entre $R_2$ e $R_4$ não chega nenhum terceiro ramo: mesma corrente, série.',
+ conta:'$$R_{2,4}=R_2+R_4=30+30=60\\,\\Omega$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides (2 de 3)',
+ dado:'$R_{2,4}=60\\,\\Omega$ está ligado nos mesmos dois nós que $R_3=50\\,\\Omega$.',
+ fala:'Quanto vale esse paralelo?',g2:true,
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){figA7(g,2)}},
+ opcoes:['$\\dfrac{300}{11}\\approx27{,}3\\,\\Omega$','$110\\,\\Omega$','$55\\,\\Omega$','$\\dfrac{11}{300}\\,\\Omega$'],certa:0,
+ porque:'Paralelo dá menos que o menor (50). $11/300$ é o erro clássico: esquecer de inverter no final.',
+ conta:'$$\\frac{1}{R}=\\frac{1}{60}+\\frac{1}{50}=\\frac{5+6}{300}=\\frac{11}{300}\\ \\Rightarrow\\ R=\\frac{300}{11}\\approx27{,}3\\,\\Omega$$$$\\text{ou, produto sobre soma: }\\ \\frac{60\\cdot50}{60+50}=\\frac{3000}{110}\\approx27{,}3\\,\\Omega$$',
+ guarda:{nome:'Dois em paralelo',tex:'$$R_1\\parallel R_2=\\frac{R_1R_2}{R_1+R_2}$$',nota:'Produto sobre soma. Atalho só para dois resistores.'}},
+
+{tipo:'numero',rot:'Na prova · Atividade 7 dos slides (3 de 3)',
+ dado:'Em fila entre A e B: $R_1=100\\,\\Omega$, o bloco de $27{,}3\\,\\Omega$ e $R_5=25\\,\\Omega$.',
+ fala:'Quanto vale $R_{eq}$?',un:'Ω',d:1,tol:.15,
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){figA7(g,3)}},
+ resposta:152.3,porque:'Tudo que entra por A passa por $R_1$, pelo bloco e por $R_5$: série, soma.',
+ conta:'$$R_{eq}=R_1+R_{2,3,4}+R_5=100+27{,}3+25=152{,}3\\,\\Omega$$'},
+
+{tipo:'numero',rot:'Na prova · circuito completo (1 de 3)',
+ dado:'Fonte de $12\\,\\text{V}$. $R_1=2\\,\\Omega$ em série com o paralelo de $R_2=6\\,\\Omega$ e $R_3=3\\,\\Omega$.',
+ fala:'Qual a resistência equivalente vista pela fonte?',un:'Ω',
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){figMisto(g,g.st.fim?[[7,5.3,'6 ∥ 3 = 2 Ω','ok']]:[])}},
+ resposta:4,porque:'Primeiro o paralelo, depois a série com $R_1$.',
+ conta:'$$R_2\\parallel R_3=\\frac{6\\cdot3}{6+3}=2\\,\\Omega\\qquad R_{eq}=\\underbrace{2}_{R_1}+\\underbrace{2}_{R_2\\parallel R_3}=4\\,\\Omega$$'},
+
+{tipo:'numero',rot:'Na prova · circuito completo (2 de 3)',
+ dado:'Fonte de $12\\,\\text{V}$. $R_1=2\\,\\Omega$ em série com o paralelo de $6\\,\\Omega$ e $3\\,\\Omega$.$\\quad R_{eq}=4\\,\\Omega$.',
+ fala:'Qual a queda de tensão em $R_1$?',un:'V',
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){figMisto(g,g.st.fim?[[3.5,5.35,'3 A, cai 6 V','accent'],[7,5.3,'sobram 6 V aqui','ok']]:[[3.5,5.35,'v₁ = ?','accent']])}},
+ resposta:6,porque:'A corrente total passa inteira por $R_1$. Sobram $12-6=6\\,\\text{V}$ para o paralelo.',
+ conta:'$$i=\\frac{v}{R_{eq}}=\\frac{12}{4}=3\\,\\text{A}\\qquad v_1=R_1\\cdot i=2\\cdot3=6\\,\\text{V}$$'},
+
+{tipo:'numero',rot:'Na prova · circuito completo (3 de 3)',
+ dado:'Fonte de $12\\,\\text{V}$, $R_{eq}=4\\,\\Omega$, corrente total $3\\,\\text{A}$.',
+ fala:'Qual a potência total fornecida pela fonte?',un:'W',
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){figMisto(g,g.st.fim?[[3.5,5.35,'18 W','accent'],[4.35,2.9,'6 W','div'],[7.35,2.9,'12 W','rot']]:[[3.1,3.5,'3 A','ink']])}},
+ resposta:36,porque:'Potência total é a da fonte, $v\\cdot i$. Ela bate com a soma do que cada resistor dissipa.',
+ conta:'$$p=v\\cdot i=12\\cdot3=36\\,\\text{W}$$$$\\text{conferindo: }\\ \\underbrace{2\\cdot3^2}_{R_1:\\ 18}+\\underbrace{\\frac{6^2}{6}}_{R_2:\\ 6}+\\underbrace{\\frac{6^2}{3}}_{R_3:\\ 12}=36\\,\\text{W}$$',
+ guarda:{nome:'Roteiro de rede resistiva',tex:'$$R_{eq}\\ \\to\\ i=\\frac{v}{R_{eq}}\\ \\to\\ p=v\\,i$$',nota:'Reduza a rede a um resistor, ache a corrente total, depois volte abrindo: queda em cada série, corrente em cada paralelo.'}},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$4\\,\\Omega$ e $12\\,\\Omega$ em paralelo.',
+ fala:'Qual a resistência equivalente?',un:'Ω',
+ resposta:3,porque:'Paralelo: soma dos inversos, ou produto sobre soma. Tem que dar menos que 4.',
+ conta:'$$\\frac{4\\cdot12}{4+12}=\\frac{48}{16}=3\\,\\Omega$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'Fonte de $10\\,\\text{V}$ com $R_1=3\\,\\text{k}\\Omega$ e $R_2=2\\,\\text{k}\\Omega$ em série.',
+ fala:'Qual a tensão em $R_2$?',un:'V',
+ resposta:4,porque:'Divisor de tensão: $R_2$ fica com 2 das 5 partes.',
+ conta:'$$i=\\frac{10\\,\\text{V}}{3+2\\,\\text{k}\\Omega}=2\\,\\text{mA}\\qquad v_2=R_2\\cdot i=2\\,\\text{k}\\Omega\\cdot2\\,\\text{mA}=4\\,\\text{V}$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'Em resistores ligados em paralelo, o que é igual para todos?',g2:true,
+ opcoes:['A tensão','A corrente','A potência','Nada'],certa:0,
+ porque:'Paralelo: mesmos dois nós, mesma tensão, correntes somam. Série: mesma corrente, tensões somam.'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'Um resistor de $5\\,\\Omega$ conduz $2\\,\\text{A}$.',
+ fala:'Qual a potência dissipada?',un:'W',
+ resposta:20,porque:'Ache a tensão por Ohm e use $p=v\\,i$, ou vá direto com $R\\,i^2$.',
+ conta:'$$v=R\\cdot i=5\\cdot2=10\\,\\text{V}\\qquad p=v\\cdot i=10\\cdot2=20\\,\\text{W}$$'}
+]});
+})();
+
+})();
+(function(){
+// Sem03 · Lição 3 · Capacitores
+(function(){
+/* ---------- desenho de circuito ---------- */
+var PI2=Math.PI*2;
+function cor(g,k){return g.T[k]||k}
+function px(g,d){return Math.abs(g.X(d)-g.X(0))}
+function ctr(g,x,y,s,k,p,dx,dy){var c=g.c;c.textAlign='center';c.textBaseline='middle';g.texto(x,y,s,k,p||17,dx||0,dy||0);c.textAlign='left';c.textBaseline='alphabetic'}
+function fio(g,ps,k,w,tr){g.linha(ps,k||'ink',w||2.5,tr)}
+function no(g,x,y,k,r){var c=g.c;c.fillStyle=cor(g,k||'ink');c.beginPath();c.arc(g.X(x),g.Y(y),r||5,0,PI2);c.fill()}
+function resistor(g,x0,y0,x1,y1,k,w){
+  var dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,b=Math.min(L,1.5),l0=(L-b)/2,a=.2,ps=[[x0,y0],[x0+ux*l0,y0+uy*l0]],n=6,q;
+  for(q=0;q<n;q++){var t=l0+b*(q+.5)/n,s=q%2?-1:1;ps.push([x0+ux*t+nx*a*s,y0+uy*t+ny*a*s])}
+  ps.push([x0+ux*(l0+b),y0+uy*(l0+b)]);ps.push([x1,y1]);g.linha(ps,k||'ink',w||2.5)}
+function fonteV(g,x,y,r,k){g.circ(x,y,px(g,r),k||'ink',null,'surface');ctr(g,x,y+r*.45,'+',k||'ink',18);ctr(g,x,y-r*.45,'−',k||'ink',18)}
+function fonteI(g,x,y,r,k){g.circ(x,y,px(g,r),k||'ink',null,'surface');g.seta(x,y-r*.6,x,y+r*.65,k||'ink',2.5)}
+function capacitor(g,x0,y0,x1,y1,k){
+  var dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,h=.13,p=.4,mx=(x0+x1)/2,my=(y0+y1)/2;
+  g.linha([[x0,y0],[mx-ux*h,my-uy*h]],k||'ink',2.5);g.linha([[mx+ux*h,my+uy*h],[x1,y1]],k||'ink',2.5);
+  g.linha([[mx-ux*h+nx*p,my-uy*h+ny*p],[mx-ux*h-nx*p,my-uy*h-ny*p]],k||'ink',3.5);
+  g.linha([[mx+ux*h+nx*p,my+uy*h+ny*p],[mx+ux*h-nx*p,my+uy*h-ny*p]],k||'ink',3.5)}
+function indutor(g,x0,y,x1,k){
+  var c=g.c,b=Math.min(x1-x0,1.4),a=(x0+x1)/2-b/2,r=b/8,q;
+  g.linha([[x0,y],[a,y]],k||'ink',2.5);g.linha([[a+b,y],[x1,y]],k||'ink',2.5);
+  c.strokeStyle=cor(g,k||'ink');c.lineWidth=2.5;c.beginPath();
+  for(q=0;q<4;q++)c.arc(g.X(a+r*(2*q+1)),g.Y(y),px(g,r),Math.PI,0);
+  c.stroke()}
+function cargas(g,ps,s0,n,k,r){
+  var L=[],tot=0,q,j;
+  for(q=0;q<ps.length-1;q++){var d=Math.hypot(ps[q+1][0]-ps[q][0],ps[q+1][1]-ps[q][1]);L.push(d);tot+=d}
+  for(j=0;j<n;j++){var s=((s0+j*tot/n)%tot+tot)%tot;
+    for(q=0;q<L.length;q++){if(s<=L[q]){var f=s/L[q];no(g,ps[q][0]+(ps[q+1][0]-ps[q][0])*f,ps[q][1]+(ps[q+1][1]-ps[q][1])*f,k||'accent',r||5);break}s-=L[q]}}}
+/* ---------- figuras desta lição ---------- */
+var J=[0,10,0,7],A=10/7;
+function ret(g,x0,y0,x1,y1,k,al){var c=g.c;c.globalAlpha=al==null?1:al;c.fillStyle=cor(g,k);c.fillRect(g.X(x0),g.Y(y1),g.X(x1)-g.X(x0),g.Y(y0)-g.Y(y1));c.globalAlpha=1}
+function poli(g,ps,k,al){var c=g.c;c.globalAlpha=al==null?1:al;c.fillStyle=cor(g,k);c.beginPath();ps.forEach(function(p,n){n?c.lineTo(g.X(p[0]),g.Y(p[1])):c.moveTo(g.X(p[0]),g.Y(p[1]))});c.closePath();c.fill();c.globalAlpha=1}
+// eixos de gráfico com origem em (0,0). passo dos números: tx, ty
+function eixosG(g,xm,ym,rx,ry,tx,ty){var v;
+  fio(g,[[0,0],[xm,0]],'muted',1.5);fio(g,[[0,0],[0,ym]],'muted',1.5);
+  for(v=tx;v<=xm+1e-9;v+=tx)ctr(g,v,0,String(Math.round(v*100)/100).replace('.',','),'muted',14,0,15);
+  for(v=ty;v<=ym+1e-9;v+=ty)ctr(g,0,v,String(Math.round(v*100)/100).replace('.',','),'muted',14,-16,0);
+  ctr(g,0,0,'0','muted',14,-14,14);
+  ctr(g,xm,0,rx,'muted',15,-4,38);ctr(g,0,ym,ry,'muted',15,26,-12);
+}
+// capacitor grande com cargas nas placas
+function figCap(g,C,v){
+  var q=C*v,n=Math.round(q/2),h=.8+C*.45,cy=3.8,r,rows=Math.ceil(n/2),k;
+  fio(g,[[1.5,cy],[4.2,cy]]);fio(g,[[5.8,cy],[8.5,cy]]);
+  ret(g,4.2,cy-h,5.8,cy+h,'grad',.1);
+  fio(g,[[4.2,cy-h],[4.2,cy+h]],'grad',7);fio(g,[[5.8,cy-h],[5.8,cy+h]],'grad',7);
+  for(k=0;k<n;k++){r=Math.floor(k/2);var y=cy+h*(1-(2*r+1)/rows),dx=k%2?.62:.3;
+    ctr(g,4.2+dx,y,'+','bad',22);ctr(g,5.8-dx,y,'−','accent',22)}
+  no(g,1.5,cy,'ink',6);no(g,8.5,cy,'ink',6);ctr(g,1.5,cy+.5,'+','ink',20);ctr(g,8.5,cy+.5,'−','ink',20);
+  ctr(g,5,6.65,'q = '+q+' μC em cada placa','grad',20);
+  ctr(g,1.9,2.9,'v = '+v+' V','ink',18);ctr(g,8.1,2.9,'C = '+C+' μF','ink',18);
+}
+// tensão subindo com corrente constante. janela [-0.7,4.7,-1.4,9.6]
+function figRampa(g,I,C){
+  var m=I/C,te=Math.min(4.2,8.8/m),tt=((g.st.t||0)%4)/4*te;
+  eixosG(g,4.3,9,'t (s)','v (V)',1,2);
+  fio(g,[[0,0],[te,m*te]],'grad',4);
+  fio(g,[[1,m],[2,m],[2,2*m]],'accent',2.5,[6,5]);
+  ctr(g,1.5,m,'1 s','accent',16,0,-13);ctr(g,2,1.5*m,'+'+fmt(m,m%1?2:0)+' V','accent',16,44,0);
+  if(tt>0)no(g,tt,m*tt,'grad',8);
+  ctr(g,3.3,.9,'inclinação = I / C','grad',16);
+}
+// carga, patamar, descarga. janela [-0.8,6,-1.4,8.2]
+function figTrechos(g){
+  var f=g.st.fim;
+  eixosG(g,5.5,7.4,'t (s)','v (V)',1,2);
+  fio(g,[[0,0],[2,6]],'ok',4);fio(g,[[2,6],[4,6]],'accent',4);fio(g,[[4,6],[5,0]],'bad',4);
+  ctr(g,.75,3.7,'A','ok',22);ctr(g,3,6.6,'B','accent',22);ctr(g,4.95,3.4,'C','bad',22);
+  if(f){ctr(g,1.9,2.6,'i = +6 A','ok',17);ctr(g,3,5.3,'i = 0','accent',17);ctr(g,5.05,2.2,'i = −12 A','bad',17)}
+}
+// barramento durante um pulso. janela [-0.7,4.7,-1.1,7]
+function figBus(g,C){
+  var dv=2/C,ok=5-dv>=4.4-1e-9,k=ok?'ok':'bad';
+  ret(g,1,0,2,6.2,'rot',.12);ctr(g,1.5,6.5,'rádio puxa 2 A','rot',16);
+  eixosG(g,4.3,6.2,'t (ms)','v (V)',1,1);
+  fio(g,[[0,4.4],[4.3,4.4]],'bad',1.5,[6,5]);ctr(g,.5,4.4,'mínimo: 4,4 V','bad',14,0,15);
+  fio(g,[[0,5],[1,5],[2,5-dv],[4.3,5-dv]],k,4);
+  ctr(g,.5,5,'5 V','ink',16,0,-14);
+  fio(g,[[2.25,5],[2.25,5-dv]],k,2);ctr(g,3.1,5-dv/2+(dv<.6?.35:0),'caiu '+fmt(dv,2)+' V',k,17,0,dv<.6?-6:0);
+}
+// gráfico v x q com C = 2 F. janela [-1.1,9.3,-.9,5.1]
+function figVQ(g,q,trap){
+  var k;
+  eixosG(g,8.7,4.5,'q (C)','v (V)',1,1);
+  fio(g,[[0,0],[8.6,4.3]],'muted',1.5,[5,5]);
+  if(trap){poli(g,[[0,0],[4,0],[4,2]],'muted',.3);poli(g,[[4,0],[8,0],[8,4],[4,2]],'ok',g.st.fim?.5:.28);
+    fio(g,[[0,0],[8,4]],'grad',4);fio(g,[[8,0],[8,4]],'ink',2);fio(g,[[4,0],[4,2]],'ink',2);
+    no(g,8,4,'ink',6);no(g,4,2,'ink',6);ctr(g,8,4,'começa: 4 V','ink',16,-10,-16);ctr(g,4,2,'termina: 2 V','ink',16,-52,-16);
+    ctr(g,2.7,.55,g.st.fim?'ficou: 4 J':'ficou','muted',16);ctr(g,6.2,1.3,g.st.fim?'entregou: 12 J':'entregou: ?','ok',18);
+    return}
+  for(k=1;k<=q;k++){ret(g,k-1,0,k,(k-.5)/2,'grad',.35);fio(g,[[k-1,0],[k-1,(k-.5)/2],[k,(k-.5)/2],[k,0]],'grad',1.5)}
+  if(q<8)fio(g,[[q,0],[q,(q+.5)/2],[q+1,(q+.5)/2],[q+1,0]],'accent',2,[5,4]);
+  if(q>0){fio(g,[[0,0],[q,q/2]],'grad',4);no(g,q,q/2,'grad',7)}
+  ctr(g,2.9,4.1,'energia gasta = área = '+fmt(q*q/4,2)+' J','grad',17);
+  if(q<8)ctr(g,q+.5,(q+.5)/2,'próximo','accent',14,0,-12);
+}
+function figCeq(g,serie){
+  var f=g.st.fim;
+  if(serie){capacitor(g,1.5,3.5,5,3.5,'grad');capacitor(g,5,3.5,8.5,3.5,'rot');no(g,1.5,3.5,'ink',6);no(g,8.5,3.5,'ink',6);
+    ctr(g,3.25,4.5,'3 μF','grad',19);ctr(g,6.75,4.5,'6 μF','rot',19);
+    ctr(g,5,1.6,f?'mesma carga q, tensões somam: 2 μF':'em fila: a mesma carga q passa pelos dois',f?'ok':'muted',17)}
+  else{fio(g,[[1.5,5.5],[7,5.5]]);fio(g,[[1.5,1.5],[7,1.5]]);capacitor(g,4,5.5,4,1.5,'grad');capacitor(g,7,5.5,7,1.5,'rot');
+    no(g,1.5,5.5,'ink',6);no(g,1.5,1.5,'ink',6);no(g,4,5.5);no(g,4,1.5);
+    ctr(g,3,3.5,'3 μF','grad',19);ctr(g,8,3.5,'6 μF','rot',19);
+    ctr(g,5,.6,f?'mesma tensão v, cargas somam: 9 μF':'lado a lado: a mesma tensão v nos dois',f?'ok':'muted',17)}
+}
+// carga em circuito RC. janela [-1.3,13.4,-1.9,12.2]
+function figRC(g,R,C){
+  var tau=R*C,ok=tau===6,k=ok?'ok':'grad',v1=10*(1-Math.exp(-1));
+  eixosG(g,12.6,11,'t (s)','v (V)',2,2);
+  fio(g,[[0,10],[12.6,10]],'muted',1.5,[6,5]);ctr(g,10.6,10,'fonte: 10 V','muted',15,0,-13);
+  fio(g,[[6,0],[6,11]],'ok',1.5,[3,5]);ctr(g,6,11,'alvo: 6 s','ok',15,0,-10);
+  g.curva(function(t){return 10*(1-Math.exp(-t/tau))},'grad',4,0,12.6);
+  fio(g,[[0,v1],[tau,v1],[tau,0]],k,2,[6,5]);no(g,tau,v1,k,8);
+  ctr(g,tau,v1,'63% em τ = '+tau+' s',k,17,74,16);
+}
+
+Licao({
+titulo:'Capacitores',cor:'grad',
+passos:[
+{tipo:'ver',
+ fala:'Um capacitor guarda carga nas placas: $+q$ de um lado, $-q$ do outro. <small>Suba a tensão, depois troque o capacitor por um maior. Veja quanta carga cabe.</small>',
+ fig:{jan:J,asp:A,eixos:false,
+  controles:[{k:'v',rot:'tensão v',min:0,max:10,passo:1,v:3,un:' V'},{k:'C',rot:'capacitância C',min:1,max:4,passo:1,v:2,un:' μF'}],
+  extra:function(g){figCap(g,g.st.v.C,g.st.v.v)},
+  leitura:function(st){return[['q = C · v',st.v.C+' μF × '+st.v.v+' V = '+st.v.C*st.v.v+' μC'],['carga por volt',st.v.C+' μC/V']]}},
+ guarda:{nome:'Capacitância',tex:'$$q=C\\,v$$',nota:'Carga guardada por volt. $1\\,\\text{F}=1\\,\\text{C/V}$. $C$ depende só da geometria (área das placas, distância).'}},
+
+{tipo:'escolha',
+ dado:'Um capacitor de $2\\,\\mu\\text{F}$ está em $5\\,\\text{V}$. A tensão sobe para $10\\,\\text{V}$.',
+ fala:'O que acontece com a capacitância?',g2:true,
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){figCap(g,2,g.st.fim?10:5)}},
+ opcoes:['Continua $2\\,\\mu\\text{F}$','Dobra','Cai pela metade','Depende da carga'],certa:0,
+ porque:'$C$ vem da construção (área das placas, distância entre elas), não da carga nem da tensão. Quem dobra é a carga.',
+ conta:'$$q=C\\,v:\\qquad 2\\,\\mu\\text{F}\\cdot5\\,\\text{V}=10\\,\\mu\\text{C}\\quad\\to\\quad2\\,\\mu\\text{F}\\cdot10\\,\\text{V}=20\\,\\mu\\text{C}$$'},
+
+{tipo:'ver',rot:'De onde vem · corrente (1)',
+ dado:'Uma corrente constante $I$ empurra carga para dentro de um capacitor $C$ vazio.',
+ fala:'Cada volt a mais custa $C$ coulombs, então a tensão sobe $I/C$ volts por segundo. <small>Mexa em $I$ e em $C$ e veja a inclinação.</small>',
+ fig:{jan:[-.7,4.7,-1.4,9.6],asp:A,eixos:false,anima:true,
+  controles:[{k:'I',rot:'corrente I',min:1,max:4,passo:1,v:4,un:' A'},{k:'C',rot:'capacitância C',min:1,max:4,passo:1,v:2,un:' F'}],
+  extra:function(g){figRampa(g,g.st.v.I,g.st.v.C)},
+  leitura:function(st){var I=st.v.I,C=st.v.C;return[['entra por segundo',I+' C'],['cada volt custa',C+' C'],['tensão sobe',I+' / '+C+' = '+fmt(I/C,2)+' V/s']]}}},
+
+{tipo:'deducao',rot:'De onde vem · corrente (2)',
+ dado:'$C=2\\,\\text{F}$ recebendo uma corrente de $4\\,\\text{A}$.',
+ fala:'A inclinação da reta, agora em símbolos.',
+ fig:{jan:[-.7,4.7,-1.4,9.6],asp:A,eixos:false,extra:function(g){figRampa(g,4,2)}},
+ linhas:[
+  {eq:'$$\\underbrace{4}_{\\text{C/s}}\\div\\underbrace{2}_{\\text{C/V}}=2\\,\\text{V/s}$$',por:'O que os sliders mostraram: entram 4 C por segundo e cada volt custa 2 C.'},
+  {eq:'$$q=C\\,v$$',por:'A relação entre carga e tensão do capacitor.'},
+  {eq:'$$\\frac{dq}{dt}=C\\,\\frac{dv}{dt}$$',por:'Derivando os dois lados no tempo. $C$ é constante e sai da derivada.'},
+  {eq:'$$i=C\\,\\frac{dv}{dt}$$',por:'$dq/dt$ é a corrente. Confere: $4=2\\cdot2$.'}],
+ guarda:{nome:'Corrente no capacitor',tex:'$$i=C\\,\\frac{dv}{dt}$$',nota:'Sai de $q=Cv$ derivando no tempo. Só há corrente enquanto a tensão muda.'}},
+
+{tipo:'escolha',rot:'Dinâmica de carga e descarga',
+ dado:'$C=2\\,\\text{F}$. A tensão sobe de 0 a 6 V em 2 s (A), fica parada por 2 s (B) e cai a 0 em 1 s (C).',
+ fala:'Em qual trecho a corrente é mais intensa?',
+ fig:{jan:[-.8,6,-1.4,8.2],asp:A,eixos:false,extra:figTrechos},
+ opcoes:['A, carregando','B, com a tensão no máximo','C, descarregando'],certa:2,
+ porque:'A corrente segue a inclinação, não o valor da tensão. Em B a tensão é máxima mas não muda: corrente zero. Em C o sinal negativo indica descarga.',
+ conta:'$$i=C\\,\\frac{dv}{dt}:\\qquad A:\\ 2\\cdot\\frac{6}{2}=6\\,\\text{A}$$$$B:\\ 2\\cdot0=0\\qquad\\qquad C:\\ 2\\cdot\\frac{-6}{1}=-12\\,\\text{A}$$',
+ guarda:{nome:'Carga e descarga',tex:'$$\\frac{dv}{dt}&gt;0:\\ i&gt;0$$$$\\frac{dv}{dt}&lt;0:\\ i&lt;0$$',nota:'Tensão subindo: carrega. Caindo: descarrega (devolve carga). Tensão constante: corrente zero, o capacitor cheio bloqueia.'}},
+
+{tipo:'meta',rot:'Sustentação de barramento',
+ dado:'Barramento (fio de alimentação dos chips) em $5\\,\\text{V}$. O rádio puxa $2\\,\\text{A}$ por $1\\,\\text{ms}$ e, nesse pulso, só o capacitor fornece a corrente.',
+ fala:'Aumente $C$ até o barramento aguentar o pulso sem desligar o chip.',
+ fig:{jan:[-.7,4.7,-1.1,7],asp:A,eixos:false,
+  controles:[{k:'C',rot:'capacitor C',min:1,max:10,passo:1,v:1,un:' mF'}],
+  extra:function(g){figBus(g,g.st.v.C)},
+  leitura:function(st){var C=st.v.C;return[['carga que o pulso tira','2 A × 1 ms = 2 mC'],['queda = 2 mC / '+C+' mF',fmt(2/C,2)+' V'],['tensão no fim do pulso',fmt(5-2/C,2)+' V']]}},
+ meta:function(st){return 5-2/st.v.C>=4.4-1e-9},
+ porque:'O pulso tira $i\\,\\Delta t=2\\,\\text{mC}$ do capacitor. Quanto maior $C$, menos a tensão sente essa perda.',
+ conta:'$$i=C\\,\\frac{dv}{dt}\\ \\Rightarrow\\ \\Delta v=\\frac{i\\,\\Delta t}{C}=\\frac{2\\,\\text{A}\\cdot1\\,\\text{ms}}{4\\,\\text{mF}}=0{,}5\\,\\text{V}$$',
+ guarda:{nome:'Sustentação de barramento',tex:'$$\\Delta v=\\frac{i\\,\\Delta t}{C}$$',nota:'Vem de $i=C\\,dv/dt$ com corrente constante. Capacitor maior segura melhor a tensão durante um pico de corrente.'}},
+
+{tipo:'ver',rot:'De onde vem · energia (1)',
+ dado:'$C=2\\,\\text{F}$: com carga $q$ nas placas, a tensão é $v=q/2$.',
+ fala:'Cada coulomb novo entra contra a tensão que já existe, então custa mais que o anterior. <small>Vá colocando carga e veja a energia gasta crescer como a área sob a reta.</small>',
+ fig:{jan:[-1.1,9.3,-.9,5.1],asp:A,eixos:false,
+  controles:[{k:'q',rot:'carga colocada',min:0,max:8,passo:1,v:2,un:' C'}],
+  extra:function(g){figVQ(g,g.st.v.q)},
+  leitura:function(st){var q=st.v.q;return[['tensão agora',fmt(q/2,1)+' V'],['próximo coulomb custa','≈ '+fmt((q+.5)/2,2)+' J'],['energia gasta',fmt(q*q/4,2)+' J'],['½ · q · v','½ · '+q+' · '+fmt(q/2,1)+' = '+fmt(q*q/4,2)+' J']]}}},
+
+{tipo:'deducao',rot:'De onde vem · energia (2)',
+ dado:'$C=2\\,\\text{F}$ carregado até $q=8\\,\\text{C}$, ou seja, $v=4\\,\\text{V}$.',
+ fala:'A área do triângulo, agora em símbolos.',
+ fig:{jan:[-1.1,9.3,-.9,5.1],asp:A,eixos:false,extra:function(g){figVQ(g,8)}},
+ linhas:[
+  {eq:'$$U_E=\\underbrace{\\tfrac12\\cdot8\\cdot4}_{\\text{área do triângulo}}=16\\,\\text{J}$$',por:'A área que você encheu: base $q$, altura $v$.'},
+  {eq:'$$dU=v\\,dq$$',por:'Tensão é energia por carga: pôr um pedacinho $dq$ contra a tensão $v$ custa $v\\,dq$. É o $p\\,dt=v\\,i\\,dt$ dos slides, pois $i\\,dt=dq$.'},
+  {eq:'$$dU=v\\cdot C\\,dv$$',por:'De $q=Cv$ sai $dq=C\\,dv$.'},
+  {eq:'$$U_E=C\\int_0^{v}v\\,dv=\\frac12\\,C\\,v^2$$',por:'Somando todos os pedacinhos, de 0 até a tensão final. Confere: $\\tfrac12\\cdot2\\cdot4^2=16\\,\\text{J}$.'}],
+ guarda:{nome:'Energia no capacitor',tex:'$$U_E=\\frac12\\,C\\,v^2$$',nota:'Área do triângulo no gráfico $v\\times q$: carregar aos poucos contra uma tensão que cresce. Dobrou a tensão, a energia quadruplica.'}},
+
+{tipo:'escolha',rot:'Energia disponibilizada',
+ dado:'Um capacitor de $2\\,\\text{F}$ alimenta um circuito e sua tensão cai de $4\\,\\text{V}$ para $2\\,\\text{V}$.',
+ fala:'Quanta energia ele entregou?',g2:true,
+ fig:{jan:[-1.1,9.3,-.9,5.1],asp:A,eixos:false,extra:function(g){figVQ(g,8,true)}},
+ opcoes:['$12\\,\\text{J}$','$4\\,\\text{J}$','$8\\,\\text{J}$','$16\\,\\text{J}$'],certa:0,
+ porque:'Entregou a diferença entre as duas energias. $4\\,\\text{J}$ é o erro clássico: fazer $\\tfrac12C(\\Delta v)^2$.',
+ conta:'$$\\Delta U=\\underbrace{\\tfrac12\\cdot2\\cdot4^2}_{16\\ \\text{J antes}}-\\underbrace{\\tfrac12\\cdot2\\cdot2^2}_{4\\ \\text{J depois}}=12\\,\\text{J}$$',
+ guarda:{nome:'Energia disponibilizada',tex:'$$\\Delta U=\\tfrac12\\,C\\left(v_1^2-v_2^2\\right)$$',nota:'Diferença das energias, não energia da diferença de tensão.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 8 dos slides (1 de 3)',
+ dado:'Queremos guardar $10\\,\\text{kWh}$ num capacitor.$\\quad1\\,\\text{W}=1\\,\\text{J/s}\\quad1\\,\\text{h}=3600\\,\\text{s}$',
+ fala:'Quanto é $10\\,\\text{kWh}$ em joules?',g2:true,
+ opcoes:['$3{,}6\\times10^{7}\\,\\text{J}$','$3{,}6\\times10^{4}\\,\\text{J}$','$3{,}6\\times10^{6}\\,\\text{J}$','$10^{4}\\,\\text{J}$'],certa:0,
+ porque:'kWh é potência vezes tempo, ou seja, energia. Converta para joules antes de usar a fórmula.',
+ conta:'$$10\\,\\text{kWh}=\\underbrace{10\\cdot10^{3}}_{\\text{W}}\\times\\underbrace{3600}_{\\text{s}}=3{,}6\\times10^{7}\\,\\text{J}$$'},
+
+{tipo:'numero',rot:'Na prova · Atividade 8 dos slides (2 de 3)',
+ dado:'$U_E=3{,}6\\times10^{7}\\,\\text{J}$ com tensão de $1000\\,\\text{V}$.',
+ fala:'Qual capacitância é necessária?',un:'F',
+ resposta:72,porque:'Isole $C$ na fórmula da energia.',
+ conta:'$$U_E=\\tfrac12\\,C\\,v^2\\ \\Rightarrow\\ C=\\frac{2\\,U_E}{v^2}=\\frac{2\\cdot3{,}6\\times10^{7}}{(10^{3})^2}=\\frac{7{,}2\\times10^{7}}{10^{6}}=72\\,\\text{F}$$'},
+
+{tipo:'numero',rot:'Na prova · Atividade 8 dos slides (3 de 3)',
+ dado:'$C=72\\,\\text{F}$ carregado a $1000\\,\\text{V}$.',
+ fala:'Qual a carga nas placas, em kC?',un:'kC',
+ resposta:72,porque:'Relação entre tensão e carga: $q=Cv$.',
+ conta:'$$q=C\\,v=72\\cdot1000=72\\,000\\,\\text{C}=72\\,\\text{kC}$$'},
+
+{tipo:'escolha',rot:'Capacitância equivalente',
+ dado:'Capacitores de $3\\,\\mu\\text{F}$ e $6\\,\\mu\\text{F}$ em paralelo.',
+ fala:'Qual a capacitância equivalente?',g2:true,
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){figCeq(g,false)}},
+ opcoes:['$9\\,\\mu\\text{F}$','$2\\,\\mu\\text{F}$','$4{,}5\\,\\mu\\text{F}$','$18\\,\\mu\\text{F}$'],certa:0,
+ porque:'É o oposto dos resistores. Em paralelo a tensão é a mesma e as cargas somam, como uma placa maior.',
+ conta:'$$q=q_1+q_2=C_1v+C_2v=(C_1+C_2)\\,v$$$$C_{eq}=C_1+C_2=3+6=9\\,\\mu\\text{F}$$',
+ guarda:{nome:'Capacitores em paralelo',tex:'$$C_{eq}=C_1+C_2+\\dots+C_n$$',nota:'Mesma tensão, cargas somam. Regra trocada em relação aos resistores.'}},
+
+{tipo:'numero',rot:'Capacitância equivalente',
+ dado:'Os mesmos $3\\,\\mu\\text{F}$ e $6\\,\\mu\\text{F}$, agora em série.',
+ fala:'Qual a capacitância equivalente, em μF?',un:'μF',
+ fig:{jan:J,asp:A,eixos:false,extra:function(g){figCeq(g,true)}},
+ resposta:2,porque:'Em série a carga é a mesma e as tensões somam: soma dos inversos, como resistores em paralelo.',
+ conta:'$$v=v_1+v_2=\\frac{q}{C_1}+\\frac{q}{C_2}$$$$\\frac{1}{C_{eq}}=\\frac13+\\frac16=\\frac12\\ \\Rightarrow\\ C_{eq}=2\\,\\mu\\text{F}$$',
+ guarda:{nome:'Capacitores em série',tex:'$$\\frac{1}{C_{eq}}=\\frac{1}{C_1}+\\frac{1}{C_2}+\\dots+\\frac{1}{C_n}$$',nota:'Mesma carga, tensões somam.'}},
+
+{tipo:'meta',rot:'Além dos slides · circuito RC (livro)',
+ dado:'Fonte de $10\\,\\text{V}$ carrega $C$ através de $R$. A corrente $i=(10-v)/R$ diminui conforme o capacitor enche.',
+ fala:'Ajuste $R$ e $C$ para a tensão chegar a 63% em $6\\,\\text{s}$.',
+ fig:{jan:[-1.3,13.4,-1.9,12.2],asp:A,eixos:false,
+  controles:[{k:'R',rot:'R',min:1,max:4,passo:1,v:1,un:' Ω'},{k:'C',rot:'C',min:1,max:3,passo:1,v:1,un:' F'}],
+  extra:function(g){figRC(g,g.st.v.R,g.st.v.C)},
+  leitura:function(st){var R=st.v.R,C=st.v.C;return[['τ = R · C',R+' × '+C+' = '+R*C+' s'],['corrente inicial 10 / R',fmt(10/R,1)+' A'],['inclinação inicial i / C',fmt(10/R/C,2)+' V/s']]}},
+ meta:function(st){return st.v.R*st.v.C===6},
+ porque:'Mais resistência deixa passar menos corrente, mais capacitância pede mais carga: os dois atrasam. O tempo típico é $\\tau=RC$.',
+ conta:'$$\\tau=R\\cdot C=6\\,\\text{s}\\qquad v(\\tau)=10\\left(1-e^{-1}\\right)\\approx6{,}3\\,\\text{V}$$',
+ guarda:{nome:'Constante de tempo (RC)',tex:'$$\\tau=R\\,C$$',nota:'Não está nos slides, está no livro. Carga: $v=V(1-e^{-t/\\tau})$. Descarga: $v=V\\,e^{-t/\\tau}$. Em $t=\\tau$ a carga chega a 63%.'}},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'Capacitor de $4\\,\\mu\\text{F}$ ligado em $5\\,\\text{V}$.',
+ fala:'Qual a carga armazenada, em μC?',un:'μC',
+ resposta:20,porque:'Relação entre tensão e carga.',
+ conta:'$$q=C\\,v=4\\,\\mu\\text{F}\\cdot5\\,\\text{V}=20\\,\\mu\\text{C}$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'Num capacitor de $2\\,\\text{F}$, a tensão sobe $3\\,\\text{V}$ a cada segundo.',
+ fala:'Qual a corrente?',un:'A',
+ resposta:6,porque:'Corrente é capacitância vezes a taxa de variação da tensão.',
+ conta:'$$i=C\\,\\frac{dv}{dt}=2\\cdot3=6\\,\\text{A}$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'Capacitor de $4\\,\\text{F}$ carregado a $3\\,\\text{V}$.',
+ fala:'Qual a energia armazenada?',un:'J',
+ resposta:18,porque:'Metade de $C$ vezes a tensão ao quadrado.',
+ conta:'$$U_E=\\tfrac12\\,C\\,v^2=\\tfrac12\\cdot4\\cdot3^2=18\\,\\text{J}$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'Um capacitor de $2\\,\\text{mF}$ segura sozinho um pulso de $4\\,\\text{A}$ durante $1\\,\\text{ms}$.',
+ fala:'Quanto a tensão do barramento cai?',un:'V',
+ resposta:2,porque:'O pulso tira $4\\,\\text{mC}$ do capacitor, e cada volt vale $2\\,\\text{mC}$.',
+ conta:'$$\\Delta v=\\frac{i\\,\\Delta t}{C}=\\frac{4\\,\\text{A}\\cdot1\\,\\text{ms}}{2\\,\\text{mF}}=2\\,\\text{V}$$'}
+]});
+})();
+
+})();
+window.Licao=window.__real;(function (CFG) {
+  var real = window.Licao, col = window.__col; window.Licao = real;
+  var K = 'trilha:' + location.pathname.split('/').slice(-2).join('/') + ':pick', pick = null;
+  function serve(p) { return p && (p.tipo === 'numero' || p.tipo === 'escolha') && p.dado }
+  try { pick = JSON.parse(localStorage.getItem(K) || 'null') } catch (e) { }
+  if (!pick || !pick.length || !pick.every(function (q) { return col[q[0]] && serve(col[q[0]].passos[q[1]]) })) {
+    var pools = CFG.grupos.map(function (g) {
+      var a = []; g.li.forEach(function (li) { col[li].passos.forEach(function (p, pi) {
+        if (serve(p)) a.push([li, pi, (p.tipo === 'numero' ? 2 : 0) + (/prova|Atividade|Sem olhar/i.test(p.rot || '') ? 1.5 : 0) + (p.conta ? 1 : 0) + Math.random() * 3.5]) }) });
+      return a.sort(function (x, y) { return y[2] - x[2] }) });
+    pick = []; var gi = 0, guard = 0;
+    while (pick.length < CFG.n && guard++ < 500) { var q = pools[gi % pools.length].shift(); if (q) pick.push([q[0], q[1]]); gi++ }
+    for (var j = pick.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = pick[j]; pick[j] = pick[r]; pick[r] = t }
+    try { if (!location.hash) localStorage.setItem(K, JSON.stringify(pick)) } catch (e) { }
+  }
+  var de = {}; CFG.grupos.forEach(function (g) { g.li.forEach(function (li) { de[li] = g.rot }) });
+  real({ titulo: CFG.titulo, cor: CFG.cor, simulado: true, grupos: CFG.grupos.map(function (g) { return [g.rot, g.href] }),
+    passos: pick.map(function (q, n) { var o = Object.assign({}, col[q[0]].passos[q[1]]); delete o.guarda; o.rot = 'Simulado · questão ' + (n + 1) + ' de ' + pick.length; o._de = de[q[0]]; return o }) });
+})({"titulo":"Simulado · Resistores e Capacitores","cor":"accent","n":10,"grupos":[{"rot":"Leis de Kirchhoff","href":"01-kirchhoff.html","li":[0]},{"rot":"Redes resistivas","href":"02-redes-resistivas.html","li":[1]},{"rot":"Capacitores","href":"03-capacitores.html","li":[2]}]});
+</script>
+</body>
+</html>

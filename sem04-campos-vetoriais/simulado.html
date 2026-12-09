@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lição</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Motor de lição: uma ideia por tela, figura grande, uma frase, uma ação. */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --ink:#16202e; --muted:#566376; --line:#d7deea;
+  --accent:#1c4fd6; --grad:#a85a00; --div:#0a6f82; --rot:#8f2fb0; --ok:#1f8a3b; --bad:#c0392b;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+    --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#171f2a; --ink:#e6ebf3; --muted:#9aa8ba; --line:#2a3545;
+  --accent:#86a8ff; --grad:#f0a94a; --div:#4fc6dc; --rot:#d993f2; --ok:#58cc7a; --bad:#ff7b72;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.45;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;--cor:var(--accent)}
+
+/* topo */
+.top{display:flex;align-items:center;gap:1rem;padding:.9rem clamp(16px,3vw,48px)}
+.top .ic{flex:none;border:0;background:none;color:var(--muted);font-size:1.35rem;line-height:1;padding:.3rem .5rem;border-radius:8px}
+.top .ic:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.prog{flex:1;height:14px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.prog i{display:block;height:100%;width:0;border-radius:99px;background:var(--cor);transition:width .35s ease}
+.top .cad{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:.3rem .8rem;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.top .cad b{color:var(--cor)}
+.top .seq{flex:none;font-family:var(--mono);font-size:.85rem;color:var(--muted);min-width:4.5rem;text-align:right}
+.top .seq b{color:var(--ok)}
+
+a.ic{text-decoration:none}
+.volta{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.volta:hover{color:var(--ink)}
+/* palco */
+.stage{min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,5rem);
+  align-items:center;padding:0 clamp(16px,4vw,72px);max-width:1700px;width:100%;margin:0 auto}
+.stage.solo{grid-template-columns:minmax(0,1fr);max-width:900px}
+.figcol{min-width:0;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.figbox{width:min(100%,calc((100dvh - 300px) * var(--asp,1)))}
+canvas.fig{display:block;width:100%;aspect-ratio:var(--asp,1);background:var(--surface);border:2px solid var(--line);border-radius:18px;touch-action:none}
+canvas.fig.drag{cursor:grab}
+.read{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;min-height:2.2rem}
+.read span{font-family:var(--mono);font-size:.85rem;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:.25rem .65rem;color:var(--muted)}
+.read b{font-weight:500;color:var(--ink)}
+.ctl{display:flex;align-items:center;gap:.8rem;width:min(100%,560px);font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.ctl input{flex:1;accent-color:var(--cor);height:28px}
+.ctl output{min-width:4rem;text-align:right;color:var(--ink)}
+
+.panel{min-width:0;display:flex;flex-direction:column;gap:1.1rem;max-height:100%;overflow:auto;padding-block:.5rem}
+.kick{font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cor)}
+.fala{font-family:var(--display);font-weight:600;font-size:clamp(1.35rem,1.2vw + .9rem,2.05rem);line-height:1.25;text-wrap:balance}
+.fala small{display:block;font-family:var(--body);font-weight:400;font-size:.62em;color:var(--muted);margin-top:.6rem;line-height:1.4}
+.dado,.conta{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.55rem 1rem;font-size:1.25rem;overflow-x:auto;animation:entra .3s ease}
+.dado span,.conta span{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.dado{border-left:5px solid var(--cor)}
+.conta.ok{border-color:var(--ok)} .conta.bad{border-color:var(--bad)}
+.conta mjx-container[display="true"]{margin:.3em 0 !important;text-align:left !important}
+.ops{display:grid;gap:.65rem}
+.ops.g2{grid-template-columns:1fr 1fr}
+.op{display:flex;align-items:center;gap:.8rem;text-align:left;background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:.7rem 1rem;min-height:56px}
+.op:hover{border-color:color-mix(in srgb,var(--cor) 55%,var(--line))}
+.op .k{flex:none;font-family:var(--mono);font-size:.75rem;color:var(--muted);border:2px solid var(--line);border-radius:7px;width:1.6rem;height:1.6rem;display:grid;place-items:center}
+.op[aria-pressed="true"]{border-color:var(--cor);background:color-mix(in srgb,var(--cor) 14%,var(--surface))}
+.op.certa{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.op.errada{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--surface))}
+.op:disabled{cursor:default}
+.num{display:flex;align-items:center;gap:.7rem;font-family:var(--mono)}
+.num input{font:inherit;font-size:1.4rem;width:9rem;padding:.55rem .8rem;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--surface);color:var(--ink)}
+.num input:focus{outline:none;border-color:var(--cor)}
+.ded{display:grid;gap:.6rem}
+.ded .ln{display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;background:var(--surface);border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.55rem .9rem;animation:entra .3s ease}
+.ded .ln .por{font-size:.82rem;color:var(--muted)}
+.ded .ln.nova{border-color:var(--cor)}
+.ded .eq{overflow-x:auto}
+.ded mjx-container[display="true"]{margin:.25em 0 !important;text-align:left !important}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* barra de baixo */
+.bar{border-top:2px solid var(--line);padding:1rem clamp(16px,4vw,72px);transition:background .2s}
+.bar .in{max-width:1700px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;min-height:64px}
+.bar .fb{flex:1;min-width:0}
+.bar .fb h4{margin:0 0 .15rem;font-family:var(--display);font-size:1.35rem}
+.bar .fb p{margin:0;font-size:1.12rem;line-height:1.4}
+.bar.ok{background:color-mix(in srgb,var(--ok) 16%,var(--bg))} .bar.ok h4{color:var(--ok)}
+.bar.bad{background:color-mix(in srgb,var(--bad) 15%,var(--bg))} .bar.bad h4{color:var(--bad)}
+.go{flex:none;margin-left:auto;border:0;border-bottom:4px solid color-mix(in srgb,var(--cor) 60%,#000);background:var(--cor);color:var(--bg);
+  font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;border-radius:14px;padding:.8rem 2.2rem;min-width:190px}
+.go:active{transform:translateY(2px);border-bottom-width:2px}
+.go:disabled{background:color-mix(in srgb,var(--ink) 14%,transparent);border-bottom-color:transparent;color:var(--muted);cursor:default}
+.bar.ok .go{background:var(--ok);border-bottom-color:color-mix(in srgb,var(--ok) 60%,#000)}
+.bar.bad .go{background:var(--bad);border-bottom-color:color-mix(in srgb,var(--bad) 60%,#000)}
+
+/* caderno e fim */
+.gav{position:fixed;inset:0 0 0 auto;width:min(460px,92vw);background:var(--surface);border-left:2px solid var(--line);padding:1.4rem;overflow:auto;z-index:20;transform:translateX(105%);transition:transform .25s}
+.gav.on{transform:none}
+.gav h3,.fim h2{font-family:var(--display);margin:0 0 1rem}
+.fx{border:2px solid var(--line);border-left:5px solid var(--cor);border-radius:12px;padding:.5rem .9rem;margin-bottom:.6rem;background:var(--bg)}
+.fx{min-width:0;overflow:hidden}
+.fx mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.fx mjx-container[display="true"]{margin:.35em 0 !important;text-align:left !important}
+.fx .nt{font-size:.92rem;color:var(--muted);line-height:1.35;padding-bottom:.2rem}
+.fx .n{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fim{grid-column:1/-1;max-width:1100px;margin:0 auto;width:100%;max-height:100%;overflow:auto}
+.fim .pl{display:flex;gap:1rem;margin:0 0 1.4rem;flex-wrap:wrap}
+.fim .pl div{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:.6rem 1.2rem;font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.fim .pl b{display:block;font-family:var(--display);font-size:1.7rem;color:var(--ink)}
+.fim .fxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:.7rem}
+.fim .fxs .fx{margin:0;background:var(--surface)}
+
+@media(max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh}
+  .stage{grid-template-columns:minmax(0,1fr);align-items:start;gap:1rem}
+  .figbox{width:min(100%,calc(46dvh * var(--asp,1)))}
+  .bar{position:sticky;bottom:0;background:var(--bg)}
+  .bar .in{flex-direction:column;align-items:stretch;gap:.7rem}
+  .go{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.simr{display:grid;gap:.5rem;margin:0 0 1rem;max-width:760px}
+.sr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) 3rem 3.6rem;align-items:center;gap:.9rem;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:.6rem .9rem}
+.sr span{font-weight:600}
+.sr .pg{height:10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+.sr .pg i{display:block;height:100%;background:var(--ok)}
+.sr.bad{border-color:var(--bad)}.sr.bad .pg i{background:var(--bad)}
+.sr b{font-family:var(--mono);text-align:right}
+.sr a{color:var(--bad);font-family:var(--mono);font-size:.8rem}.sr em{font-style:normal;font-family:var(--mono);font-size:.8rem;color:var(--ok)}
+.simv{color:var(--muted);max-width:760px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]]},svg:{fontCache:"global"}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+</head>
+<body>
+<script>
+/* Motor de lição passo a passo.
+   Uso: Licao({ titulo, cor, proxima, passos:[ ... ] })
+
+   Passo = {
+     tipo: 'ver' | 'meta' | 'escolha' | 'numero' | 'deducao',
+     rot:  rótulo curto acima da frase (opcional),
+     fala: UMA frase (HTML, fórmulas com $...$). <small> para um complemento curto.
+     fig:  figura (opcional, ver abaixo),
+     dado: função ou dados do problema (HTML). OBRIGATÓRIO em toda tela que usa uma função: nunca dependa da tela anterior.
+     porque: uma frase mostrada ao resolver (o motivo, não só "certo"),
+     conta: a conta completa, termo a termo ($$...$$), mostrada grande no painel ao resolver. OBRIGATÓRIO em toda questão de cálculo.
+     guarda: {nome, tex, nota} fórmula que entra no caderno. tex = SÓ a fórmula, curta ($$...$$, sem frases em \text). Palavras vão em nota (texto normal, quebra linha).
+
+     escolha: opcoes:[html], certa: índice, g2:true para duas colunas
+     numero:  resposta: número, tol (padrão 0.01), un: unidade
+     meta:    meta: function(st){ return true quando o aluno atingiu o objetivo mexendo na figura }
+     deducao: linhas:[{eq:'$$...$$', por:'motivo do passo'}]  (aparecem uma por clique)
+   }
+
+   fig = {
+     jan:[x0,x1,y0,y1] janela em coordenadas do mundo (padrão [-3,3,-3,3]), asp: largura/altura (padrão 1),
+     s:(x,y)=>número   campo escalar (mapa de cor + curvas de nível; levels, sColor),
+     f:(x,y)=>[u,v]    campo vetorial em setas (N, fColor),
+     eixos:false para esconder eixos, grade:true,
+     ponto:[x,y] ponto inicial; arrasta:true deixa o aluno mover (fica em st.p),
+     controles:[{k,rot,min,max,passo,v,un}] sliders (valor em st.v[k]),
+     anima:true redesenha a cada quadro (tempo em st.t, segundos),
+     extra:function(g){...} desenho livre por cima,
+     leitura:function(st){ return [[rótulo, valor], ...] } números ao vivo embaixo da figura
+   }
+   g = { c, W, H, T, st, X(x), Y(y), seta(x0,y0,x1,y1,cor,w), ponto(x,y,cor,rotulo), texto(x,y,s,cor,px),
+         linha([[x,y]...],cor,w,traco), curva(fn,cor,w,x0,x1), circ(x,y,rPx,cor,traco,fill), nivel(valor,cor,w) }
+   st = { p:[x,y], v:{}, t, fim (passo resolvido), ok (acertou), sel }
+   cor: nome de token ('ink','muted','accent','grad','div','rot','ok','bad') ou cor CSS. */
+(function(){
+'use strict';
+var T={},L,fila=[],i=0,P,st,raf=0,seq=0,nq=0,nok=0,caderno=[],D={},cv,t0=0,errs=[],soErros=false,por={},ini=0;
+var retoma=false;
+function salvaPos(){if(!retoma)return;try{localStorage.setItem(chave()+':pos',JSON.stringify({i:i,nq:nq,nok:nok,seq:seq,err:errs,por:por,ini:ini,cad:caderno.map(function(f){return f.nome}),rev:fila.slice(L.passos.length).map(function(q){return L.passos.findIndex(function(o){return o.fala===q.fala&&o.rot===q.rot})}),t:Date.now()}))}catch(e){}}
+function lePos(){try{var o=JSON.parse(localStorage.getItem(chave()+':pos')||'null');if(!o||!(o.i>0))return;(o.rev||[]).forEach(function(x){if(L.passos[x])fila.push(Object.assign({},L.passos[x],{_rev:true}))});if(o.i>=fila.length)return;i=o.i;nq=o.nq||0;nok=o.nok||0;seq=o.seq||0;errs=o.err||[];por=o.por||{};ini=o.ini||ini;L.passos.forEach(function(q){if(q.guarda&&(o.cad||[]).indexOf(q.guarda.nome)>=0&&!caderno.some(function(f){return f.nome===q.guarda.nome}))caderno.push(q.guarda)});D.cadn.textContent=caderno.length}catch(e){}}
+function chave(){return 'trilha:'+location.pathname.split('/').slice(-2).join('/')}
+var KS=['ink','muted','line','accent','grad','div','rot','surface','ok','bad','bg'];
+function tok(){var cs=getComputedStyle(document.documentElement);KS.forEach(function(k){T[k]=cs.getPropertyValue('--'+k).trim()})}
+function C(k){return T[k]||k}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function fmt(v,d){d=d==null?2:d;var s=(Math.abs(v)<.5*Math.pow(10,-d)?0:v).toFixed(d);return s.replace('-','−').replace('.',',')}
+window.fmt=fmt;
+function mj(e){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([e]).catch(function(){})}
+
+/* ---------- desenho ---------- */
+function grade(F,J){
+  if(F._g&&F._g.s===F.s)return F._g;
+  var nx=60,ny=60,v=[],mn=1e9,mx=-1e9,hx=(J[1]-J[0])/nx,hy=(J[3]-J[2])/ny,a,b,q;
+  for(a=0;a<=nx;a++){v[a]=[];for(b=0;b<=ny;b++){q=F.s(J[0]+a*hx,J[2]+b*hy);v[a][b]=q;if(q<mn)mn=q;if(q>mx)mx=q}}
+  return F._g={s:F.s,v:v,mn:mn,mx:mx,nx:nx,ny:ny,hx:hx,hy:hy};
+}
+function contorno(c,G,J,X,Y,lv){
+  var v=G.v,p,a,b,e;
+  function ed(a0,b0,a1,b1){var A=v[a0][b0],B=v[a1][b1];if((A<lv)!==(B<lv)){var t=(lv-A)/(B-A);
+    p.push([X(J[0]+(a0+t*(a1-a0))*G.hx),Y(J[2]+(b0+t*(b1-b0))*G.hy)])}}
+  c.beginPath();
+  for(a=0;a<G.nx;a++)for(b=0;b<G.ny;b++){p=[];ed(a,b,a+1,b);ed(a+1,b,a+1,b+1);ed(a+1,b+1,a,b+1);ed(a,b+1,a,b);
+    for(e=0;e+1<p.length;e+=2){c.moveTo(p[e][0],p[e][1]);c.lineTo(p[e+1][0],p[e+1][1])}}
+  c.stroke();
+}
+function setaPx(c,x0,y0,x1,y1,w,col,head){
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  var a=Math.atan2(y1-y0,x1-x0);c.beginPath();c.moveTo(x1,y1);
+  c.lineTo(x1-head*Math.cos(a-.45),y1-head*Math.sin(a-.45));c.lineTo(x1-head*Math.cos(a+.45),y1-head*Math.sin(a+.45));c.closePath();c.fill();
+}
+function desenha(){
+  var F=P&&P.fig;if(!F||!cv)return;
+  var bb=cv.getBoundingClientRect(),W=Math.round(bb.width),H=Math.round(bb.height);if(W<30)return;
+  var dpr=window.devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  var J=F.jan||[-3,3,-3,3];
+  var X=function(x){return (x-J[0])/(J[1]-J[0])*W},Y=function(y){return (J[3]-y)/(J[3]-J[2])*H},a,b,k;
+  var G=F.s?grade(F,J):null;
+  if(G){
+    var col=C(F.sColor||'grad');
+    if(!G.img||G.col!==col){var oc=document.createElement('canvas');oc.width=G.nx+1;oc.height=G.ny+1;var ox=oc.getContext('2d');
+      ox.fillStyle=col;ox.fillRect(0,0,1,1);var rgb=ox.getImageData(0,0,1,1).data,im=ox.createImageData(G.nx+1,G.ny+1),o;
+      for(a=0;a<=G.nx;a++)for(b=0;b<=G.ny;b++){o=((G.ny-b)*(G.nx+1)+a)*4;im.data[o]=rgb[0];im.data[o+1]=rgb[1];im.data[o+2]=rgb[2];
+        im.data[o+3]=255*(.03+.5*(G.v[a][b]-G.mn)/((G.mx-G.mn)||1))}
+      ox.putImageData(im,0,0);G.img=oc;G.col=col}
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(G.img,.5,.5,G.nx,G.ny,0,0,W,H);
+    c.globalAlpha=.8;c.strokeStyle=col;c.lineWidth=1.1;var Lv=F.levels==null?8:F.levels;
+    for(k=1;k<=Lv;k++)contorno(c,G,J,X,Y,G.mn+(G.mx-G.mn)*k/(Lv+1));
+    c.globalAlpha=1;
+  }
+  if(F.grade){c.strokeStyle=C('line');c.lineWidth=1;c.beginPath();
+    for(a=Math.ceil(J[0]);a<=J[1];a++){c.moveTo(X(a),0);c.lineTo(X(a),H)}
+    for(b=Math.ceil(J[2]);b<=J[3];b++){c.moveTo(0,Y(b));c.lineTo(W,Y(b))}c.stroke()}
+  if(F.eixos!==false){c.strokeStyle=C('muted');c.globalAlpha=.55;c.lineWidth=1;c.beginPath();
+    c.moveTo(X(0),0);c.lineTo(X(0),H);c.moveTo(0,Y(0));c.lineTo(W,Y(0));c.stroke();c.globalAlpha=1;
+    c.fillStyle=C('muted');c.font='12px ui-monospace,Menlo,monospace';c.fillText(F.ex||'x',W-14,Y(0)-7);c.fillText(F.ey||'y',X(0)+7,14)}
+  if(F.f){
+    var N=F.N||11,sx=(J[1]-J[0])/N,sy=(J[3]-J[2])/N,pts=[],max=0,cell=Math.min(W,H)/N,fc=C(F.fColor||'ink');
+    for(a=0;a<N;a++)for(b=0;b<N;b++){var x=J[0]+sx*(a+.5),y=J[2]+sy*(b+.5),w=F.f(x,y),mg=Math.hypot(w[0],w[1]);pts.push([x,y,w,mg]);if(mg>max)max=mg}
+    pts.forEach(function(q){if(q[3]<1e-9){c.fillStyle=fc;c.beginPath();c.arc(X(q[0]),Y(q[1]),1.5,0,7);c.fill();return}
+      var kk=Math.sqrt(q[3]/max),Ln=cell*(.28+.62*kk),ux=q[2][0]/q[3],uy=q[2][1]/q[3],cx=X(q[0]),cy=Y(q[1]);
+      c.globalAlpha=.35+.6*kk;setaPx(c,cx-ux*Ln/2,cy+uy*Ln/2,cx+ux*Ln/2,cy-uy*Ln/2,1.5,fc,Math.max(4,cell*.14));c.globalAlpha=1});
+  }
+  var g={c:c,W:W,H:H,T:T,st:st,X:X,Y:Y,
+    seta:function(x0,y0,x1,y1,cor,w){setaPx(c,X(x0),Y(y0),X(x1),Y(y1),w||3,C(cor||'accent'),Math.max(8,(w||3)*3.2))},
+    ponto:function(x,y,cor,rot){c.fillStyle=C(cor||'accent');c.beginPath();c.arc(X(x),Y(y),6,0,7);c.fill();c.strokeStyle=C('surface');c.lineWidth=2;c.stroke();
+      if(rot)g.texto(x,y,rot,cor,15,12,-10)},
+    texto:function(x,y,s,cor,px,dx,dy){c.font='600 '+(px||14)+'px "Space Grotesk",system-ui,sans-serif';var tx=X(x)+(dx||0),ty=Y(y)+(dy||0);
+      c.lineWidth=4;c.strokeStyle=C('surface');c.lineJoin='round';c.strokeText(s,tx,ty);c.fillStyle=C(cor||'ink');c.fillText(s,tx,ty)},
+    linha:function(ps,cor,w,tr){c.strokeStyle=C(cor||'ink');c.lineWidth=w||2;c.setLineDash(tr||[]);c.beginPath();
+      ps.forEach(function(p,n){n?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1]))});c.stroke();c.setLineDash([])},
+    curva:function(fn,cor,w,x0,x1){var ps=[],n=240;x0=x0==null?J[0]:x0;x1=x1==null?J[1]:x1;for(var q=0;q<=n;q++){var xx=x0+(x1-x0)*q/n;ps.push([xx,fn(xx)])}g.linha(ps,cor,w)},
+    circ:function(x,y,r,cor,tr,fill){c.setLineDash(tr||[]);c.strokeStyle=C(cor||'ink');c.lineWidth=2;c.beginPath();c.arc(X(x),Y(y),r,0,7);
+      if(fill){c.fillStyle=C(fill);c.fill()}c.stroke();c.setLineDash([])},
+    nivel:function(lv,cor,w){if(!G)return;c.strokeStyle=C(cor||'ink');c.lineWidth=w||2.5;contorno(c,G,J,X,Y,lv)}
+  };
+  if(F.extra)F.extra(g);
+  if(st.p&&F.arrasta){c.fillStyle=C('surface');c.strokeStyle=C(F.pCor||'accent');c.lineWidth=4;c.beginPath();c.arc(X(st.p[0]),Y(st.p[1]),8,0,7);c.fill();c.stroke()}
+  if(F.leitura&&D.read){var rs=F.leitura(st)||[];D.read.innerHTML=rs.map(function(r){return '<span>'+r[0]+' <b>'+r[1]+'</b></span>'}).join('')}
+}
+
+/* ---------- fluxo ---------- */
+function barra(estado,tit,txt){
+  D.bar.className='bar'+(estado?' '+estado:'');
+  D.fb.innerHTML=tit?'<h4>'+tit+'</h4>'+(txt?'<p>'+txt+'</p>':''):'';
+  if(tit)mj(D.fb);
+}
+function botao(txt,on,fn){D.go.textContent=txt;D.go.disabled=!on;D.go.onclick=fn}
+function resolve(ok){
+  if(st.fim)return;st.fim=true;st.ok=ok;
+  if(P.tipo!=='ver'&&P.tipo!=='deducao'){nq++;if(ok){nok++;seq++}else{seq=0;var ix=L.passos.indexOf(P);if(ix>=0&&errs.indexOf(ix)<0)errs.push(ix);if(!P._rev&&!L.simulado)fila.push(Object.assign({},P,{_rev:true}))}
+    if(P._de){var pq=por[P._de]||(por[P._de]=[0,0]);pq[1]++;if(ok)pq[0]++}}
+  if(P.guarda&&!caderno.some(function(f){return f.nome===P.guarda.nome})){caderno.push(P.guarda);D.cadn.textContent=caderno.length}
+  D.seq.innerHTML=seq>1?'<b>'+seq+'</b> seguidas':'';
+  if(P.tipo==='ver'||P.tipo==='deducao')return;
+  barra(ok?'ok':'bad',ok?(P.meta?'Achou.':'Isso.'):'Quase.',P.porque||'');
+  if(P.conta){var pn=D.stage.querySelector('.panel'),ct=el('div','conta '+(ok?'ok':'bad'),'<span>a conta</span>'+P.conta);pn.appendChild(ct);mj(ct);pn.scrollTop=pn.scrollHeight}
+  botao('Continuar',true,prox);desenha();
+}
+function checaMeta(){if(P.tipo==='meta'&&!st.fim&&P.meta(st))resolve(true)}
+function prox(){i++;mostra()}
+function mostra(){
+  cancelAnimationFrame(raf);
+  D.prog.style.width=(100*i/fila.length)+'%';
+  if(i>=fila.length)return fim();
+  salvaPos();
+  P=fila[i];var F=P.fig;
+  st={p:F&&F.ponto?F.ponto.slice():null,v:{},t:0,fim:false,ok:false,sel:null,n:1};
+  D.stage.innerHTML='';D.stage.className='stage'+(F?'':' solo');cv=null;D.read=null;barra('');
+  if(F){
+    var col=el('div','figcol'),box=el('div','figbox');box.style.setProperty('--asp',F.asp||1);
+    cv=el('canvas','fig'+(F.arrasta?' drag':''));box.appendChild(cv);col.appendChild(box);
+    if(F.leitura){D.read=el('div','read');col.appendChild(D.read)}
+    (F.controles||[]).forEach(function(k){
+      st.v[k.k]=k.v;var r=el('label','ctl','<span>'+k.rot+'</span>'),inp=el('input'),out=el('output');
+      inp.type='range';inp.min=k.min;inp.max=k.max;inp.step=k.passo||1;inp.value=k.v;
+      var sh=function(){out.textContent=fmt(+inp.value,k.d==null?0:k.d)+(k.un||'')};sh();
+      inp.oninput=function(){st.v[k.k]=+inp.value;sh();desenha();checaMeta()};
+      r.appendChild(inp);r.appendChild(out);col.appendChild(r)});
+    if(F.arrasta){var mv=function(e){if(e.type==='pointermove'&&!e.buttons&&e.pointerType==='mouse')return;
+        var b=cv.getBoundingClientRect(),J=F.jan||[-3,3,-3,3];
+        st.p=[Math.max(J[0],Math.min(J[1],J[0]+(e.clientX-b.left)/b.width*(J[1]-J[0]))),Math.max(J[2],Math.min(J[3],J[3]-(e.clientY-b.top)/b.height*(J[3]-J[2])))];
+        desenha();checaMeta()};
+      cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);mv(e)});cv.addEventListener('pointermove',mv)}
+    D.stage.appendChild(col);
+  }
+  var pn=el('div','panel');D.stage.appendChild(pn);
+  var rot=P.rot||{ver:'Observe',meta:'Mexa na figura',escolha:'Preveja',numero:'Calcule',deducao:'De onde vem'}[P.tipo];
+  pn.appendChild(el('div','kick',(P._rev?'Revisão · ':'')+rot));
+  if(P.dado)pn.appendChild(el('div','dado','<span>dado</span>'+P.dado));
+  pn.appendChild(el('div','fala',P.fala));
+  if(P.tipo==='escolha'){
+    var ops=el('div','ops'+(P.g2?' g2':''));
+    P.opcoes.forEach(function(o,n){var b=el('button','op','<span class="k">'+(n+1)+'</span><span>'+o+'</span>');b.type='button';
+      b.onclick=function(){if(st.fim)return;st.sel=n;[].forEach.call(ops.children,function(ch,j){ch.setAttribute('aria-pressed',j===n?'true':'false')});botao('Conferir',true,conf)};
+      ops.appendChild(b)});
+    var conf=function(){var ok=st.sel===P.certa;[].forEach.call(ops.children,function(ch,j){ch.disabled=true;if(j===P.certa)ch.classList.add('certa');else if(j===st.sel)ch.classList.add('errada')});resolve(ok)};
+    pn.appendChild(ops);botao('Conferir',false,conf);
+  }else if(P.tipo==='numero'){
+    var bx=el('div','num'),inp=el('input');inp.type='text';inp.inputMode='decimal';inp.placeholder='?';inp.autocomplete='off';
+    bx.appendChild(inp);if(P.un)bx.appendChild(el('span',null,P.un));pn.appendChild(bx);
+    var cf=function(){var v=parseFloat(inp.value.replace(',','.').replace('−','-'));if(isNaN(v))return;inp.disabled=true;
+      var ok=Math.abs(v-P.resposta)<=(P.tol==null?.01:P.tol);if(!ok)P._txt=inp.value;resolve(ok);
+      if(!ok)D.fb.querySelector('h4').textContent='Quase. Resposta: '+fmt(P.resposta,P.d==null?(Number.isInteger(P.resposta)?0:2):P.d)+(P.un?' '+P.un:'')};
+    inp.oninput=function(){botao('Conferir',inp.value.trim()!=='',cf)};botao('Conferir',false,cf);
+    setTimeout(function(){inp.focus()},50);
+  }else if(P.tipo==='deducao'){
+    var dd=el('div','ded');pn.appendChild(dd);
+    var poe=function(){var l=P.linhas[st.n-1],ln=el('div','ln nova','<div class="eq">'+l.eq+'</div>'+(l.por?'<div class="por">'+l.por+'</div>':''));
+      [].forEach.call(dd.children,function(ch){ch.classList.remove('nova')});dd.appendChild(ln);mj(ln);pn.scrollTop=pn.scrollHeight;desenha();
+      if(st.n>=P.linhas.length){resolve(true);botao('Continuar',true,prox)}else botao('Próximo passo',true,function(){st.n++;poe()})};
+    poe();
+  }else if(P.tipo==='meta'){
+    botao('Continuar',false,prox);if(P.dica)barra('','',''),D.fb.innerHTML='<p style="color:var(--muted)">'+P.dica+'</p>';
+  }else{botao('Continuar',true,function(){resolve(true);prox()})}
+  mj(pn);
+  desenha();
+  if(F&&F.anima&&!matchMedia('(prefers-reduced-motion: reduce)').matches){t0=performance.now();
+    var lp=function(now){st.t=(now-t0)/1000;desenha();raf=requestAnimationFrame(lp)};raf=requestAnimationFrame(lp)}
+}
+function fxHtml(){return caderno.map(function(f){return '<div class="fx"><div class="n">'+f.nome+'</div>'+f.tex+(f.nota?'<div class="nt">'+f.nota+'</div>':'')+'</div>'}).join('')||'<p style="color:var(--muted)">Vazio por enquanto. As fórmulas entram aqui conforme você as descobre.</p>'}
+function fimSim(){
+  var min=Math.max(1,Math.round((Date.now()-ini)/60000)),pct=nq?Math.round(100*nok/nq):0;
+  try{if(retoma){localStorage.removeItem(chave()+':pick');localStorage.setItem(chave(),JSON.stringify({ok:nok,q:nq,t:Date.now(),sim:1,por:por,min:min}))}}catch(e){}
+  var fracos=[],linhas=(L.grupos||[]).filter(function(g){return por[g[0]]}).map(function(g){var r=por[g[0]],f=r[0]/r[1]<.7;if(f)fracos.push(g[0]);
+    return '<div class="sr'+(f?' bad':'')+'"><span>'+g[0]+'</span><div class="pg"><i style="width:'+(100*r[0]/r[1])+'%"></i></div><b>'+r[0]+'/'+r[1]+'</b>'+(f?'<a href="'+g[1]+'">rever</a>':'<em>ok</em>')+'</div>'}).join('');
+  cv=null;D.stage.className='stage';barra('');
+  D.stage.innerHTML='<div class="fim"><div class="kick">Simulado concluído</div><h2>'+L.titulo+'</h2>'+
+    '<div class="pl"><div><b>'+nok+'/'+nq+'</b>acertos</div><div><b>'+pct+'%</b>aproveitamento</div><div><b>'+min+' min</b>tempo</div></div>'+
+    '<div class="simr">'+linhas+'</div><p class="simv">'+(fracos.length?'Rever antes da prova: <b>'+fracos.join(', ')+'</b>.':'Nada abaixo de 70%. Cada simulado sorteia questões novas, vale repetir.')+'</p>'+
+    '<p><a class="volta" href="../index.html">← Trilha com todas as lições</a></p></div>';
+  botao('Novo simulado',true,function(){location.href=location.pathname});
+}
+function fim(){
+  if(retoma){try{localStorage.removeItem(chave()+':pos')}catch(e){}}
+  try{if(location.hash!=='#fim'){var old=JSON.parse(localStorage.getItem(chave())||'null');
+    localStorage.setItem(chave(),JSON.stringify(soErros&&old?Object.assign(old,{err:errs,t:Date.now()}):{ok:nok,q:nq,t:Date.now(),err:errs}))}}catch(e){}
+  if(L.simulado)return fimSim();
+  cv=null;D.stage.className='stage';barra('');
+  D.stage.innerHTML='<div class="fim"><div class="kick">'+(soErros?'Treino de erros concluído'+(errs.length?' · ainda '+errs.length+' para rever':' · tudo certo agora'):'Lição concluída')+'</div><h2>'+L.titulo+'</h2>'+
+    '<div class="pl"><div><b>'+nok+'/'+nq+'</b>acertos de primeira</div><div><b>'+caderno.length+'</b>fórmulas no caderno</div></div>'+
+    '<div class="fxs">'+fxHtml()+'</div><p><a class="volta" href="../index.html">← Trilha com todas as lições</a></p></div>';
+  mj(D.stage);
+  if(L.proxima)botao('Próxima lição',true,function(){location.href=L.proxima});
+  else botao('Refazer',true,function(){location.reload()});
+}
+window.Licao=function(def){
+  L=def;fila=def.passos.slice();document.title=def.titulo;
+  var app=el('div','app');if(def.cor)app.style.setProperty('--cor','var(--'+def.cor+')');
+  app.innerHTML='<div class="top"><a class="ic" href="../index.html" title="Trilha" aria-label="Voltar para a trilha">⌂</a><button class="ic" id="bk" title="Voltar um passo" aria-label="Voltar um passo">←</button><div class="prog"><i></i></div>'+
+    '<div class="seq"></div><button class="cad" id="cd">Caderno <b>0</b></button></div><div class="stage"></div>'+
+    '<div class="bar"><div class="in"><div class="fb"></div><button class="go"></button></div></div><aside class="gav"></aside>';
+  document.body.appendChild(app);
+  D={stage:app.querySelector('.stage'),bar:app.querySelector('.bar'),fb:app.querySelector('.fb'),go:app.querySelector('.go'),
+     prog:app.querySelector('.prog i'),seq:app.querySelector('.seq'),cadn:app.querySelector('#cd b'),gav:app.querySelector('.gav')};
+  app.querySelector('#bk').onclick=function(){if(i>0){i--;mostra()}};
+  app.querySelector('#cd').onclick=function(){var on=D.gav.classList.toggle('on');if(on){D.gav.innerHTML='<h3>Caderno de fórmulas</h3>'+fxHtml();mj(D.gav)}};
+  D.stage.addEventListener('pointerdown',function(){D.gav.classList.remove('on')});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!D.go.disabled){e.preventDefault();D.go.click()}
+    else if(e.key==='Escape')D.gav.classList.remove('on')
+    else if(P&&P.tipo==='escolha'&&!st.fim&&/^[1-9]$/.test(e.key)){var b=D.stage.querySelectorAll('.op')[+e.key-1];if(b)b.click()}
+  });
+  tok();
+  ini=Date.now();if(!location.hash||location.hash==='#'){retoma=true;lePos()}
+  if(location.hash==='#erros'){try{var o=JSON.parse(localStorage.getItem(chave())||'null'),fe=((o&&o.err)||[]).map(function(x){return def.passos[x]}).filter(Boolean);if(fe.length){fila=fe;soErros=true}}catch(e){}}
+  var h=parseInt(location.hash.slice(1),10);if(h>0&&h<=fila.length)i=h-1;
+  if(location.hash==='#fim'){fila.forEach(function(q){if(q.guarda)caderno.push(q.guarda)});D.cadn.textContent=caderno.length;i=fila.length}
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){tok();desenha()});
+  window.addEventListener('resize',desenha);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(desenha);
+  mostra();
+  if(/^#\d+r$/.test(location.hash)&&P){if(P.tipo==='deducao'){var g=0;while(st.n<P.linhas.length&&g++<50)D.go.click()}else if(P.tipo!=='ver'){nq--;resolve(true)}}
+};
+})();
+
+</script>
+<script>
+window.__col=[];window.__real=window.Licao;window.Licao=function(d){window.__col.push(d)};
+(function(){
+// Sem04 · Lição 1 · Gradiente
+(function(){
+var morro=function(x,y){return 100-x*x-2*y*y}, gM=function(x,y){return[-2*x,-4*y]};
+var sela=function(x,y){return x*x-y*y}, gS=function(x,y){return[2*x,-2*y]};
+var P0=[1.5,1], G0=gM(1.5,1); // (-3,-4), módulo 5
+function un(v){var m=Math.hypot(v[0],v[1]);return[v[0]/m,v[1]/m]}
+var cand={A:un([-3,-4]),B:un([-1.5,-1]),C:[-1,0],D:un([4,-3])};
+function ganho(st){var a=st.v.ang*Math.PI/180;return G0[0]*Math.cos(a)+G0[1]*Math.sin(a)}
+function giro(g){
+  var st=g.st,a=st.v.ang*Math.PI/180,q=ganho(st),cor=Math.abs(q)<.1?'muted':(q>0?'ok':'bad');
+  g.nivel(morro(P0[0],P0[1]),'ink',2);
+  if(st.fim)g.seta(P0[0],P0[1],P0[0]+G0[0]*.3,P0[1]+G0[1]*.3,'grad',5);
+  g.seta(P0[0],P0[1],P0[0]+Math.cos(a)*1.1,P0[1]+Math.sin(a)*1.1,cor,3.5);
+  g.ponto(P0[0],P0[1],'ink','P');
+  if(st.fim&&st.ok)g.texto(P0[0]+G0[0]*.3,P0[1]+G0[1]*.3,'∇f','grad',17,-34,22);
+}
+var ctlAng=[{k:'ang',rot:'direção',min:0,max:360,passo:1,v:20,un:'°'}];
+var leGanho=function(st){return[['ganho de altura por metro',fmt(ganho(st))]]};
+
+Licao({
+titulo:'Gradiente',cor:'grad',proxima:'02-divergente.html',
+passos:[
+{tipo:'ver',
+ fala:'Um morro visto de cima. <small>Cor forte = alto. Cada linha liga pontos de mesma altura (curva de nível).</small>',
+ fig:{s:morro,levels:7,ponto:[2,1.5],arrasta:true,leitura:function(st){return[['altura f',fmt(morro(st.p[0],st.p[1]),1)]]}}},
+
+{tipo:'meta',fala:'Arraste o ponto até o topo.',
+ fig:{s:morro,levels:7,ponto:[2,-1.5],arrasta:true,leitura:function(st){return[['altura f',fmt(morro(st.p[0],st.p[1]),1)]]}},
+ meta:function(st){return Math.hypot(st.p[0],st.p[1])<.22},
+ porque:'No topo a altura para de crescer em qualquer direção. Guarde isso.'},
+
+{tipo:'escolha',fala:'Você está em P. Qual seta sobe mais rápido?',g2:true,
+ fig:{s:morro,levels:7,extra:function(g){
+   Object.keys(cand).forEach(function(k){var u=cand[k],certa=k==='A';
+     g.seta(P0[0],P0[1],P0[0]+u[0]*1.15,P0[1]+u[1]*1.15,g.st.fim?(certa?'ok':'muted'):'accent',3.5);
+     g.texto(P0[0]+u[0]*1.15,P0[1]+u[1]*1.15,k,g.st.fim?(certa?'ok':'muted'):'accent',18,u[0]*16-5,-u[1]*16+6)});
+   g.ponto(0,0,'grad','topo');g.ponto(P0[0],P0[1],'ink','P')}},
+ opcoes:['A','B (reta pro topo)','C','D'],certa:0,
+ porque:'A cruza a curva de nível em ângulo reto: caminho mais curto até a próxima linha. B mira o topo, mas sobe menos por metro.'},
+
+{tipo:'ver',rot:'Nome',
+ fala:'Essa seta é o <b>gradiente</b>, $\\nabla f$. <small>Existe uma em cada ponto. Mova o ponto e veja ela mudar.</small>',
+ fig:{s:morro,levels:7,f:gM,N:9,fColor:'muted',ponto:[1.5,1],arrasta:true,pCor:'grad',
+  extra:function(g){var p=g.st.p,v=gM(p[0],p[1]);g.seta(p[0],p[1],p[0]+v[0]*.22,p[1]+v[1]*.22,'grad',5)},
+  leitura:function(st){var v=gM(st.p[0],st.p[1]);return[['∇f','('+fmt(v[0],1)+' ; '+fmt(v[1],1)+')'],['tamanho',fmt(Math.hypot(v[0],v[1]),1)]]}}},
+
+{tipo:'escolha',rot:'De onde vem · 1',
+ dado:'$f(x,y) = 100 - x^2 - 2y^2$',
+ fala:'Ande só em $x$, com $y$ parado. A que taxa $f$ muda?',g2:true,
+ fig:{s:morro,levels:7,extra:function(g){g.linha([[-3,1],[3,1]],'accent',2,[6,5]);g.seta(1.5,1,2.4,1,'accent',4);g.ponto(1.5,1,'ink','P');g.texto(2.4,1,'só x','accent',15,6,-10)}},
+ opcoes:['$-2x$','$-4y$','$-2x-4y$','$100$'],certa:0,
+ porque:'Com $y$ parado, $2y^2$ é constante e some na derivada. Isso é a derivada parcial $\\partial f/\\partial x$.',
+ conta:'$$\\frac{\\partial f}{\\partial x}=\\underbrace{100}_{0}\\ \\underbrace{-\\,x^2}_{-2x}\\ \\underbrace{-\\,2y^2}_{0}=-2x$$',
+ guarda:{nome:'Derivada parcial',tex:'$$\\frac{\\partial f}{\\partial x}$$',nota:'Deriva em $x$ e trata $y$ como número.'}},
+
+{tipo:'escolha',rot:'De onde vem · 2',
+ dado:'$f(x,y) = 100 - x^2 - 2y^2$',
+ fala:'Agora só em $y$, com $x$ parado. A que taxa $f$ muda?',g2:true,
+ fig:{s:morro,levels:7,extra:function(g){g.linha([[1.5,-3],[1.5,3]],'accent',2,[6,5]);g.seta(1.5,1,1.5,1.9,'accent',4);g.ponto(1.5,1,'ink','P');g.texto(1.5,1.9,'só y','accent',15,8,0)}},
+ opcoes:['$-2x$','$-4y$','$-4$','$-2y^2$'],certa:1,
+ porque:'$x$ parado: $100$ e $x^2$ são constantes, derivada zero. Só $-2y^2$ muda.',
+ conta:'$$\\frac{\\partial f}{\\partial y}=\\underbrace{100}_{0}\\ \\underbrace{-\\,x^2}_{0}\\ \\underbrace{-\\,2y^2}_{-4y}=-4y$$'},
+
+{tipo:'ver',rot:'De onde vem · 3',
+ dado:'Em $P$:$\\quad\\dfrac{\\partial f}{\\partial x}=-3\\qquad\\dfrac{\\partial f}{\\partial y}=-4$',
+ fala:'Passo torto = um pedaço em $x$ + um pedaço em $y$. <small>Mexa nos dois. Cada pedaço muda a altura do seu jeito, e o total é a soma.</small>',
+ fig:{s:morro,levels:9,jan:[.7,2.3,.2,1.8],eixos:false,
+  controles:[{k:'dx',rot:'dx',min:-.3,max:.3,passo:.05,v:.2,d:2},{k:'dy',rot:'dy',min:-.3,max:.3,passo:.05,v:.1,d:2}],
+  extra:function(g){var dx=g.st.v.dx,dy=g.st.v.dy;
+    if(Math.abs(dx)>.01){g.seta(1.5,1,1.5+dx,1,'accent',4);g.texto(1.5+dx/2,1,'dx','accent',16,-8,24)}
+    if(Math.abs(dy)>.01){g.seta(1.5+dx,1,1.5+dx,1+dy,'div',4);g.texto(1.5+dx,1+dy/2,'dy','div',16,10,5)}
+    if(Math.hypot(dx,dy)>.01)g.seta(1.5,1,1.5+dx,1+dy,'ink',4);
+    g.ponto(1.5,1,'ink','P')},
+  leitura:function(st){var dx=st.v.dx,dy=st.v.dy;return[
+    ['em x: −3 × '+fmt(dx),fmt(-3*dx)],['em y: −4 × '+fmt(dy),fmt(-4*dy)],['soma',fmt(-3*dx-4*dy)],
+    ['altura real mudou',fmt(morro(1.5+dx,1+dy)-morro(1.5,1))]]}}},
+
+{tipo:'deducao',rot:'De onde vem · 4',
+ dado:'Em $P$:$\\quad\\dfrac{\\partial f}{\\partial x}=-3\\qquad\\dfrac{\\partial f}{\\partial y}=-4$',
+ fala:'A mesma soma, agora em símbolos.',
+ fig:{s:morro,levels:7,extra:function(g){var n=g.st.n;
+   g.seta(1.5,1,2.3,1,'accent',3);g.seta(2.3,1,2.3,1.6,'div',3);g.seta(1.5,1,2.3,1.6,'ink',4);
+   g.texto(1.9,1,'dx','accent',15,-8,20);g.texto(2.3,1.3,'dy','div',15,8,5);g.texto(2.3,1.6,'passo','ink',15,6,-8);
+   if(n>=2){g.seta(1.5,1,1.5+G0[0]*.3,1+G0[1]*.3,'grad',5);g.texto(1.5+G0[0]*.3,1+G0[1]*.3,'∇f','grad',17,-34,22)}
+   if(n>=3)g.texto(1.5,1,'θ','ink',17,-22,-14);
+   g.ponto(1.5,1,'ink','P')}},
+ linhas:[
+  {eq:'$$\\Delta f \\approx \\underbrace{(-3)}_{\\partial f/\\partial x}\\,dx \\quad+\\quad \\underbrace{(-4)}_{\\partial f/\\partial y}\\,dy$$',por:'É a soma que você acabou de fazer com os dois sliders.'},
+  {eq:'$$\\Delta f \\approx \\underbrace{(-3,\\,-4)}_{\\nabla f}\\cdot\\underbrace{(dx,\\,dy)}_{\\text{passo}}$$',por:'Multiplicar par com par e somar é um produto escalar. O vetor das parciais ganha nome: gradiente.'},
+  {eq:'$$\\Delta f \\approx \\|\\nabla f\\|\\cdot\\|\\text{passo}\\|\\cdot\\cos\\theta$$',por:'Outro jeito de escrever o mesmo produto escalar: tamanho, tamanho, cosseno do ângulo entre os dois.'},
+  {eq:'$$\\cos\\theta = 1 \\ \\Rightarrow\\ \\text{ganho máximo}$$',por:'Tamanhos fixos, só o ângulo muda. Maior ganho com ângulo zero: andar na direção de $\\nabla f$. Por isso ele aponta para a subida mais rápida.'}],
+ guarda:{nome:'Gradiente',tex:'$$\\nabla f=\\left(\\frac{\\partial f}{\\partial x},\\frac{\\partial f}{\\partial y}\\right)$$',nota:'Vem de $\\Delta f\\approx\\nabla f\\cdot\\text{passo}$.'}},
+
+{tipo:'meta',rot:'Teste a dedução',
+ dado:'$f = 100 - x^2 - 2y^2,\\quad P=(1{,}5\\,;\\,1)$',
+ fala:'Gire a seta até o ganho ficar máximo.',
+ fig:{s:morro,levels:7,controles:ctlAng,extra:giro,leitura:leGanho},
+ meta:function(st){return ganho(st)>=4.975},
+ porque:'A seta caiu em cima de $\\nabla f$, e o ganho máximo é o tamanho dele.',
+ conta:'$$\\nabla f=(-2x,\\,-4y)\\ \\xrightarrow{P=(1{,}5;\\,1)}\\ (-3,\\,-4)\\qquad \\|\\nabla f\\|=\\sqrt{9+16}=5$$',
+ guarda:{nome:'Taxa máxima',tex:'$$\\text{taxa máx}=\\|\\nabla f\\|$$',nota:'Subida mais rápida: direção de $\\nabla f$. Descida: $-\\nabla f$.'}},
+
+{tipo:'meta',dado:'$\\nabla f(P)=(-3,\\,-4)$',fala:'Agora ache uma direção com ganho zero.',
+ fig:{s:morro,levels:7,controles:[{k:'ang',rot:'direção',min:0,max:360,passo:1,v:233,un:'°'}],extra:giro,leitura:leGanho},
+ meta:function(st){return Math.abs(ganho(st))<.09},
+ porque:'A seta deitou sobre a curva de nível. Por isso $\\nabla f$ é sempre perpendicular à curva de nível.',
+ conta:'$$\\text{ganho}=\\|\\nabla f\\|\\cos\\theta=5\\cdot\\cos 90^\\circ=0$$',
+ guarda:{nome:'Perpendicular',tex:'$$\\nabla f\\perp\\text{curva de nível}$$',nota:'Andar na curva de nível não muda $f$.'}},
+
+{tipo:'escolha',dado:'$f = 100 - x^2 - 2y^2,\\quad A=(0{,}5\\,;\\,0),\\ B=(0\\,;\\,2)$',fala:'Onde o terreno é mais íngreme?',g2:true,
+ fig:{s:morro,levels:9,extra:function(g){g.ponto(.5,0,'accent','A');g.ponto(0,2,'div','B');
+   if(g.st.fim){g.seta(.5,0,.5-1*.25,0,'accent',4);g.seta(0,2,0,2-8*.25,'div',4)}}},
+ opcoes:['A','B'],certa:1,
+ porque:'Em B as curvas estão apertadas: a altura muda muito em pouco chão.',
+ conta:'$$\\nabla f=(-2x,-4y):\\quad A\\to(-1,0),\\ \\|\\cdot\\|=1\\qquad B\\to(0,-8),\\ \\|\\cdot\\|=8$$'},
+
+{tipo:'meta',rot:'Outro terreno',fala:'Isto é uma sela, $f=x^2-y^2$. Ache o ponto onde $\\nabla f = \\vec 0$.',
+ fig:{s:sela,levels:8,f:gS,N:9,fColor:'muted',ponto:[1.8,1.2],arrasta:true,pCor:'grad',
+  extra:function(g){var p=g.st.p,v=gS(p[0],p[1]);if(Math.hypot(v[0],v[1])>.05)g.seta(p[0],p[1],p[0]+v[0]*.25,p[1]+v[1]*.25,'grad',5)},
+  leitura:function(st){var v=gS(st.p[0],st.p[1]);return[['∇f','('+fmt(v[0],1)+' ; '+fmt(v[1],1)+')']]}},
+ meta:function(st){return Math.hypot(st.p[0],st.p[1])<.15},
+ porque:'Gradiente nulo = ponto crítico. Pode ser topo, fundo ou sela (sobe num eixo, desce no outro).',
+ guarda:{nome:'Ponto crítico',tex:'$$\\nabla f=\\vec 0$$',nota:'Topo, fundo ou sela.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 2 dos slides',
+ dado:'$f(x,y)=x^2y-y^3$',
+ fala:'Quanto vale $\\dfrac{\\partial f}{\\partial x}$?',g2:true,
+ opcoes:['$2xy$','$x^2-3y^2$','$2xy-3y^2$','$2x$'],certa:0,
+ porque:'Derivando em $x$, o $y$ é tratado como número.',
+ conta:'$$\\frac{\\partial f}{\\partial x}=\\underbrace{x^2y}_{2x\\cdot y}\\ \\underbrace{-\\,y^3}_{0}=2xy$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 2 dos slides',
+ dado:'$f(x,y)=x^2y-y^3$',
+ fala:'E $\\dfrac{\\partial f}{\\partial y}$?',g2:true,
+ opcoes:['$2xy$','$x^2-3y^2$','$-3y^2$','$x^2-y^2$'],certa:1,
+ porque:'Derivando em $y$, o $x^2$ é um número multiplicando $y$.',
+ conta:'$$\\frac{\\partial f}{\\partial y}=\\underbrace{x^2y}_{x^2\\cdot 1}\\ \\underbrace{-\\,y^3}_{-3y^2}=x^2-3y^2$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 2 dos slides',
+ dado:'$f=x^2y-y^3\\quad\\Rightarrow\\quad\\nabla f=(2xy,\\ x^2-3y^2)$',
+ fala:'Quanto vale $\\nabla f$ em $(1,1)$?',g2:true,
+ opcoes:['$(2,\\,2)$','$(2,\\,-2)$','$(1,\\,-2)$','$(2,\\,-3)$'],certa:1,
+ porque:'Deriva primeiro, troca os números só no fim.',
+ conta:'$$\\nabla f(1,1)=(2\\cdot1\\cdot1,\\ 1^2-3\\cdot1^2)=(2,\\,-2)$$'},
+
+{tipo:'escolha',rot:'Na prova · 3 variáveis',
+ dado:'$f(x,y,z)=x^2y+yz^3,\\quad P=(1,\\,2,\\,-1)$',
+ fala:'Qual é $\\nabla f$ em $P$?',g2:true,
+ opcoes:['$(4,\\,0,\\,6)$','$(4,\\,2,\\,6)$','$(4,\\,0,\\,-6)$','$(2,\\,0,\\,6)$'],certa:0,
+ porque:'Cuidado com o sinal: $z^3=-1$, mas $z^2=+1$.',
+ conta:'$$\\nabla f=(2xy,\\ x^2+z^3,\\ 3yz^2)$$$$\\nabla f(P)=(2\\cdot1\\cdot2,\\ 1+(-1),\\ 3\\cdot2\\cdot1)=(4,\\,0,\\,6)$$',
+ guarda:{nome:'Gradiente em 3D',tex:'$$\\nabla f=\\left(\\frac{\\partial f}{\\partial x},\\frac{\\partial f}{\\partial y},\\frac{\\partial f}{\\partial z}\\right)$$'}},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$\\nabla f=(6,\\,-8)$',
+ fala:'Qual a maior taxa de subida possível nesse ponto?',
+ resposta:10,porque:'Taxa máxima é o tamanho do gradiente.',
+ conta:'$$\\|\\nabla f\\|=\\sqrt{6^2+(-8)^2}=\\sqrt{36+64}=10$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'$\\nabla f=(6,\\,-8)$',
+ fala:'Uma bola solta nesse ponto rola em qual direção?',g2:true,
+ opcoes:['$(6,\\,-8)$','$(-6,\\,8)$','$(8,\\,6)$','Fica parada'],certa:1,
+ porque:'Descida mais rápida é $-\\nabla f$. Já $(8,6)$ é perpendicular: anda na curva de nível, altura não muda.',
+ conta:'$$-\\nabla f=(-6,\\,8)\\qquad (6,-8)\\cdot(8,6)=48-48=0$$'}
+]});
+})();
+
+})();
+(function(){
+// Sem04 · Lição 2 · Divergente
+(function(){
+/* ---------- desenho reutilizável ---------- */
+// setas de f(u,v) num quadrado do mundo centrado em (cx,cy), meia-largura R. u,v vão de -esc a esc.
+function campo(g,f,cx,cy,R,N,cor,esc){
+  var c=g.c,pts=[],max=0,i,j,cell=2*R/N;
+  for(i=0;i<N;i++)for(j=0;j<N;j++){var u=(i+.5)/N*2-1,v=(j+.5)/N*2-1,w=f(u*esc,v*esc),m=Math.hypot(w[0],w[1]);pts.push([u,v,w,m]);if(m>max)max=m}
+  pts.forEach(function(q){var x=cx+q[0]*R,y=cy+q[1]*R;
+    if(q[3]<1e-9||!max){g.circ(x,y,1.5,cor,null,cor);return}
+    var k=Math.sqrt(q[3]/max),L=cell*(.28+.62*k),ux=q[2][0]/q[3],uy=q[2][1]/q[3];
+    c.globalAlpha=.35+.6*k;g.seta(x-ux*L/2,y-uy*L/2,x+ux*L/2,y+uy*L/2,cor,1.5);c.globalAlpha=1});
+}
+// o que atravessa cada face de uma caixa centrada em (x,y), meia-largura h
+function fluxo(F,x,y,h){
+  var o={Pd:F(x+h,y)[0],Pe:F(x-h,y)[0],Qc:F(x,y+h)[1],Qb:F(x,y-h)[1]};
+  o.sx=(o.Pd-o.Pe)*2*h;o.sy=(o.Qc-o.Qb)*2*h;o.saldo=o.sx+o.sy;return o;
+}
+// caixa com as quatro setas de face: âmbar sai, azul entra
+function caixa(g,F,x,y,h,s,rot,d){
+  var o=fluxo(F,x,y,h),c=g.c,cor=Math.abs(o.saldo)<.05?'muted':(o.saldo>0?'grad':'accent');
+  c.globalAlpha=.13;c.fillStyle=g.T[cor];c.fillRect(g.X(x-h),g.Y(y+h),g.X(x+h)-g.X(x-h),g.Y(y-h)-g.Y(y+h));c.globalAlpha=1;
+  g.linha([[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h],[x-h,y-h]],cor,3);
+  function face(px,py,nx,ny,v){
+    var L=Math.abs(v)*s,k=v>0?'grad':'accent',ex=px+nx*L,ey=py+ny*L;
+    if(L>.04){if(v>0)g.seta(px,py,ex,ey,k,4);else g.seta(ex,ey,px,py,k,4)}
+    if(!rot||Math.abs(v)<1e-9)return;
+    var t=(v>0?'sai ':'entra ')+fmt(Math.abs(v),d==null?1:d);
+    if(nx<0){c.textAlign='right';g.texto(ex,ey,t,k,14,-7,5);c.textAlign='start'}
+    else if(nx>0)g.texto(ex,ey,t,k,14,7,5);
+    else g.texto(px,(py+ey)/2,t,k,14,12,5);
+  }
+  face(x+h,y,1,0,o.Pd);face(x-h,y,-1,0,-o.Pe);face(x,y+h,0,1,o.Qc);face(x,y-h,0,-1,-o.Qb);
+  return o;
+}
+// nome da caixa (fonte, sumidouro), do lado que cabe na janela
+function rotulo(g,p,s){var t=s>.05?'fonte':(s<-.05?'sumidouro':'equilíbrio'),k=s>.05?'grad':(s<-.05?'accent':'muted'),e=p[0]>0,b=p[1]<-2.8;
+  g.c.textAlign=e?'right':'left';g.texto(p[0]+(e?-.5:.5),p[1]+(b?.5:-.5),t,k,15,e?-8:8,b?-8:18);g.c.textAlign='start'}
+// tabela "componente × variável": o divergente soma a diagonal
+function tabela(g,comps,cel,fim){
+  var c=g.c,vars=['∂/∂x','∂/∂y','∂/∂z'],r,k;
+  c.textAlign='center';
+  for(k=0;k<3;k++)g.texto(k+1.5,3.5,vars[k],'muted',20,0,6);
+  for(r=0;r<3;r++){
+    g.texto(.5,2.5-r,comps[r],'ink',22,0,7);
+    for(k=0;k<3;k++){
+      if(k===r){c.globalAlpha=.16;c.fillStyle=g.T[fim?'ok':'div'];c.fillRect(g.X(k+1.06),g.Y(2.94-r),g.X(k+1.94)-g.X(k+1.06),g.Y(2.06-r)-g.Y(2.94-r));c.globalAlpha=1;
+        g.linha([[k+1.06,2.06-r],[k+1.94,2.06-r],[k+1.94,2.94-r],[k+1.06,2.94-r],[k+1.06,2.06-r]],fim?'ok':'div',2.5);
+        g.texto(k+1.5,2.5-r,fim?cel[r]:'?',fim?'ok':'div',22,0,7)}
+      else g.texto(k+1.5,2.5-r,'·','muted',20,0,7);
+    }
+  }
+  g.texto(2,-.25,fim?'divergente = soma da diagonal':'cada componente com a sua variável','muted',16,0,5);
+  c.textAlign='start';
+  g.linha([[1,3.15],[1,.05]],'line',2);g.linha([[.1,3.1],[3.95,3.1]],'line',2);
+}
+// mancha de fluido levada por F=(k/2·x − y, k/2·y + x): área cresce à taxa k
+function mancha(g,k,t){
+  var tau=(t%3)/3*1.2,e=.7*Math.exp(k*(tau-.6)/2),a=tau-.6,ca=Math.cos(a),sa=Math.sin(a),i,j,ps=[];
+  function P(u,v){return[e*(u*ca-v*sa),e*(u*sa+v*ca)]}
+  var cor=k>0?'grad':(k<0?'accent':'ink'),c=g.c,q=[P(-1,-1),P(1,-1),P(1,1),P(-1,1)];
+  c.globalAlpha=.16;c.fillStyle=g.T[cor];c.beginPath();q.forEach(function(p,n){n?c.lineTo(g.X(p[0]),g.Y(p[1])):c.moveTo(g.X(p[0]),g.Y(p[1]))});c.closePath();c.fill();c.globalAlpha=1;
+  g.linha(q.concat([q[0]]),cor,3);
+  for(i=-2;i<=2;i++)for(j=-2;j<=2;j++){var p=P(i/2.5,j/2.5);g.circ(p[0],p[1],3.5,cor,null,cor)}
+}
+
+/* ---------- campos ---------- */
+var vento=function(x,y){return[1+.25*y,.9*Math.sin(1.3*x)]};
+var ondas=function(x,y){return[Math.sin(x),Math.sin(y)]};
+var lin=function(x,y){return[2*x,3*y]};
+var quad=function(x,y){return[x*x,-2*y]};
+var A7=['xz','xyz','−y²'];
+
+Licao({
+titulo:'Divergente',cor:'div',proxima:'03-rotacional.html',
+passos:[
+{tipo:'ver',rot:'Base',
+ fala:'Vento sobre um mapa: uma seta em cada ponto. Isso é um <b>campo vetorial</b>. <small>Mova o ponto e leia o vetor. O morro da lição 1 era um campo escalar: um número em cada ponto.</small>',
+ fig:{f:vento,N:11,fColor:'muted',ponto:[1,1],arrasta:true,pCor:'div',
+  extra:function(g){var p=g.st.p,v=vento(p[0],p[1]);g.seta(p[0],p[1],p[0]+v[0]*.7,p[1]+v[1]*.7,'div',5)},
+  leitura:function(st){var v=vento(st.p[0],st.p[1]);return[['F','('+fmt(v[0],1)+' ; '+fmt(v[1],1)+')'],['intensidade',fmt(Math.hypot(v[0],v[1]),1)]]}}},
+
+{tipo:'escolha',rot:'Base',
+ fala:'Qual destes é um campo vetorial?',g2:true,
+ opcoes:['Temperatura da sala','Velocidade do vento','Pressão do ar','Altitude do terreno'],certa:1,
+ porque:'Vento tem direção e intensidade: um vetor em cada ponto. Os outros três são um número por ponto (campos escalares).',
+ guarda:{nome:'Campos',tex:'$$f:\\mathbb R^n\\to\\mathbb R\\qquad \\vec F:\\mathbb R^n\\to\\mathbb R^n$$',nota:'Escalar $f$: um número em cada ponto. Vetorial $\\vec F$: um vetor em cada ponto.'}},
+
+{tipo:'ver',
+ fala:'As setas são a velocidade da água. A caixa mede o saldo: o que sai menos o que entra. <small>Arraste a caixa. Seta âmbar sai, seta azul entra.</small>',
+ fig:{jan:[-4,4,-4,4],f:ondas,N:13,fColor:'muted',ponto:[.4,.3],arrasta:true,pCor:'ink',
+  extra:function(g){var p=g.st.p,o=caixa(g,ondas,p[0],p[1],.5,.55);
+    rotulo(g,p,o.saldo)},
+  leitura:function(st){var o=fluxo(ondas,st.p[0],st.p[1],.5);return[['direita − esquerda',fmt(o.sx)],['cima − baixo',fmt(o.sy)],['saldo (sai − entra)',fmt(o.saldo)]]}}},
+
+{tipo:'meta',
+ fala:'Ache um lugar onde entra bem mais água do que sai. <small>Leve o saldo abaixo de −1,2.</small>',
+ fig:{jan:[-4,4,-4,4],f:ondas,N:13,fColor:'muted',ponto:[.4,.3],arrasta:true,pCor:'ink',
+  extra:function(g){var p=g.st.p,o=caixa(g,ondas,p[0],p[1],.5,.55);
+    rotulo(g,p,o.saldo)},
+  leitura:function(st){var o=fluxo(ondas,st.p[0],st.p[1],.5);return[['saldo (sai − entra)',fmt(o.saldo)]]}},
+ meta:function(st){return fluxo(ondas,st.p[0],st.p[1],.5).saldo<-1.2},
+ porque:'Ali as setas convergem e a água se acumula: é um <b>sumidouro</b>. Saldo positivo é <b>fonte</b>.'},
+
+{tipo:'escolha',
+ dado:'$\\vec F=(x,\\ 0)$, caixa de $x=2$ até $x=3$',
+ fala:'Todas as setas apontam para a direita, cada vez maiores. A caixa é o quê?',
+ fig:{jan:[0,6,-3,3],eixos:false,f:function(x,y){return[x,0]},N:9,fColor:'muted',
+  extra:function(g){var F=function(x,y){return[x,0]};
+    if(g.st.fim)caixa(g,F,2.5,0,.5,.3,true,0);
+    else{g.linha([[2,-.5],[3,-.5],[3,.5],[2,.5],[2,-.5]],'ink',3);g.texto(2,.5,'caixa','ink',15,0,-9)}}},
+ opcoes:['Nada: as setas são paralelas, a água só atravessa','Fonte: sai mais do que entra','Sumidouro: a água se acumula'],certa:1,
+ porque:'Fonte não exige setas abrindo em leque. Basta sair mais do que entra: entra 2 pela esquerda, sai 3 pela direita.',
+ conta:'$$\\underbrace{3}_{\\text{sai pela direita}}-\\underbrace{2}_{\\text{entra pela esquerda}}=+1\\ &gt;\\ 0$$'},
+
+{tipo:'ver',rot:'De onde vem · 1',
+ dado:'$\\vec F=(P,\\,Q)=(2x,\\ 3y)$',
+ fala:'A caixa é uma régua imaginária: o tamanho quem escolhe é você. <small>Cada parede deixa passar (campo ali) × (lado L). Saldo = (direita − esquerda) + (cima − baixo). Arraste o lado L: o saldo muda com a caixa. Agora olhe o saldo ÷ área.</small>',
+ fig:{jan:[-1,6,-1,6],f:lin,N:9,fColor:'muted',
+  controles:[{k:'L',rot:'lado L',min:.5,max:2,passo:.5,v:1,d:1},{k:'x0',rot:'posição x',min:1,max:2,passo:.5,v:1,d:1}],
+  extra:function(g){var L=g.st.v.L,x0=g.st.v.x0;caixa(g,lin,x0+L/2,1+L/2,L/2,.15,true)},
+  leitura:function(st){var L=st.v.L,x0=st.v.x0,o=fluxo(lin,x0+L/2,1+L/2,L/2);return[
+    ['em x: ('+fmt(o.Pd,1)+' − '+fmt(o.Pe,1)+') × '+fmt(L,1),fmt(o.sx)],
+    ['em y: ('+fmt(o.Qc,1)+' − '+fmt(o.Qb,1)+') × '+fmt(L,1),fmt(o.sy)],
+    ['saldo',fmt(o.saldo)],['saldo ÷ área',fmt(o.saldo/(L*L))]]}}},
+
+{tipo:'deducao',rot:'De onde vem · 2',
+ dado:'$\\vec F=(P,\\,Q)=(2x,\\ 3y)$, caixa de lado $L=1$ com canto em $(1,1)$',
+ fala:'O mesmo saldo, agora em símbolos.',
+ fig:{jan:[-1,6,-1,6],f:lin,N:9,fColor:'muted',
+  extra:function(g){var n=g.st.n,L=n>=4?.5:1;caixa(g,lin,1+L/2,1+L/2,L/2,.15,n<4);
+    if(n>=2&&n<4){g.texto(1.5,1,'L','ink',16,-4,20);g.texto(1,1.5,'L','ink',16,-18,5)}
+    if(n>=4)g.texto(1.5,1.5,'L → 0','ink',16,8,-6)}},
+ linhas:[
+  {eq:'$$\\underbrace{(4-2)}_{\\text{direita}-\\text{esquerda}}\\cdot 1\\ +\\ \\underbrace{(6-3)}_{\\text{cima}-\\text{baixo}}\\cdot 1=5$$',por:'É o saldo que você leu: o que sai menos o que entra, em $x$ e em $y$. Cada face deixa passar (valor do campo) × (comprimento da face).'},
+  {eq:'$$\\text{saldo}=\\big[P(x+L,y)-P(x,y)\\big]L+\\big[Q(x,y+L)-Q(x,y)\\big]L$$',por:'As mesmas quatro faces, com letras no lugar dos números.'},
+  {eq:'$$\\frac{\\text{saldo}}{L^2}=\\frac{P(x+L,y)-P(x,y)}{L}+\\frac{Q(x,y+L)-Q(x,y)}{L}$$',por:'Divide pela área da caixa. Foi o número que não mudava quando você mexia no tamanho.'},
+  {eq:'$$L\\to 0:\\qquad \\frac{\\partial P}{\\partial x}+\\frac{\\partial Q}{\\partial y}$$',por:'Variação dividida pelo passo, com o passo encolhendo, é a derivada parcial. Aqui: $2+3=5$, o mesmo valor da tela anterior.'},
+  {eq:'$$\\nabla\\cdot\\vec F=\\left(\\frac{\\partial}{\\partial x},\\frac{\\partial}{\\partial y}\\right)\\cdot(P,\\,Q)$$',por:'Par com par e soma: é um produto escalar do nabla com $\\vec F$. Daí o nome divergente e a notação com ponto.'}],
+ guarda:{nome:'Divergente',tex:'$$\\nabla\\cdot\\vec F=\\frac{\\partial P}{\\partial x}+\\frac{\\partial Q}{\\partial y}$$',nota:'Saldo de fluxo (sai − entra) por área, numa caixinha que encolhe. O resultado é um número.'}},
+
+{tipo:'escolha',rot:'Operador nabla',
+ dado:'$\\nabla=\\left(\\dfrac{\\partial}{\\partial x},\\ \\dfrac{\\partial}{\\partial y},\\ \\dfrac{\\partial}{\\partial z}\\right)$',
+ fala:'Sozinho, sem nenhuma função depois dele, quanto vale $\\nabla$?',
+ opcoes:['Zero','Nada: é um operador, precisa agir sobre uma função','Um vetor de tamanho 1','Depende do ponto'],certa:1,
+ porque:'Nabla é uma lista de ordens: derive em $x$, derive em $y$, derive em $z$. Só produz resultado quando é aplicado a um campo.',
+ guarda:{nome:'Nabla',tex:'$$\\nabla=\\left(\\frac{\\partial}{\\partial x},\\frac{\\partial}{\\partial y},\\frac{\\partial}{\\partial z}\\right)$$',nota:'Operador, não vetor. $\\nabla f$ gradiente, $\\nabla\\cdot\\vec F$ divergente, $\\nabla\\times\\vec F$ rotacional.'}},
+
+{tipo:'meta',rot:'Teste a dedução',
+ dado:'$\\vec F=(x^2,\\ -2y)$',
+ fala:'Calcule onde o divergente é zero e leve a caixa até lá.',
+ fig:{f:quad,N:11,fColor:'muted',ponto:[-1.5,1],arrasta:true,pCor:'ink',
+  extra:function(g){var p=g.st.p;caixa(g,quad,p[0],p[1],.5,.13);if(g.st.fim)g.linha([[1,-3],[1,3]],'ok',2,[6,5])},
+  leitura:function(st){var o=fluxo(quad,st.p[0],st.p[1],.5);return[['em x: direita − esquerda',fmt(o.sx)],['em y: cima − baixo',fmt(o.sy)],['saldo',fmt(o.saldo)]]}},
+ meta:function(st){return Math.abs(2*st.p[0]-2)<.2},
+ porque:'Em $x=1$ o que sobra em $x$ é cancelado pelo que falta em $y$. Vale na reta inteira, para qualquer $y$.',
+ conta:'$$\\nabla\\cdot\\vec F=\\underbrace{\\frac{\\partial(x^2)}{\\partial x}}_{2x}+\\underbrace{\\frac{\\partial(-2y)}{\\partial y}}_{-2}=2x-2=0\\ \\Rightarrow\\ x=1$$'},
+
+{tipo:'escolha',rot:'Fontes e sumidouros',
+ dado:'A: $(x,\\,y)$ &nbsp; B: $(-x,\\,-y)$ &nbsp; C: $(-y,\\,x)$ &nbsp; D: $(y,\\,0)$',
+ fala:'Em quais campos o divergente é zero?',g2:true,
+ fig:{jan:[0,2,0,2],eixos:false,extra:function(g){
+   var fs=[function(u,v){return[u,v]},function(u,v){return[-u,-v]},function(u,v){return[-v,u]},function(u,v){return[v,0]}],
+       nm=['A','B','C','D'],dv=['div = 2 · fonte','div = −2 · sumidouro','div = 0','div = 0'],cr=['grad','accent','ok','ok'];
+   g.linha([[1,0],[1,2]],'line',2);g.linha([[0,1],[2,1]],'line',2);
+   fs.forEach(function(f,n){var cx=.5+(n%2),cy=1.5-Math.floor(n/2);
+     campo(g,f,cx,cy,.42,7,'ink',1);
+     g.circ(cx,cy,g.W*.105,g.st.fim?cr[n]:'div',[6,5]);
+     g.texto(cx-.47,cy+.47,nm[n],'div',20,0,16);
+     if(g.st.fim)g.texto(cx-.47,cy-.47,dv[n],cr[n],15,0,-4)})}},
+ opcoes:['Só em C','Em C e D','Só em D','Em nenhum'],certa:1,
+ porque:'No giro (C) e no cisalhamento (D) o que entra no círculo é igual ao que sai. Seta grande não significa fonte.',
+ conta:'$$A:\\ 1+1=2\\qquad B:\\ -1-1=-2$$$$C:\\ \\underbrace{\\frac{\\partial(-y)}{\\partial x}}_{0}+\\underbrace{\\frac{\\partial x}{\\partial y}}_{0}=0\\qquad D:\\ \\underbrace{\\frac{\\partial y}{\\partial x}}_{0}+\\underbrace{\\frac{\\partial 0}{\\partial y}}_{0}=0$$',
+ guarda:{nome:'Sinal do divergente',tex:'$$\\nabla\\cdot\\vec F\\ \\gtrless\\ 0$$',nota:'Positivo: fonte (sai mais do que entra). Negativo: sumidouro. Zero: incompressível.'}},
+
+{tipo:'ver',rot:'Variação de volume',
+ fala:'O divergente também é a taxa com que uma mancha pequena de fluido cresce. <small>Mude o divergente. Com zero a mancha gira e se desloca, mas o tamanho não muda.</small>',
+ fig:{anima:true,controles:[{k:'k',rot:'divergente',min:-2,max:2,passo:1,v:2}],
+  extra:function(g){var k=g.st.v.k;campo(g,function(x,y){return[k/2*x-y,k/2*y+x]},0,0,3,11,'muted',3);mancha(g,k,g.st.t)},
+  leitura:function(st){var k=st.v.k;return[['volume da mancha',k>0?'crescendo':(k<0?'encolhendo':'constante')],['densidade',k>0?'caindo':(k<0?'subindo':'constante')]]}},
+ guarda:{nome:'Variação de volume',tex:'$$\\nabla\\cdot\\vec F=\\frac{1}{V}\\frac{dV}{dt}$$',nota:'Taxa de crescimento de um volume pequeno de fluido, por unidade de volume.'}},
+
+{tipo:'escolha',rot:'Variação de volume',
+ dado:'Num ponto, $\\nabla\\cdot\\vec F=-3$',
+ fala:'O que acontece com o fluido em volta desse ponto?',
+ fig:{anima:true,extra:function(g){campo(g,function(x,y){return[-1.5*x,-1.5*y]},0,0,3,11,'muted',3);
+   if(g.st.fim)mancha(g,-2,g.st.t);else g.circ(0,0,g.W*.14,'div',[6,5])}},
+ opcoes:['Expande e fica menos denso','Comprime e fica mais denso','Mantém o volume, só gira','Fica parado'],certa:1,
+ porque:'Divergente negativo: entra mais do que sai, o volume encolhe e a densidade sobe. Positivo é o contrário. Zero mantém a densidade (incompressível).'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides',
+ dado:'$\\vec F=xz\\,\\vec i+xyz\\,\\vec j-y^2\\,\\vec k$',
+ fala:'Em 3D entra mais uma parcela. Quais três derivadas somam o divergente?',
+ fig:{jan:[0,4,-.6,4],eixos:false,extra:function(g){tabela(g,A7,['xz em x','xyz em y','−y² em z'],g.st.fim)}},
+ opcoes:['$\\dfrac{\\partial(xz)}{\\partial z}+\\dfrac{\\partial(xyz)}{\\partial x}+\\dfrac{\\partial(-y^2)}{\\partial y}$',
+         '$\\dfrac{\\partial(xz)}{\\partial x}+\\dfrac{\\partial(xyz)}{\\partial y}+\\dfrac{\\partial(-y^2)}{\\partial z}$',
+         '$\\dfrac{\\partial(xz)}{\\partial y}+\\dfrac{\\partial(xyz)}{\\partial z}+\\dfrac{\\partial(-y^2)}{\\partial x}$'],certa:1,
+ porque:'Cada componente com a sua própria variável: a 1ª em $x$, a 2ª em $y$, a 3ª em $z$.',
+ guarda:{nome:'Divergente em 3D',tex:'$$\\nabla\\cdot\\vec F=\\frac{\\partial F_x}{\\partial x}+\\frac{\\partial F_y}{\\partial y}+\\frac{\\partial F_z}{\\partial z}$$',nota:'$F_x,F_y,F_z$ são as componentes de $\\vec F$, não derivadas.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides',
+ dado:'$\\vec F=xz\\,\\vec i+xyz\\,\\vec j-y^2\\,\\vec k$',
+ fala:'Quanto vale $\\nabla\\cdot\\vec F$?',g2:true,
+ fig:{jan:[0,4,-.6,4],eixos:false,extra:function(g){tabela(g,A7,['z','xz','0'],g.st.fim)}},
+ opcoes:['$z+xz$','$z+xz-2y$','$(z,\\ xz,\\ 0)$','$x+xy$'],certa:0,
+ porque:'O $-y^2$ não tem $z$, então a terceira parcela é zero. E a resposta é um número, nunca um vetor.',
+ conta:'$$\\nabla\\cdot\\vec F=\\underbrace{\\frac{\\partial(xz)}{\\partial x}}_{z}+\\underbrace{\\frac{\\partial(xyz)}{\\partial y}}_{xz}+\\underbrace{\\frac{\\partial(-y^2)}{\\partial z}}_{0}=z+xz$$'},
+
+{tipo:'numero',rot:'Na prova · avaliação pontual',
+ dado:'$\\nabla\\cdot\\vec F=z+xz$ (Atividade 7)',
+ fala:'Quanto vale o divergente no ponto $(2,\\,1,\\,-1)$?',
+ resposta:-3,porque:'Deu negativo: nesse ponto o campo é sumidouro.',
+ conta:'$$z+xz=\\underbrace{(-1)}_{z}+\\underbrace{2\\cdot(-1)}_{xz}=-3$$'},
+
+{tipo:'escolha',rot:'Na prova · cálculo',
+ dado:'$\\vec F=(x^2y,\\ yz,\\ z^2-x)$',
+ fala:'Qual é o divergente?',g2:true,
+ fig:{jan:[0,4,-.6,4],eixos:false,extra:function(g){tabela(g,['x²y','yz','z² − x'],['2xy','z','2z'],g.st.fim)}},
+ opcoes:['$x^2+y+2z$','$2xy+z+2z-1$','$2xy+3z$','$(2xy,\\ z,\\ 2z)$'],certa:2,
+ porque:'Na terceira parcela o $-x$ some: derivando em $z$ ele é constante.',
+ conta:'$$\\underbrace{\\frac{\\partial(x^2y)}{\\partial x}}_{2xy}+\\underbrace{\\frac{\\partial(yz)}{\\partial y}}_{z}+\\underbrace{\\frac{\\partial(z^2-x)}{\\partial z}}_{2z}=2xy+3z$$'},
+
+{tipo:'escolha',rot:'Na prova · fonte ou sumidouro',
+ dado:'$\\nabla\\cdot\\vec F=2xy+3z\\qquad A=(1,\\,2,\\,-1)\\quad B=(1,\\,1,\\,-1)$',
+ fala:'Classifique os pontos $A$ e $B$.',g2:true,
+ opcoes:['A sumidouro, B fonte','Os dois são fonte','A fonte, B sumidouro','Os dois são sumidouro'],certa:2,
+ porque:'O mesmo campo pode ser fonte num ponto e sumidouro em outro: o divergente depende da posição.',
+ conta:'$$A:\\ 2\\cdot1\\cdot2+3\\cdot(-1)=4-3=1\\ &gt;\\ 0\\quad\\text{(fonte)}$$$$B:\\ 2\\cdot1\\cdot1+3\\cdot(-1)=2-3=-1\\ &lt;\\ 0\\quad\\text{(sumidouro)}$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$\\vec F=(x^2y,\\ xy^2)$, ponto $(1,\\,2)$',
+ fala:'Quanto vale o divergente nesse ponto?',
+ resposta:8,porque:'Deriva primeiro, troca os números só no fim.',
+ conta:'$$\\underbrace{\\frac{\\partial(x^2y)}{\\partial x}}_{2xy}+\\underbrace{\\frac{\\partial(xy^2)}{\\partial y}}_{2xy}=4xy=4\\cdot1\\cdot2=8$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$\\vec F=(y^2,\\ x^2)$, ponto $(1,\\,3)$',
+ fala:'Quanto vale o divergente nesse ponto?',
+ resposta:0,porque:'A 1ª componente não tem $x$ e a 2ª não tem $y$. Derivar $y^2$ em $y$ seria a derivada errada.',
+ conta:'$$\\underbrace{\\frac{\\partial(y^2)}{\\partial x}}_{0}+\\underbrace{\\frac{\\partial(x^2)}{\\partial y}}_{0}=0$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'O divergente recebe o quê e devolve o quê?',
+ opcoes:['Recebe campo escalar, devolve campo vetorial','Recebe campo vetorial, devolve campo escalar','Recebe campo vetorial, devolve campo vetorial','Recebe campo escalar, devolve campo escalar'],certa:1,
+ porque:'Saldo de fluxo é um número em cada ponto. Escalar que vira vetor é o gradiente.'}
+]});
+})();
+
+})();
+(function(){
+// Sem04 · Lição 3 · Rotacional
+(function(){
+/* ---------- desenho reutilizável ---------- */
+// setas de f(u,v) num quadrado do mundo centrado em (cx,cy), meia-largura R. u,v vão de -esc a esc.
+function campo(g,f,cx,cy,R,N,cor,esc){
+  var c=g.c,pts=[],max=0,i,j,cell=2*R/N;
+  for(i=0;i<N;i++)for(j=0;j<N;j++){var u=(i+.5)/N*2-1,v=(j+.5)/N*2-1,w=f(u*esc,v*esc),m=Math.hypot(w[0],w[1]);pts.push([u,v,w,m]);if(m>max)max=m}
+  pts.forEach(function(q){var x=cx+q[0]*R,y=cy+q[1]*R;
+    if(q[3]<1e-9||!max){g.circ(x,y,1.5,cor,null,cor);return}
+    var k=Math.sqrt(q[3]/max),L=cell*(.28+.62*k),ux=q[2][0]/q[3],uy=q[2][1]/q[3];
+    c.globalAlpha=.35+.6*k;g.seta(x-ux*L/2,y-uy*L/2,x+ux*L/2,y+uy*L/2,cor,1.5);c.globalAlpha=1});
+}
+// rodinha de pás: ang positivo = anti-horário. Uma pá é pintada para o giro aparecer.
+function rodinha(g,x,y,r,ang,cor){
+  var c=g.c,k,col=g.T[cor||'rot'];
+  c.save();c.translate(g.X(x),g.Y(y));c.rotate(-ang);c.lineWidth=2.5;c.strokeStyle=col;c.setLineDash([]);
+  c.fillStyle=g.T.surface;c.globalAlpha=.9;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.globalAlpha=1;c.stroke();
+  for(k=0;k<4;k++){c.rotate(Math.PI/2);c.beginPath();c.moveTo(0,0);c.lineTo(r,0);c.stroke();
+    c.fillStyle=k===0?col:g.T.surface;c.beginPath();c.arc(r*.68,0,r*.18,0,7);c.fill();c.stroke()}
+  c.restore();
+}
+// soma o giro de uma rodinha ao longo do tempo (w pode mudar de um quadro para o outro)
+function avanca(st,k,w){var a=st['_t'+k]||0,dt=Math.min(.05,Math.max(0,st.t-a));st['_t'+k]=st.t;st[k]=(st[k]||0)+w*dt*.9;return st[k]}
+function par(v){return v<0?'('+fmt(v,0)+')':fmt(v,0)}
+// rodinha na origem do campo F=(b·y, a·x), com o empurrão em cada uma das quatro pás
+function rodaCampo(g,a,b){
+  var c=g.c,r=g.X(1)-g.X(0),s=.35;
+  campo(g,function(x,y){return[b*y,a*x]},0,0,3,11,'muted',3);
+  rodinha(g,0,0,r,avanca(g.st,'w',a-b));
+  if(a){g.seta(1,0,1,a*s,'accent',4);g.seta(-1,0,-1,-a*s,'accent',4)}
+  if(b){g.seta(0,1,b*s,1,'grad',4);g.seta(0,-1,-b*s,-1,'grad',4)}
+  g.texto(1,a*s,'Q = '+fmt(a,0),'accent',15,10,a<0?14:0);
+  c.textAlign='right';g.texto(-1,-a*s,'Q = '+fmt(-a,0),'accent',15,-10,a<0?0:14);
+  c.textAlign='center';g.texto(b*s,1,'P = '+fmt(b,0),'grad',15,0,-12);g.texto(-b*s,-1,'P = '+fmt(-b,0),'grad',15,0,24);
+  c.textAlign='start';
+}
+// determinante do rotacional. tampa = coluna coberta (0 i, 1 j, 2 k) ou null. leg = legenda embaixo.
+function matriz(g,ult,tampa,leg,legCor){
+  var c=g.c,M=[['i','j','k'],['∂/∂x','∂/∂y','∂/∂z'],ult],r,k;
+  g.linha([[.06,2.95],[.06,.05]],'ink',3);g.linha([[2.94,2.95],[2.94,.05]],'ink',3);
+  if(tampa!=null){
+    var cs=[0,1,2].filter(function(q){return q!==tampa}),a=cs[0],b=cs[1];
+    c.globalAlpha=.1;c.fillStyle=g.T.muted;c.fillRect(g.X(tampa+.08),g.Y(2.9),g.X(tampa+.92)-g.X(tampa+.08),g.Y(.1)-g.Y(2.9));
+    c.globalAlpha=.4;c.lineCap='round';
+    g.linha([[a+.5,1.5],[b+.5,.5]],'accent',9);g.linha([[b+.5,1.5],[a+.5,.5]],'grad',9);
+    c.globalAlpha=1;
+  }
+  c.textAlign='center';
+  for(r=0;r<3;r++)for(k=0;k<3;k++){
+    var cor='ink';
+    if(tampa!=null){if(r===0)cor=k===tampa?'rot':'line';else if(k===tampa)cor='line'}
+    g.texto(k+.5,2.5-r,M[r][k],cor,r===0?32:26,0,9);
+  }
+  if(leg)g.texto(1.5,-.3,leg,legCor||'muted',20,0,6);
+  c.textAlign='start';
+}
+
+/* ---------- campos ---------- */
+var giro=function(x,y){return[-y,x]}, cis=function(x,y){return[y,0]}, rio=function(x,y){return[9-y*y,0]};
+var A7=['xz','xyz','−y²'], XIS='azul menos âmbar';
+
+Licao({
+titulo:'Rotacional',cor:'rot',proxima:'04-conservativos.html',
+passos:[
+{tipo:'ver',
+ fala:'Solte uma rodinha de pás na água. <small>Arraste para qualquer lugar. Ela gira igual em todo ponto, não só no centro do redemoinho.</small>',
+ fig:{f:giro,N:11,fColor:'muted',ponto:[1.5,1],arrasta:true,pCor:'rot',anima:true,
+  extra:function(g){var p=g.st.p;rodinha(g,p[0],p[1],g.W*.075,avanca(g.st,'w',2))},
+  leitura:function(){return[['giro da rodinha','2,0 (anti-horário)']]}}},
+
+{tipo:'escolha',
+ dado:'$\\vec F=(y,\\ 0)$: rio reto, mais rápido em cima',
+ fala:'Nenhuma seta faz curva. A rodinha gira?',
+ fig:{jan:[-3,3,0,6],eixos:false,f:cis,N:9,fColor:'muted',anima:true,
+  extra:function(g){var f=g.st.fim;rodinha(g,0,3,g.X(1)-g.X(0),f?avanca(g.st,'w',-1):0);
+    if(f){g.seta(0,4,4*.45,4,'grad',5);g.seta(0,2,2*.45,2,'grad',5);
+      g.texto(4*.45,4,'empurrão 4','grad',15,8,5);g.texto(2*.45,2,'empurrão 2','grad',15,8,5)}}},
+ opcoes:['Não gira: as setas são retas e paralelas','Gira no sentido horário','Gira no sentido anti-horário'],certa:1,
+ porque:'A pá de cima leva empurrão maior que a de baixo. Rotacional mede giro local, não curva das setas.'},
+
+{tipo:'ver',rot:'De onde vem · 1',
+ dado:'$\\vec F=(P,\\,Q)$ com $\\dfrac{\\partial Q}{\\partial x}$ e $\\dfrac{\\partial P}{\\partial y}$ nos sliders',
+ fala:'Quatro pás, quatro empurrões. <small>Setas azuis ($Q$, pás laterais) giram no anti-horário. Setas âmbar ($P$, pás de cima e de baixo) giram no horário. Mexa nos dois.</small>',
+ fig:{anima:true,controles:[{k:'a',rot:'∂Q/∂x',min:-3,max:3,passo:1,v:3},{k:'b',rot:'∂P/∂y',min:-3,max:3,passo:1,v:1}],
+  extra:function(g){rodaCampo(g,g.st.v.a,g.st.v.b)},
+  leitura:function(st){var a=st.v.a,b=st.v.b;return[['laterais, anti-horário',fmt(a,0)],['cima e baixo, horário',fmt(b,0)],['giro = '+par(a)+' − '+par(b),fmt(a-b,0)]]}}},
+
+{tipo:'deducao',rot:'De onde vem · 2',
+ dado:'$\\vec F=(P,\\,Q)=(y,\\ 3x)\\qquad\\dfrac{\\partial Q}{\\partial x}=3\\qquad\\dfrac{\\partial P}{\\partial y}=1$',
+ fala:'A mesma subtração, agora em símbolos.',
+ fig:{anima:true,extra:function(g){var n=g.st.n;rodaCampo(g,3,1);
+   if(n>=2&&n<4){g.linha([[-1,0],[1,0]],'ink',2,[6,5]);g.texto(0,0,'2r','ink',16,14,-8)}
+   if(n>=4)g.texto(-2.85,2.6,'⊙ eixo z: sai da tela','rot',17)}},
+ linhas:[
+  {eq:'$$\\text{giro}=\\underbrace{3}_{\\text{laterais}}-\\underbrace{1}_{\\text{cima e baixo}}=2$$',por:'A conta dos sliders. $Q$ crescendo em $x$ gira a rodinha no anti-horário. $P$ crescendo em $y$ gira no horário.'},
+  {eq:'$$\\underbrace{\\frac{Q(x+r,y)-Q(x-r,y)}{2r}}_{\\text{anti-horário}}-\\underbrace{\\frac{P(x,y+r)-P(x,y-r)}{2r}}_{\\text{horário}}$$',por:'Com letras: diferença de empurrão entre pás opostas, dividida pela distância $2r$ entre elas.'},
+  {eq:'$$r\\to 0:\\qquad\\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}$$',por:'Rodinha encolhendo: cada fração vira uma derivada parcial. Aqui: $3-1=2$.'},
+  {eq:'$$\\nabla\\times\\vec F=\\left(0,\\ 0,\\ \\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}\\right)$$',por:'O giro é no plano $xy$, então o eixo da rodinha é $z$. O rotacional é um vetor ao longo desse eixo: só a componente $\\vec k$ sobra.'}],
+ guarda:{nome:'Rotacional no plano',tex:'$$\\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}$$',nota:'Componente $\\vec k$ de $\\nabla\\times\\vec F$ para $\\vec F=(P,Q,0)$. Diferença de empurrão em pás opostas da rodinha.'}},
+
+{tipo:'meta',rot:'Teste a dedução',
+ dado:'$\\text{giro}=\\dfrac{\\partial Q}{\\partial x}-\\dfrac{\\partial P}{\\partial y}$',
+ fala:'Faça a rodinha parar sem zerar nenhum dos dois sliders.',
+ fig:{anima:true,controles:[{k:'a',rot:'∂Q/∂x',min:-3,max:3,passo:1,v:3},{k:'b',rot:'∂P/∂y',min:-3,max:3,passo:1,v:-2}],
+  extra:function(g){rodaCampo(g,g.st.v.a,g.st.v.b)},
+  leitura:function(st){var a=st.v.a,b=st.v.b;return[['giro = '+par(a)+' − '+par(b),fmt(a-b,0)]]}},
+ meta:function(st){return st.v.a===st.v.b&&st.v.a!==0},
+ porque:'Com $\\partial Q/\\partial x=\\partial P/\\partial y$ os empurrões se cancelam e o rotacional é zero. Guarde essa igualdade, ela volta na próxima lição.'},
+
+{tipo:'meta',rot:'Rotação local',
+ dado:'$\\vec F=(9-y^2,\\ 0)$: rio rápido no meio, lento nas margens',
+ fala:'Calcule onde o rotacional é zero e leve a rodinha até lá.',
+ fig:{f:rio,N:11,fColor:'muted',ponto:[-1,2],arrasta:true,pCor:'rot',anima:true,
+  extra:function(g){var p=g.st.p;if(g.st.fim)g.linha([[-3,0],[3,0]],'ok',2,[6,5]);rodinha(g,p[0],p[1],g.W*.075,avanca(g.st,'w',2*p[1]))},
+  leitura:function(st){var y=st.p[1];return[['∂Q/∂x','0'],['∂P/∂y = −2y',fmt(-2*y,1)],['giro',fmt(2*y,1)]]}},
+ meta:function(st){return Math.abs(st.p[1])<.1},
+ porque:'No meio do rio a água é a mais rápida, mas empurra igual dos dois lados da rodinha. O rotacional muda de ponto para ponto.',
+ conta:'$$\\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}=\\underbrace{\\frac{\\partial 0}{\\partial x}}_{0}-\\underbrace{\\frac{\\partial(9-y^2)}{\\partial y}}_{-2y}=2y=0\\ \\Rightarrow\\ y=0$$'},
+
+{tipo:'escolha',rot:'Nulo ou não nulo · A e C são a Atividade 4 dos slides',
+ dado:'A: $(x,\\,y)$ &nbsp; B: $(-x,\\,-y)$ &nbsp; C: $(-y,\\,x)$ &nbsp; D: $(y,\\,0)$',
+ fala:'Em quais campos a rodinha gira?',g2:true,
+ fig:{jan:[0,2,0,2],eixos:false,anima:true,extra:function(g){
+   var fs=[function(u,v){return[u,v]},function(u,v){return[-u,-v]},function(u,v){return[-v,u]},function(u,v){return[v,0]}],
+       nm=['A','B','C','D'],rt=[0,0,2,-1],tx=['rot = 0','rot = 0','rot = 2 · anti-horário','rot = −1 · horário'];
+   g.linha([[1,0],[1,2]],'line',2);g.linha([[0,1],[2,1]],'line',2);
+   fs.forEach(function(f,n){var cx=.5+(n%2),cy=1.5-Math.floor(n/2);
+     campo(g,f,cx,cy,.42,7,'ink',1);
+     rodinha(g,cx,cy,g.W*.07,g.st.fim?avanca(g.st,'w'+n,rt[n]):0);
+     g.texto(cx-.47,cy+.47,nm[n],'rot',20,0,16);
+     if(g.st.fim)g.texto(cx-.47,cy-.47,tx[n],rt[n]?'rot':'muted',15,0,-4)})}},
+ opcoes:['Só em C','Em C e D','Em A, B e C','Em todos'],certa:1,
+ porque:'Fonte e sumidouro empurram as pás opostas com a mesma força: não giram. Giro e cisalhamento giram.',
+ conta:'$$A:\\ \\underbrace{\\frac{\\partial y}{\\partial x}}_{0}-\\underbrace{\\frac{\\partial x}{\\partial y}}_{0}=0\\qquad B:\\ 0-0=0$$$$C:\\ \\underbrace{\\frac{\\partial x}{\\partial x}}_{1}-\\underbrace{\\frac{\\partial(-y)}{\\partial y}}_{-1}=2\\qquad D:\\ \\underbrace{\\frac{\\partial 0}{\\partial x}}_{0}-\\underbrace{\\frac{\\partial y}{\\partial y}}_{1}=-1$$',
+ guarda:{nome:'Sinal do rotacional',tex:'$$(\\nabla\\times\\vec F)_z\\ \\gtrless\\ 0$$',nota:'Positivo: anti-horário. Negativo: horário. Zero em todo ponto: campo irrotacional.'}},
+
+{tipo:'deducao',rot:'De onde vem · 3D',
+ dado:'$\\vec F=(F_x,\\ F_y,\\ F_z)$. No plano: $P=F_x$ e $Q=F_y$',
+ fala:'No espaço a rodinha pode girar em torno de três eixos. Cada eixo dá uma componente.',
+ fig:{jan:[0,3,-.6,3],eixos:false,extra:function(g){var n=g.st.n;
+   matriz(g,['Fx','Fy','Fz'],n===1?2:(n===2?0:(n===3?1:null)),
+     n===1?'tampe k: '+XIS:(n===2?'tampe i: '+XIS:(n===3?'tampe j: sinal trocado, âmbar menos azul':'nabla na 2ª linha, F na 3ª')))}},
+ linhas:[
+  {eq:'$$\\vec k:\\quad\\frac{\\partial F_y}{\\partial x}-\\frac{\\partial F_x}{\\partial y}$$',por:'Giro em torno de $z$: a conta que você já fez no plano $xy$.'},
+  {eq:'$$\\vec i:\\quad\\frac{\\partial F_z}{\\partial y}-\\frac{\\partial F_y}{\\partial z}$$',por:'Giro em torno de $x$: a mesma ideia no plano $yz$. Troque as letras em roda: $x\\to y\\to z\\to x$.'},
+  {eq:'$$\\vec j:\\quad\\frac{\\partial F_x}{\\partial z}-\\frac{\\partial F_z}{\\partial x}$$',por:'Giro em torno de $y$, no plano $zx$. Mais uma volta na roda das letras.'},
+  {eq:'$$\\nabla\\times\\vec F=\\begin{vmatrix}\\vec i&\\vec j&\\vec k\\\\[3pt]\\frac{\\partial}{\\partial x}&\\frac{\\partial}{\\partial y}&\\frac{\\partial}{\\partial z}\\\\[5pt]F_x&F_y&F_z\\end{vmatrix}$$',por:'Jeito de lembrar das três de uma vez: o determinante do produto vetorial. Tampe uma coluna e faça o xis no que sobra.'}],
+ guarda:{nome:'Rotacional',tex:'$$\\nabla\\times\\vec F=\\begin{vmatrix}\\vec i&\\vec j&\\vec k\\\\[3pt]\\frac{\\partial}{\\partial x}&\\frac{\\partial}{\\partial y}&\\frac{\\partial}{\\partial z}\\\\[5pt]F_x&F_y&F_z\\end{vmatrix}$$',nota:'Tampe a coluna e faça o xis. Na coluna $\\vec j$ o sinal troca. O resultado é um vetor, e só existe em 3D.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides',
+ dado:'$\\vec F=xz\\,\\vec i+xyz\\,\\vec j-y^2\\,\\vec k$',
+ fala:'Tampe a coluna $\\vec i$ e faça o xis. Qual é a componente $\\vec i$ do rotacional?',g2:true,
+ fig:{jan:[0,3,-.6,3],eixos:false,extra:function(g){matriz(g,A7,0,g.st.fim?'i:  −2y − xy':XIS,g.st.fim?'ok':'muted')}},
+ opcoes:['$-2y+xy$','$-2y-xy$','$xy+2y$','$-2y$'],certa:1,
+ porque:'Diagonal azul primeiro, depois subtrai a âmbar.',
+ conta:'$$\\vec i:\\quad\\underbrace{\\frac{\\partial(-y^2)}{\\partial y}}_{-2y}-\\underbrace{\\frac{\\partial(xyz)}{\\partial z}}_{xy}=-2y-xy$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides',
+ dado:'$\\vec F=xz\\,\\vec i+xyz\\,\\vec j-y^2\\,\\vec k$',
+ fala:'Agora a coluna $\\vec j$, a do sinal trocado. Qual é a componente $\\vec j$?',g2:true,
+ fig:{jan:[0,3,-.6,3],eixos:false,extra:function(g){matriz(g,A7,1,g.st.fim?'j:  x':'coluna j: âmbar menos azul',g.st.fim?'ok':'muted')}},
+ opcoes:['$-x$','$z$','$x$','$0$'],certa:2,
+ porque:'O xis normal daria $0-x=-x$. Na coluna $\\vec j$ o determinante troca o sinal, e fica $+x$.',
+ conta:'$$\\vec j:\\quad\\underbrace{\\frac{\\partial(xz)}{\\partial z}}_{x}-\\underbrace{\\frac{\\partial(-y^2)}{\\partial x}}_{0}=x$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 7 dos slides',
+ dado:'$\\vec F=xz\\,\\vec i+xyz\\,\\vec j-y^2\\,\\vec k$',
+ fala:'Por último a coluna $\\vec k$. Qual é a componente $\\vec k$?',g2:true,
+ fig:{jan:[0,3,-.6,3],eixos:false,extra:function(g){matriz(g,A7,2,g.st.fim?'k:  yz':XIS,g.st.fim?'ok':'muted')}},
+ opcoes:['$yz$','$-yz$','$yz-x$','$xz$'],certa:0,
+ porque:'$xz$ não tem $y$, então a segunda derivada é zero.',
+ conta:'$$\\vec k:\\quad\\underbrace{\\frac{\\partial(xyz)}{\\partial x}}_{yz}-\\underbrace{\\frac{\\partial(xz)}{\\partial y}}_{0}=yz$$$$\\nabla\\times\\vec F=(-2y-xy,\\ x,\\ yz)$$'},
+
+{tipo:'escolha',rot:'Na prova · avaliação pontual',
+ dado:'$\\nabla\\times\\vec F=(-2y-xy,\\ x,\\ yz)$ (Atividade 7)',
+ fala:'Quanto vale o rotacional no ponto $(1,\\,1,\\,2)$?',g2:true,
+ opcoes:['$(-1,\\,1,\\,2)$','$(-3,\\,-1,\\,2)$','$(3,\\,1,\\,2)$','$(-3,\\,1,\\,2)$'],certa:3,
+ porque:'Deriva tudo com letras, troca os números só no fim. A resposta continua sendo um vetor.',
+ conta:'$$(-2\\cdot1-1\\cdot1,\\ \\ 1,\\ \\ 1\\cdot2)=(-3,\\ 1,\\ 2)$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4b dos slides',
+ dado:'$\\vec F(x,y)=-y\\,\\vec i+x\\,\\vec j$',
+ fala:'Rotacional só existe em 3D. Complete o campo com componente $z$ igual a zero. Quanto dá?',g2:true,
+ fig:{f:giro,N:11,fColor:'muted',anima:true,extra:function(g){rodinha(g,0,0,g.W*.1,g.st.fim?avanca(g.st,'w',2):0);
+   if(g.st.fim)g.texto(0,0,'⊙ sai da tela','rot',16,g.W*.1+8,-g.W*.1)}},
+ opcoes:['$2$','$(0,\\,0,\\,2)$','$(0,\\,0,\\,0)$','$(2,\\,0,\\,0)$'],certa:1,
+ porque:'Campo no plano gira em torno de $z$: só a componente $\\vec k$ sobra. E rotacional é sempre vetor, nunca um número solto.',
+ conta:'$$\\begin{vmatrix}\\vec i&\\vec j&\\vec k\\\\[3pt]\\frac{\\partial}{\\partial x}&\\frac{\\partial}{\\partial y}&\\frac{\\partial}{\\partial z}\\\\[5pt]-y&x&0\\end{vmatrix}=\\Big(0-0,\\ \\ 0-0,\\ \\ \\underbrace{\\frac{\\partial x}{\\partial x}}_{1}-\\underbrace{\\frac{\\partial(-y)}{\\partial y}}_{-1}\\Big)=(0,\\,0,\\,2)$$'},
+
+{tipo:'escolha',rot:'Na prova · rotacional nulo',
+ dado:'$\\vec F=(yz,\\ xz,\\ xy)$',
+ fala:'Qual é o rotacional?',g2:true,
+ fig:{jan:[0,3,-.6,3],eixos:false,extra:function(g){matriz(g,['yz','xz','xy'],null,g.st.fim?'(x − x,  y − y,  z − z)':'três colunas, três xis',g.st.fim?'ok':'muted')}},
+ opcoes:['$(2x,\\,2y,\\,2z)$','$(x,\\,y,\\,z)$','$(0,\\,0,\\,0)$','$(0,\\,2y,\\,0)$'],certa:2,
+ porque:'As três componentes zeram em todo ponto: o campo é irrotacional. Uma rodinha solta nele não gira em torno de nenhum eixo.',
+ conta:'$$\\vec i:\\ \\underbrace{\\frac{\\partial(xy)}{\\partial y}}_{x}-\\underbrace{\\frac{\\partial(xz)}{\\partial z}}_{x}=0\\qquad\\vec j:\\ \\underbrace{\\frac{\\partial(yz)}{\\partial z}}_{y}-\\underbrace{\\frac{\\partial(xy)}{\\partial x}}_{y}=0$$$$\\vec k:\\ \\underbrace{\\frac{\\partial(xz)}{\\partial x}}_{z}-\\underbrace{\\frac{\\partial(yz)}{\\partial y}}_{z}=0$$'},
+
+{tipo:'escolha',rot:'Rotação local · regra da mão direita',
+ dado:'Num ponto, $\\nabla\\times\\vec F=(0,\\,0,\\,-4)$',
+ fala:'Olhando de cima, com o eixo $z$ apontando para você, como a rodinha gira?',
+ fig:{f:function(x,y){return[2*y,-2*x]},N:11,fColor:'muted',anima:true,extra:function(g){rodinha(g,0,0,g.W*.1,g.st.fim?avanca(g.st,'w',-4):0);
+   if(g.st.fim)g.texto(0,0,'⊗ entra na tela','rot',16,g.W*.1+8,-g.W*.1)}},
+ opcoes:['Anti-horário','Horário','Não gira','Gira em torno do eixo $x$'],certa:1,
+ porque:'Mão direita: polegar no vetor rotacional, dedos mostram o giro. Polegar em $-z$ (entrando na tela) dá sentido horário. O tamanho 4 é a intensidade do giro.',
+ guarda:{nome:'Mão direita',tex:'$$\\nabla\\times\\vec F\\ \\parallel\\ \\text{eixo do giro}$$',nota:'Polegar no rotacional, dedos no sentido do giro. Módulo: intensidade da rotação local.'}},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'$\\vec F=(yz,\\ xz^2,\\ x^2y)$',
+ fala:'Qual é a componente $\\vec j$ do rotacional?',g2:true,
+ opcoes:['$2xy-y$','$y-2xy$','$x^2-2xz$','$z^2-z$'],certa:1,
+ porque:'A componente $\\vec j$ é a do sinal trocado: $\\partial F_x/\\partial z$ vem primeiro.',
+ conta:'$$\\vec j:\\quad\\underbrace{\\frac{\\partial F_x}{\\partial z}}_{\\partial(yz)/\\partial z\\,=\\,y}-\\underbrace{\\frac{\\partial F_z}{\\partial x}}_{\\partial(x^2y)/\\partial x\\,=\\,2xy}=y-2xy$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$\\vec F=(3y,\\ 5x,\\ 0)$',
+ fala:'Quanto vale a componente $\\vec k$ do rotacional?',
+ resposta:2,porque:'Positivo: a rodinha gira no sentido anti-horário.',
+ conta:'$$\\underbrace{\\frac{\\partial(5x)}{\\partial x}}_{5}-\\underbrace{\\frac{\\partial(3y)}{\\partial y}}_{3}=2$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ fala:'O rotacional recebe o quê e devolve o quê?',
+ opcoes:['Recebe campo vetorial, devolve campo escalar','Recebe campo escalar, devolve campo vetorial','Recebe campo vetorial em 3D, devolve campo vetorial em 3D','Recebe campo escalar, devolve campo escalar'],certa:2,
+ porque:'Vetor entra, vetor sai: o eixo e a intensidade do giro. Vetor que vira número é o divergente.'}
+]});
+})();
+
+})();
+(function(){
+// Sem04 · Lição 4 · Campos conservativos e função potencial
+(function(){
+/* ---------- desenho reutilizável ---------- */
+// setas de f(u,v) num quadrado do mundo centrado em (cx,cy), meia-largura R. u,v vão de -esc a esc.
+function campo(g,f,cx,cy,R,N,cor,esc){
+  var c=g.c,pts=[],max=0,i,j,cell=2*R/N;
+  for(i=0;i<N;i++)for(j=0;j<N;j++){var u=(i+.5)/N*2-1,v=(j+.5)/N*2-1,w=f(u*esc,v*esc),m=Math.hypot(w[0],w[1]);pts.push([u,v,w,m]);if(m>max)max=m}
+  pts.forEach(function(q){var x=cx+q[0]*R,y=cy+q[1]*R;
+    if(q[3]<1e-9||!max){g.circ(x,y,1.5,cor,null,cor);return}
+    var k=Math.sqrt(q[3]/max),L=cell*(.28+.62*k),ux=q[2][0]/q[3],uy=q[2][1]/q[3];
+    c.globalAlpha=.35+.6*k;g.seta(x-ux*L/2,y-uy*L/2,x+ux*L/2,y+uy*L/2,cor,1.5);c.globalAlpha=1});
+}
+// rodinha de pás: ang positivo = anti-horário
+function rodinha(g,x,y,r,ang,cor){
+  var c=g.c,k,col=g.T[cor||'rot'];
+  c.save();c.translate(g.X(x),g.Y(y));c.rotate(-ang);c.lineWidth=2.5;c.strokeStyle=col;c.setLineDash([]);
+  c.fillStyle=g.T.surface;c.globalAlpha=.9;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.globalAlpha=1;c.stroke();
+  for(k=0;k<4;k++){c.rotate(Math.PI/2);c.beginPath();c.moveTo(0,0);c.lineTo(r,0);c.stroke();
+    c.fillStyle=k===0?col:g.T.surface;c.beginPath();c.arc(r*.68,0,r*.18,0,7);c.fill();c.stroke()}
+  c.restore();
+}
+function avanca(st,k,w){var a=st['_t'+k]||0,dt=Math.min(.05,Math.max(0,st.t-a));st['_t'+k]=st.t;st[k]=(st[k]||0)+w*dt*.9;return st[k]}
+// determinante do rotacional com uma coluna tampada
+function matriz(g,ult,tampa,leg,legCor){
+  var c=g.c,M=[['i','j','k'],['∂/∂x','∂/∂y','∂/∂z'],ult],r,k;
+  g.linha([[.06,2.95],[.06,.05]],'ink',3);g.linha([[2.94,2.95],[2.94,.05]],'ink',3);
+  if(tampa!=null){
+    var cs=[0,1,2].filter(function(q){return q!==tampa}),a=cs[0],b=cs[1];
+    c.globalAlpha=.1;c.fillStyle=g.T.muted;c.fillRect(g.X(tampa+.08),g.Y(2.9),g.X(tampa+.92)-g.X(tampa+.08),g.Y(.1)-g.Y(2.9));
+    c.globalAlpha=.4;c.lineCap='round';
+    g.linha([[a+.5,1.5],[b+.5,.5]],'accent',9);g.linha([[b+.5,1.5],[a+.5,.5]],'grad',9);
+    c.globalAlpha=1;
+  }
+  c.textAlign='center';
+  for(r=0;r<3;r++)for(k=0;k<3;k++){
+    var cor='ink';
+    if(tampa!=null){if(r===0)cor=k===tampa?'rot':'line';else if(k===tampa)cor='line'}
+    g.texto(k+.5,2.5-r,M[r][k],cor,r===0?32:26,0,9);
+  }
+  if(leg)g.texto(1.5,-.3,leg,legCor||'muted',20,0,6);
+  c.textAlign='start';
+}
+// texto sobre uma placa clara, para ficar legível em cima de mapa e setas
+function placa(g,x,y,t,cor,px){var c=g.c;px=px||16;c.font='600 '+px+'px "Space Grotesk",system-ui,sans-serif';
+  var w=c.measureText(t).width;c.globalAlpha=.9;c.fillStyle=g.T.surface;c.fillRect(g.X(x)-8,g.Y(y)-px-5,w+16,px+16);c.globalAlpha=1;g.texto(x,y,t,cor,px)}
+// roteiro da função potencial: n = passo atual (1 a 5)
+var PASSOS=['1   integre P em x, sobra h(y)','2   derive o resultado em y','3   iguale a Q e ache h′(y)','4   integre h′(y) em y','5   junte tudo e confira ∇g = F'];
+function roteiro(g,n){
+  var c=g.c;
+  PASSOS.forEach(function(t,i){var y=4.5-i,at=i===n-1,cor=at?'accent':(i<n-1?'ok':'muted');
+    if(at){c.globalAlpha=.14;c.fillStyle=g.T.accent;c.fillRect(g.X(.2),g.Y(y+.38),g.X(3.8)-g.X(.2),g.Y(y-.38)-g.Y(y+.38));c.globalAlpha=1}
+    g.linha([[.2,y-.38],[3.8,y-.38],[3.8,y+.38],[.2,y+.38],[.2,y-.38]],at?'accent':'line',at?3:2);
+    g.texto(.4,y,t,cor,17,0,6);
+    if(i<4)g.seta(2,y-.4,2,y-.6,'line',2)});
+}
+
+/* ---------- campos ---------- */
+var terr=function(x,y){return x*x*y-y*y*y}, gT=function(x,y){return[2*x*y,x*x-3*y*y]};
+var giro=function(x,y){return[-y,x]}, rad=function(x,y){return[x,y]};
+var pot=function(x,y){return x*x*y+3*x-2*y*y}, gP=function(x,y){return[2*x*y+3,x*x-4*y]};
+var DADO_T='$f=x^2y-y^3\\qquad\\vec F=\\nabla f=(2xy,\\ x^2-3y^2)$';
+
+Licao({
+titulo:'Campos conservativos',cor:'accent',
+passos:[
+{tipo:'ver',
+ dado:DADO_T,
+ fala:'Estas setas são o gradiente de um terreno, como na lição 1. <small>Arraste a rodinha pelo mapa. Ela gira em algum lugar?</small>',
+ fig:{s:terr,sColor:'accent',levels:9,f:gT,N:11,fColor:'muted',ponto:[1.5,1],arrasta:true,pCor:'rot',
+  extra:function(g){var p=g.st.p;rodinha(g,p[0],p[1],g.W*.075,0)},
+  leitura:function(st){var v=gT(st.p[0],st.p[1]);return[['∇f','('+fmt(v[0],1)+' ; '+fmt(v[1],1)+')'],['giro da rodinha','0,0']]}}},
+
+{tipo:'escolha',
+ dado:'$\\vec F=(-y,\\ x)$',
+ fala:'Gradiente aponta para a subida. Este campo pode ser o gradiente de algum terreno?',
+ fig:{f:giro,N:11,fColor:'muted',anima:true,extra:function(g){var a=g.st.t*.7;
+   g.circ(0,0,2*g.W/6,'accent',[6,5]);g.ponto(2,0,'ink','partida');
+   g.seta(2*Math.cos(a),2*Math.sin(a),2*Math.cos(a)-.8*Math.sin(a),2*Math.sin(a)+.8*Math.cos(a),'accent',5);
+   g.ponto(2*Math.cos(a),2*Math.sin(a),'accent');
+   if(g.st.fim)placa(g,-2.85,-2.7,'subiu a volta inteira e chegou na mesma altura?','bad',16)}},
+ opcoes:['Sim: todo campo vetorial é o gradiente de alguma função','Não: seguindo as setas você sobe sempre e volta ao ponto de partida','Sim: basta um terreno em espiral'],certa:1,
+ porque:'Dar a volta subindo o tempo todo e chegar na mesma altura é impossível. Campo que é gradiente de alguma $g$ se chama <b>conservativo</b>, e $g$ é a sua <b>função potencial</b>.',
+ guarda:{nome:'Campo conservativo',tex:'$$\\vec F=\\nabla g$$',nota:'$g$ é a função potencial de $\\vec F$. Nem todo campo tem uma.'}},
+
+{tipo:'escolha',rot:'De onde vem · 1',
+ dado:'$\\vec F=\\nabla f=(P,\\,Q)=(2xy,\\ x^2-3y^2)$',
+ fala:'Derive $P$ em $y$. Quanto dá?',g2:true,
+ fig:{s:terr,sColor:'accent',levels:9,f:gT,N:11,fColor:'muted'},
+ opcoes:['$2x$','$2y$','$2xy$','$-6y$'],certa:0,
+ porque:'Derivando em $y$, o $2x$ é um número multiplicando $y$.',
+ conta:'$$\\frac{\\partial P}{\\partial y}=\\frac{\\partial(2xy)}{\\partial y}=2x$$'},
+
+{tipo:'escolha',rot:'De onde vem · 2',
+ dado:'$\\vec F=\\nabla f=(P,\\,Q)=(2xy,\\ x^2-3y^2)$',
+ fala:'Agora derive $Q$ em $x$. Quanto dá?',g2:true,
+ fig:{s:terr,sColor:'accent',levels:9,f:gT,N:11,fColor:'muted'},
+ opcoes:['$-6y$','$2x-6y$','$2x$','$x^2$'],certa:2,
+ porque:'Deu o mesmo $2x$ da tela anterior. Não é coincidência.',
+ conta:'$$\\frac{\\partial Q}{\\partial x}=\\underbrace{x^2}_{2x}\\ \\underbrace{-\\,3y^2}_{0}=2x$$'},
+
+{tipo:'ver',rot:'De onde vem · 3',
+ dado:DADO_T,
+ fala:'As duas derivadas cruzadas empatam em todo ponto. <small>Mova a rodinha e compare os dois números. O giro é a diferença entre eles.</small>',
+ fig:{s:terr,sColor:'accent',levels:9,f:gT,N:11,fColor:'muted',ponto:[1.5,1],arrasta:true,pCor:'rot',
+  extra:function(g){var p=g.st.p;rodinha(g,p[0],p[1],g.W*.075,0)},
+  leitura:function(st){var x=st.p[0];return[['∂Q/∂x = 2x',fmt(2*x,1)],['∂P/∂y = 2x',fmt(2*x,1)],['giro = diferença','0,0']]}}},
+
+{tipo:'deducao',rot:'De onde vem · 4',
+ dado:DADO_T,
+ fala:'Por que as cruzadas sempre empatam quando o campo é um gradiente.',
+ fig:{s:terr,sColor:'accent',levels:9,f:gT,N:11,fColor:'muted',extra:function(g){var n=g.st.n;
+   rodinha(g,1.5,1,g.W*.075,0);
+   placa(g,-2.85,2.6,n>=3?'em x e depois em y = em y e depois em x':(n>=2?'P = ∂f/∂x     Q = ∂f/∂y':'∂Q/∂x = 2x     ∂P/∂y = 2x'),'ink',17)}},
+ linhas:[
+  {eq:'$$\\frac{\\partial Q}{\\partial x}-\\frac{\\partial P}{\\partial y}=2x-2x=0$$',por:'O que você leu na figura: as cruzadas são iguais em todo ponto e a rodinha nunca gira.'},
+  {eq:'$$\\frac{\\partial P}{\\partial y}=\\frac{\\partial}{\\partial y}\\!\\left(\\frac{\\partial f}{\\partial x}\\right)\\qquad\\frac{\\partial Q}{\\partial x}=\\frac{\\partial}{\\partial x}\\!\\left(\\frac{\\partial f}{\\partial y}\\right)$$',por:'Como $\\vec F=\\nabla f$, $P$ e $Q$ já são derivadas de $f$. As cruzadas são $f$ derivada duas vezes, em ordens trocadas.'},
+  {eq:'$$\\frac{\\partial^2 f}{\\partial y\\,\\partial x}=\\frac{\\partial^2 f}{\\partial x\\,\\partial y}$$',por:'A ordem de derivar não importa: Teorema de Clairaut-Schwarz (vale com derivadas segundas contínuas).'},
+  {eq:'$$\\nabla\\times(\\nabla f)=\\vec 0$$',por:'Em 3D o mesmo cancelamento acontece nas três componentes. Rotacional de gradiente é sempre o vetor nulo.'}],
+ guarda:{nome:'Rotacional do gradiente',tex:'$$\\nabla\\times(\\nabla f)=\\vec 0$$',nota:'Porque as derivadas cruzadas são iguais (Clairaut-Schwarz). Logo, todo campo conservativo tem rotacional nulo.'}},
+
+{tipo:'meta',rot:'Teste a dedução',
+ dado:'$\\vec F=(P,\\,Q)=(k\\,y,\\ 2x)$',
+ fala:'Ajuste $k$ até o campo virar conservativo.',
+ fig:{anima:true,controles:[{k:'k',rot:'k',min:-2,max:4,passo:1,v:-1}],
+  extra:function(g){var k=g.st.v.k;
+    if(k===2)[-4,-1.5,1.5,4].forEach(function(c){var fn=function(x){return c/(2*x)};g.curva(fn,'accent',1.6,.12,3);g.curva(fn,'accent',1.6,-3,-.12)});
+    campo(g,function(x,y){return[k*y,2*x]},0,0,3,11,'muted',3);
+    rodinha(g,0,0,g.W*.1,avanca(g.st,'w',2-k));
+    if(k===2)placa(g,-2.85,2.6,'curvas de nível de g = 2xy','accent',16)},
+  leitura:function(st){var k=st.v.k;return[['∂Q/∂x','2'],['∂P/∂y = k',fmt(k,0)],['giro',fmt(2-k,0)]]}},
+ meta:function(st){return st.v.k===2},
+ porque:'Com $k=2$ as cruzadas empatam, a rodinha para e aparece um potencial: $g=2xy$, com as setas cruzando as curvas de nível em ângulo reto.',
+ conta:'$$\\underbrace{\\frac{\\partial(2x)}{\\partial x}}_{2}=\\underbrace{\\frac{\\partial(k\\,y)}{\\partial y}}_{k}\\ \\Rightarrow\\ k=2\\qquad\\text{confere: }\\nabla(2xy)=(2y,\\ 2x)$$',
+ guarda:{nome:'Teste do conservativo',tex:'$$\\frac{\\partial Q}{\\partial x}=\\frac{\\partial P}{\\partial y}$$',nota:'Em 3D: $\\nabla\\times\\vec F=\\vec 0$. Deu diferente de zero, não existe potencial.'}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4 dos slides',
+ dado:'(a) $\\vec F=x\\,\\vec i+y\\,\\vec j\\qquad$ (b) $\\vec F=-y\\,\\vec i+x\\,\\vec j$',
+ fala:'Use o rotacional: qual destes campos é conservativo?',g2:true,
+ fig:{jan:[0,2,0,1],asp:2,eixos:false,anima:true,extra:function(g){var f=g.st.fim;
+   g.linha([[1,0],[1,1]],'line',2);
+   campo(g,function(u,v){return[u,v]},.5,.5,.42,7,'ink',1);campo(g,function(u,v){return[-v,u]},1.5,.5,.42,7,'ink',1);
+   rodinha(g,.68,.64,g.W*.04,0);rodinha(g,1.68,.64,g.W*.04,f?avanca(g.st,'w',2):0);
+   g.texto(.04,.96,'(a)','accent',19,0,16);g.texto(1.04,.96,'(b)','accent',19,0,16);
+   if(f){g.texto(.04,.04,'rot = (0, 0, 0) · conservativo','ok',15,0,-4);g.texto(1.04,.04,'rot = (0, 0, 2) · não é','bad',15,0,-4)}}},
+ opcoes:['Só (a)','Só (b)','Os dois','Nenhum'],certa:0,
+ porque:'Em 2D complete com componente $z=0$: só a componente $\\vec k$ pode sobrar. Em (b) ela vale 2, então não existe potencial.',
+ conta:'$$(a):\\ \\underbrace{\\frac{\\partial y}{\\partial x}}_{0}-\\underbrace{\\frac{\\partial x}{\\partial y}}_{0}=0\\ \\Rightarrow\\ \\nabla\\times\\vec F=\\vec 0$$$$(b):\\ \\underbrace{\\frac{\\partial x}{\\partial x}}_{1}-\\underbrace{\\frac{\\partial(-y)}{\\partial y}}_{-1}=2\\ \\Rightarrow\\ \\nabla\\times\\vec F=(0,\\,0,\\,2)\\neq\\vec 0$$'},
+
+{tipo:'ver',rot:'Função potencial · de onde vem 1',
+ dado:'$\\dfrac{\\partial g}{\\partial x}=2xy+3$. No corte $y=1$: $\\ g=x^2+3x+h$',
+ fala:'Suba ou desça o corte inteiro: a inclinação em $x$ não muda. <small>Então conhecer $\\partial g/\\partial x$ deixa uma sobra livre para cada $y$: uma função $h(y)$.</small>',
+ fig:{jan:[-3,3,-8,24],ex:'x',ey:'g',controles:[{k:'h',rot:'sobra h',min:-4,max:4,passo:1,v:0}],
+  extra:function(g){var h=g.st.v.h,q,ps=[];
+    for(q=0;q<=60;q++){var x=-3+q/10;ps.push([x,x*x+3*x])}
+    g.linha(ps,'muted',1.5,[5,5]);
+    g.curva(function(x){return x*x+3*x+h},'accent',3.5);
+    g.linha([[.2,4+h-4],[1.8,4+h+4]],'grad',3);
+    g.ponto(1,4+h,'grad');g.texto(1.8,8+h,'inclinação 5','grad',16,8,4);
+    g.texto(-2.85,22,'corte em y = 1','ink',16)},
+  leitura:function(st){var h=st.v.h;return[['inclinação em x = 1','5,0'],['altura em x = 1',fmt(4+h,1)]]}}},
+
+{tipo:'deducao',rot:'Função potencial · de onde vem 2',
+ dado:'$\\vec F=(P,\\,Q)=(2xy+3,\\ x^2-4y)$',
+ fala:'Reconstrua $g$ desfazendo as derivadas, uma de cada vez.',
+ fig:{jan:[0,4,0,5],asp:.8,eixos:false,extra:function(g){roteiro(g,g.st.n)}},
+ linhas:[
+  {eq:'$$g=\\int(2xy+3)\\,dx=x^2y+3x+h(y)$$',por:'Desfaz a derivada em $x$. A sobra $h(y)$ é a que você moveu no slider: ela some ao derivar em $x$. Em $y=1$ dá o corte $x^2+3x+h$.'},
+  {eq:'$$\\frac{\\partial g}{\\partial y}=x^2+h^{\\prime}(y)$$',por:'Derive em $y$ o $g$ que você acabou de montar.'},
+  {eq:'$$x^2+h^{\\prime}(y)=\\underbrace{x^2-4y}_{Q}\\ \\Rightarrow\\ h^{\\prime}(y)=-4y$$',por:'Tem que bater com $Q$, a outra componente de $\\vec F$.'},
+  {eq:'$$h(y)=-2y^2+C$$',por:'Desfaz a derivada em $y$. Agora a sobra é só um número $C$.'},
+  {eq:'$$g=x^2y+3x-2y^2+C$$',por:'Confira derivando: $\\nabla g=(2xy+3,\\ x^2-4y)=\\vec F$.'}],
+ guarda:{nome:'Função potencial',tex:'$$g=\\int P\\,dx+h(y)$$',nota:'Integre $P$ em $x$, derive em $y$, iguale a $Q$, ache $h$. Confira com $\\nabla g=\\vec F$.'}},
+
+{tipo:'ver',rot:'Função potencial · confira',
+ dado:'$\\vec F=(2xy+3,\\ x^2-4y)\\qquad g=x^2y+3x-2y^2$',
+ fala:'O campo cruza as curvas de nível do potencial em ângulo reto, subindo. <small>É o gradiente da lição 1, lido de trás para frente. Mova o ponto.</small>',
+ fig:{s:pot,sColor:'accent',levels:11,f:gP,N:11,fColor:'muted',ponto:[1,1],arrasta:true,pCor:'accent',
+  extra:function(g){var p=g.st.p,v=gP(p[0],p[1]);g.nivel(pot(p[0],p[1]),'ink',2);g.seta(p[0],p[1],p[0]+v[0]*.14,p[1]+v[1]*.14,'accent',5)},
+  leitura:function(st){var p=st.p,v=gP(p[0],p[1]);return[['potencial g',fmt(pot(p[0],p[1]),1)],['F = ∇g','('+fmt(v[0],1)+' ; '+fmt(v[1],1)+')']]}}},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4a dos slides',
+ dado:'$\\vec F=(x,\\ y)\\quad\\Rightarrow\\quad\\dfrac{\\partial g}{\\partial x}=x$',
+ fala:'Primeiro passo: integre em $x$. O que sai?',g2:true,
+ fig:{jan:[0,4,0,5],asp:.8,eixos:false,extra:function(g){roteiro(g,1)}},
+ opcoes:['$\\dfrac{x^2}{2}+C$','$\\dfrac{x^2}{2}+h(y)$','$x^2+h(y)$','$\\dfrac{x^2}{2}+y$'],certa:1,
+ porque:'Qualquer parcela só com $y$ some ao derivar em $x$. Por isso a sobra é uma função $h(y)$, não apenas um número.',
+ conta:'$$g=\\int x\\,dx=\\frac{x^2}{2}+h(y)$$'},
+
+{tipo:'escolha',rot:'Na prova · Atividade 4a dos slides',
+ dado:'$\\vec F=(x,\\ y)\\qquad g=\\dfrac{x^2}{2}+h(y)$',
+ fala:'Derive em $y$, iguale a $Q=y$ e feche. Qual é o potencial?',g2:true,
+ fig:{f:rad,N:11,fColor:'muted',extra:function(g){if(g.st.fim){[1,1.6,2.2,2.8].forEach(function(r){g.circ(0,0,r*g.W/6,'accent')});
+   placa(g,-2.85,2.6,'curvas de nível de g: círculos','accent',16)}}},
+ opcoes:['$\\dfrac{x^2}{2}+y+C$','$xy+C$','$x^2+y^2+C$','$\\dfrac{x^2}{2}+\\dfrac{y^2}{2}+C$'],certa:3,
+ porque:'Os slides integram $Q$ em $y$ e juntam as duas respostas, o que dá o mesmo resultado.',
+ conta:"$$\\frac{\\partial g}{\\partial y}=h'(y)=y\\ \\Rightarrow\\ h(y)=\\frac{y^2}{2}+C$$$$g=\\frac{x^2}{2}+\\frac{y^2}{2}+C\\qquad\\text{confere: }\\nabla g=(x,\\ y)$$"},
+
+{tipo:'escolha',rot:'Na prova · Atividade 9 dos slides',
+ dado:'$\\vec F=xy^2z^2\\,\\vec i+z^2\\operatorname{sen}y\\,\\vec j+x^2e^{y}\\,\\vec k$',
+ fala:'Basta uma componente do rotacional diferente de zero. Calcule a $\\vec k$ e conclua.',
+ fig:{jan:[0,3,-.6,3],eixos:false,extra:function(g){matriz(g,['xy²z²','z² sen y','x² e^y'],2,g.st.fim?'k:  0 − 2xyz²':'azul menos âmbar',g.st.fim?'ok':'muted')}},
+ opcoes:['$0$, então é conservativo','$-2xyz^2$, então não é conservativo','$2xyz^2$, então é conservativo','$-2xyz^2$, então é conservativo'],certa:1,
+ porque:'Rotacional não nulo: não existe função potencial. Os slides calculam as três componentes, mas uma não nula já encerra a questão.',
+ conta:'$$\\vec k:\\quad\\underbrace{\\frac{\\partial(z^2\\operatorname{sen}y)}{\\partial x}}_{0}-\\underbrace{\\frac{\\partial(xy^2z^2)}{\\partial y}}_{2xyz^2}=-2xyz^2$$$$\\nabla\\times\\vec F=\\big(x^2e^{y}-2z\\operatorname{sen}y,\\ \\ 2xy^2z-2xe^{y},\\ \\ -2xyz^2\\big)\\neq\\vec 0$$'},
+
+{tipo:'escolha',rot:'Na prova · potencial em 3D',
+ dado:'$\\vec F=(2xy+z^2,\\ x^2+3y^2,\\ 2xz)$, com $\\nabla\\times\\vec F=\\vec 0$',
+ fala:'Qual é a função potencial?',g2:true,
+ opcoes:['$x^2y+y^3+C$','$x^2y+xz^2+3y^2+C$','$x^2y+xz^2+y^3+C$','$2xy+xz^2+y^3+C$'],certa:2,
+ porque:'Mesma receita com um passo a mais: a sobra da primeira integral é $h(y,z)$. Na dúvida, derive a alternativa e veja se volta em $\\vec F$.',
+ conta:"$$g=\\int(2xy+z^2)\\,dx=x^2y+xz^2+h(y,z)$$$$\\frac{\\partial g}{\\partial y}=x^2+\\frac{\\partial h}{\\partial y}=x^2+3y^2\\ \\Rightarrow\\ h=y^3+k(z)$$$$\\frac{\\partial g}{\\partial z}=2xz+k'(z)=2xz\\ \\Rightarrow\\ k=C\\qquad g=x^2y+xz^2+y^3+C$$"},
+
+{tipo:'escolha',rot:'Na prova · Atividade 10 dos slides',
+ dado:'$f(x,y,z)$ qualquer, com derivadas segundas contínuas',
+ fala:'Qual é o rotacional do gradiente de $f$?',
+ opcoes:['Depende da função $f$','Sempre o vetor nulo, porque as derivadas parciais cruzadas são iguais','Sempre o número zero, porque gradiente não gira','O próprio $\\nabla f$'],certa:1,
+ porque:'Na dissertativa: monte o determinante com $\\nabla f$ na terceira linha, mostre as três diferenças e cite o Teorema de Clairaut-Schwarz.',
+ conta:'$$\\nabla\\times(\\nabla f)=\\begin{vmatrix}\\vec i&\\vec j&\\vec k\\\\[3pt]\\frac{\\partial}{\\partial x}&\\frac{\\partial}{\\partial y}&\\frac{\\partial}{\\partial z}\\\\[5pt]\\frac{\\partial f}{\\partial x}&\\frac{\\partial f}{\\partial y}&\\frac{\\partial f}{\\partial z}\\end{vmatrix}$$$$\\vec i:\\ \\frac{\\partial^2 f}{\\partial y\\,\\partial z}-\\frac{\\partial^2 f}{\\partial z\\,\\partial y}=0\\qquad\\vec j:\\ \\frac{\\partial^2 f}{\\partial z\\,\\partial x}-\\frac{\\partial^2 f}{\\partial x\\,\\partial z}=0$$$$\\vec k:\\ \\frac{\\partial^2 f}{\\partial x\\,\\partial y}-\\frac{\\partial^2 f}{\\partial y\\,\\partial x}=0$$'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$\\vec F=(4xy,\\ k\\,x^2)$',
+ fala:'Para qual valor de $k$ o campo é conservativo?',
+ resposta:2,porque:'As derivadas cruzadas precisam empatar.',
+ conta:'$$\\underbrace{\\frac{\\partial(k\\,x^2)}{\\partial x}}_{2kx}=\\underbrace{\\frac{\\partial(4xy)}{\\partial y}}_{4x}\\ \\Rightarrow\\ k=2$$'},
+
+{tipo:'escolha',rot:'Sem olhar o caderno',
+ dado:'$\\nabla\\times\\vec F=(0,\\ 3x,\\ 0)$',
+ fala:'Existe função potencial para $\\vec F$?',
+ opcoes:['Sim, porque duas das três componentes são zero','Não: o rotacional teria que ser o vetor nulo em todo ponto','Sim, mas só nos pontos com $x=0$'],certa:1,
+ porque:'Conservativo exige $\\nabla\\times\\vec F=\\vec 0$, com as três componentes zeradas em todo ponto.'},
+
+{tipo:'numero',rot:'Sem olhar o caderno',
+ dado:'$\\vec F=(y,\\ x)$, potencial $g$ com $g(0,0)=0$',
+ fala:'Quanto vale $g(2,\\,3)$?',
+ resposta:6,porque:'Integra em $x$, deriva em $y$, compara com $Q$.',
+ conta:"$$g=\\int y\\,dx=xy+h(y)$$$$\\frac{\\partial g}{\\partial y}=x+h'(y)=x\\ \\Rightarrow\\ h=C=0$$$$g=xy\\qquad g(2,3)=2\\cdot3=6$$"}
+]});
+})();
+
+})();
+window.Licao=window.__real;(function (CFG) {
+  var real = window.Licao, col = window.__col; window.Licao = real;
+  var K = 'trilha:' + location.pathname.split('/').slice(-2).join('/') + ':pick', pick = null;
+  function serve(p) { return p && (p.tipo === 'numero' || p.tipo === 'escolha') && p.dado }
+  try { pick = JSON.parse(localStorage.getItem(K) || 'null') } catch (e) { }
+  if (!pick || !pick.length || !pick.every(function (q) { return col[q[0]] && serve(col[q[0]].passos[q[1]]) })) {
+    var pools = CFG.grupos.map(function (g) {
+      var a = []; g.li.forEach(function (li) { col[li].passos.forEach(function (p, pi) {
+        if (serve(p)) a.push([li, pi, (p.tipo === 'numero' ? 2 : 0) + (/prova|Atividade|Sem olhar/i.test(p.rot || '') ? 1.5 : 0) + (p.conta ? 1 : 0) + Math.random() * 3.5]) }) });
+      return a.sort(function (x, y) { return y[2] - x[2] }) });
+    pick = []; var gi = 0, guard = 0;
+    while (pick.length < CFG.n && guard++ < 500) { var q = pools[gi % pools.length].shift(); if (q) pick.push([q[0], q[1]]); gi++ }
+    for (var j = pick.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = pick[j]; pick[j] = pick[r]; pick[r] = t }
+    try { if (!location.hash) localStorage.setItem(K, JSON.stringify(pick)) } catch (e) { }
+  }
+  var de = {}; CFG.grupos.forEach(function (g) { g.li.forEach(function (li) { de[li] = g.rot }) });
+  real({ titulo: CFG.titulo, cor: CFG.cor, simulado: true, grupos: CFG.grupos.map(function (g) { return [g.rot, g.href] }),
+    passos: pick.map(function (q, n) { var o = Object.assign({}, col[q[0]].passos[q[1]]); delete o.guarda; o.rot = 'Simulado · questão ' + (n + 1) + ' de ' + pick.length; o._de = de[q[0]]; return o }) });
+})({"titulo":"Simulado · Campos Vetoriais","cor":"grad","n":10,"grupos":[{"rot":"Gradiente","href":"01-gradiente.html","li":[0]},{"rot":"Divergente","href":"02-divergente.html","li":[1]},{"rot":"Rotacional","href":"03-rotacional.html","li":[2]},{"rot":"Campos conservativos","href":"04-conservativos.html","li":[3]}]});
+</script>
+</body>
+</html>

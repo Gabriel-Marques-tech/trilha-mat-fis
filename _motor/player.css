@@ -124,3 +124,13 @@ canvas.fig.drag{cursor:grab}
   .go{width:100%}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.simr{display:grid;gap:.5rem;margin:0 0 1rem;max-width:760px}
+.sr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) 3rem 3.6rem;align-items:center;gap:.9rem;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:.6rem .9rem}
+.sr span{font-weight:600}
+.sr .pg{height:10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}
+.sr .pg i{display:block;height:100%;background:var(--ok)}
+.sr.bad{border-color:var(--bad)}.sr.bad .pg i{background:var(--bad)}
+.sr b{font-family:var(--mono);text-align:right}
+.sr a{color:var(--bad);font-family:var(--mono);font-size:.8rem}.sr em{font-style:normal;font-family:var(--mono);font-size:.8rem;color:var(--ok)}
+.simv{color:var(--muted);max-width:760px}

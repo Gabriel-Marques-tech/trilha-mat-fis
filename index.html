@@ -79,6 +79,13 @@ aside{position:sticky;top:1.5rem;display:grid;gap:1rem}
 .fr a{flex:none;font-family:var(--display);font-weight:700;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;color:var(--bg);background:var(--bad);border-bottom:3px solid color-mix(in srgb,var(--bad) 60%,#000);border-radius:10px;padding:.3rem .7rem}
 .fr-v{font-size:.88rem;color:var(--muted);margin:0}
 .estrela{display:block;text-align:center;padding:.8rem 1rem;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;color:var(--ink);text-decoration:none;font-weight:700;font-size:.9rem}.estrela:hover{border-color:var(--accent)}
+.sim{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.3rem 1rem;margin:1rem .4rem 0;padding:.8rem 1.1rem;border:2px dashed color-mix(in srgb,var(--cor) 55%,var(--line));border-radius:14px;text-decoration:none;color:var(--ink);background:var(--surface)}
+.sim:hover{border-style:solid;border-color:var(--cor)}
+.sim b{font-family:var(--display);color:var(--cor)}.sim span{color:var(--muted);font-size:.9rem}.sim small{font-family:var(--mono);font-size:.78rem;color:var(--muted);text-align:right}
+.sim.geral{--cor:var(--ok);margin:0 0 2.2rem;padding:1.1rem 1.3rem;border-style:solid;border-bottom-width:5px}.sim.geral b{font-size:1.2rem}
+.sim.rever small{color:var(--bad)}
+#simg p{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}#simg b{color:var(--ink)}#simg a{display:block;text-align:center;padding:.6rem;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:700}
+@media(max-width:700px){.sim{grid-template-columns:minmax(0,1fr)}.sim small{text-align:left}}
 .zera{font:inherit;font-family:var(--mono);font-size:.72rem;color:var(--muted);background:none;border:0;cursor:pointer;text-decoration:underline;padding:0;justify-self:start}
 /* caderno */
 #caderno{grid-column:1/-1}
@@ -108,6 +115,7 @@ aside{position:sticky;top:1.5rem;display:grid;gap:1rem}
     <a class="no" href="sem03-resistores-capacitores/02-redes-resistivas.html" data-k="sem03-resistores-capacitores/02-redes-resistivas.html" style="--cor:var(--div)"><b>2</b><strong>Redes resistivas</strong><small>21 telas</small></a>
     <a class="no" href="sem03-resistores-capacitores/03-capacitores.html" data-k="sem03-resistores-capacitores/03-capacitores.html" style="--cor:var(--grad)"><b>3</b><strong>Capacitores</strong><small>19 telas</small></a>
   </div>
+  <a class="sim" href="sem03-resistores-capacitores/simulado.html" data-k="sem03-resistores-capacitores/simulado.html"><b>Simulado da semana</b><span>10 questões sorteadas, sem caderno</span><small></small></a>
 </section>
 <section class="un" style="--cor:var(--grad)" data-n="4">
   <header><div><span>Semana 04</span><h2>Campos Vetoriais</h2></div><div class="pg"><i></i></div><em>0/4</em></header>
@@ -117,6 +125,7 @@ aside{position:sticky;top:1.5rem;display:grid;gap:1rem}
     <a class="no" href="sem04-campos-vetoriais/03-rotacional.html" data-k="sem04-campos-vetoriais/03-rotacional.html" style="--cor:var(--rot)"><b>6</b><strong>Rotacional</strong><small>18 telas</small></a>
     <a class="no" href="sem04-campos-vetoriais/04-conservativos.html" data-k="sem04-campos-vetoriais/04-conservativos.html" style="--cor:var(--accent)"><b>7</b><strong>Campos conservativos</strong><small>19 telas</small></a>
   </div>
+  <a class="sim" href="sem04-campos-vetoriais/simulado.html" data-k="sem04-campos-vetoriais/simulado.html"><b>Simulado da semana</b><span>10 questões sorteadas, sem caderno</span><small></small></a>
 </section>
 <section class="un" style="--cor:var(--div)" data-n="4">
   <header><div><span>Semana 05</span><h2>Campo Elétrico</h2></div><div class="pg"><i></i></div><em>0/4</em></header>
@@ -126,6 +135,7 @@ aside{position:sticky;top:1.5rem;display:grid;gap:1rem}
     <a class="no" href="sem05-campo-eletrico/03-potencial-gradiente.html" data-k="sem05-campo-eletrico/03-potencial-gradiente.html" style="--cor:var(--grad)"><b>10</b><strong>Potencial elétrico e gradiente</strong><small>20 telas</small></a>
     <a class="no" href="sem05-campo-eletrico/04-energia-trabalho.html" data-k="sem05-campo-eletrico/04-energia-trabalho.html" style="--cor:var(--rot)"><b>11</b><strong>Energia e trabalho eletrostático</strong><small>19 telas</small></a>
   </div>
+  <a class="sim" href="sem05-campo-eletrico/simulado.html" data-k="sem05-campo-eletrico/simulado.html"><b>Simulado da semana</b><span>10 questões sorteadas, sem caderno</span><small></small></a>
 </section>
 <section class="un" style="--cor:var(--rot)" data-n="3">
   <header><div><span>Semana 06</span><h2>Derivada Direcional</h2></div><div class="pg"><i></i></div><em>0/3</em></header>
@@ -134,6 +144,7 @@ aside{position:sticky;top:1.5rem;display:grid;gap:1rem}
     <a class="no" href="sem06-derivada-direcional/02-derivada-direcional.html" data-k="sem06-derivada-direcional/02-derivada-direcional.html" style="--cor:var(--accent)"><b>13</b><strong>Derivada direcional</strong><small>19 telas</small></a>
     <a class="no" href="sem06-derivada-direcional/03-direcoes-taxas-extremas.html" data-k="sem06-derivada-direcional/03-direcoes-taxas-extremas.html" style="--cor:var(--rot)"><b>14</b><strong>Direções e taxas extremas</strong><small>20 telas</small></a>
   </div>
+  <a class="sim" href="sem06-derivada-direcional/simulado.html" data-k="sem06-derivada-direcional/simulado.html"><b>Simulado da semana</b><span>10 questões sorteadas, sem caderno</span><small></small></a>
 </section>
 <section class="un" style="--cor:var(--accent)" data-n="4">
   <header><div><span>Semana 07</span><h2>Ondas Eletromagnéticas</h2></div><div class="pg"><i></i></div><em>0/4</em></header>
@@ -143,6 +154,7 @@ aside{position:sticky;top:1.5rem;display:grid;gap:1rem}
     <a class="no" href="sem07-ondas-eletromagneticas/03-descricao-matematica.html" data-k="sem07-ondas-eletromagneticas/03-descricao-matematica.html" style="--cor:var(--grad)"><b>17</b><strong>Descrição matemática da onda</strong><small>26 telas</small></a>
     <a class="no" href="sem07-ondas-eletromagneticas/04-eletromagneticas.html" data-k="sem07-ondas-eletromagneticas/04-eletromagneticas.html" style="--cor:var(--rot)"><b>18</b><strong>Ondas eletromagnéticas</strong><small>23 telas</small></a>
   </div>
+  <a class="sim" href="sem07-ondas-eletromagneticas/simulado.html" data-k="sem07-ondas-eletromagneticas/simulado.html"><b>Simulado da semana</b><span>10 questões sorteadas, sem caderno</span><small></small></a>
 </section>
 <section class="un" style="--cor:var(--grad)" data-n="4">
   <header><div><span>Semana 08</span><h2>Séries</h2></div><div class="pg"><i></i></div><em>0/4</em></header>
@@ -152,12 +164,15 @@ aside{position:sticky;top:1.5rem;display:grid;gap:1rem}
     <a class="no" href="sem08-series/03-series-de-potencias.html" data-k="sem08-series/03-series-de-potencias.html" style="--cor:var(--div)"><b>21</b><strong>Séries de potências: raio e intervalo</strong><small>19 telas</small></a>
     <a class="no" href="sem08-series/04-taylor-maclaurin.html" data-k="sem08-series/04-taylor-maclaurin.html" style="--cor:var(--rot)"><b>22</b><strong>Séries de Taylor e Maclaurin</strong><small>19 telas</small></a>
   </div>
-</section></main>
+  <a class="sim" href="sem08-series/simulado.html" data-k="sem08-series/simulado.html"><b>Simulado da semana</b><span>10 questões sorteadas, sem caderno</span><small></small></a>
+</section>
+<a class="sim geral" href="geral/simulado.html" data-k="geral/simulado.html"><b>Simulado geral</b><span>12 questões, 2 de cada semana, misturadas. Mostra qual matéria você esqueceu.</span><small></small></a></main>
 <aside id="lado">
   <a class="cta" id="cta" href="#">Começar<small></small></a>
   <div class="card"><h3>Seu progresso</h3><div class="big"><span id="nf">0</span><small> / 22 lições</small></div><div class="pg"><i id="pgt"></i></div></div>
   <div class="card"><h3>Desempenho</h3><div class="st"><div><b id="ac">0%</b>acertos de primeira</div><div><b id="rs">22</b>lições restantes</div></div></div>
   <div class="card"><h3>Pontos fracos</h3><div id="fracos"></div></div>
+  <div class="card"><h3>Simulado geral</h3><div id="simg"></div></div>
   <button class="zera" id="zera">zerar progresso</button>
   <a class="estrela" href="https://github.com/Gabriel-Marques-tech/trilha-mat-fis" target="_blank" rel="noopener">★ Curtiu? Deixa uma estrela no GitHub</a>
 </aside>
@@ -230,6 +245,10 @@ function pinta(){
   var fr=nos.map(function(n){var r=le(n.dataset.k);return r&&r.err&&r.err.length?{n:n,e:r.err}:null}).filter(Boolean).sort(function(x,y){return y.e.length-x.e.length});
   $('fracos').innerHTML=fr.length?fr.map(function(f){return '<div class="fr"><div>'+f.n.querySelector('strong').textContent+'<small>'+f.e.length+(f.e.length>1?' telas erradas':' tela errada')+'</small></div><a href="'+f.n.getAttribute('href')+'#erros">Treinar</a></div>'}).join('')
     :'<p class="fr-v">'+(feitas?'Nenhum erro pendente.':'Aparece aqui o que você errar em cada lição.')+'</p>';
+  [].forEach.call(document.querySelectorAll('.sim'),function(n){var r=le(n.dataset.k),pp=le(n.dataset.k+':pos'),sm=n.querySelector('small');n.classList.remove('rever');
+    if(pp&&pp.i>0)sm.textContent='em andamento · questão '+(pp.i+1);else if(r&&r.q){sm.textContent='último: '+r.ok+'/'+r.q+' ('+Math.round(100*r.ok/r.q)+'%)';if(r.ok/r.q<.7)n.classList.add('rever')}else sm.textContent='ainda não feito'});
+  var sg=le('geral/simulado.html'),fs=[];if(sg&&sg.por)Object.keys(sg.por).forEach(function(k){if(sg.por[k][0]/sg.por[k][1]<.7)fs.push(k)});
+  $('simg').innerHTML=(sg&&sg.q?'<p>Último: <b>'+sg.ok+'/'+sg.q+'</b> em '+sg.min+' min.<br>'+(fs.length?'Rever: <b>'+fs.join(', ')+'</b>':'Nenhuma matéria abaixo de 70%.')+'</p>':'<p>Depois de terminar as lições, faça para ver qual matéria esqueceu.</p>')+'<a href="geral/simulado.html">'+(sg&&sg.q?'Fazer de novo':'Fazer simulado')+'</a>';
   var cta=$('cta');if(atual){cta.href=atual.getAttribute('href');cta.firstChild.textContent=feitas?'Continuar':'Começar';cta.querySelector('small').textContent=atual.querySelector('strong').textContent}
   else if(nos.length){cta.href='#caderno';cta.firstChild.textContent='Tudo feito';cta.querySelector('small').textContent='revise o caderno geral';cta.onclick=function(){v(true)}}
 }

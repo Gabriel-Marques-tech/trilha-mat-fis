@@ -29,11 +29,52 @@ const blocos = Object.keys(SEMANAS).map(dir => {
     cp.execFileSync(path.join(__dirname, 'build.sh'), [path.join(d, f)]);
     const vistos = {}, fx = [];
     def.passos.forEach(p => { if (p.guarda && !vistos[p.guarda.nome]) { vistos[p.guarda.nome] = 1; fx.push(p.guarda) } });
-    licoes.push({ href: dir + '/' + f.replace(/\.js$/, '.html'), titulo: def.titulo, n: def.passos.length, cor: def.cor || 'accent', fx });
+    licoes.push({ src: path.join(d, f), href: dir + '/' + f.replace(/\.js$/, '.html'), titulo: def.titulo, n: def.passos.length, cor: def.cor || 'accent', fx });
     total++; telas += def.passos.length;
   });
   return { dir, nome: SEMANAS[dir], licoes };
 });
+
+// ---------- simulados: um por semana e um geral, sorteando questões das lições ----------
+const SIM = function (CFG) {
+  var real = window.Licao, col = window.__col; window.Licao = real;
+  var K = 'trilha:' + location.pathname.split('/').slice(-2).join('/') + ':pick', pick = null;
+  function serve(p) { return p && (p.tipo === 'numero' || p.tipo === 'escolha') && p.dado }
+  try { pick = JSON.parse(localStorage.getItem(K) || 'null') } catch (e) { }
+  if (!pick || !pick.length || !pick.every(function (q) { return col[q[0]] && serve(col[q[0]].passos[q[1]]) })) {
+    var pools = CFG.grupos.map(function (g) {
+      var a = []; g.li.forEach(function (li) { col[li].passos.forEach(function (p, pi) {
+        if (serve(p)) a.push([li, pi, (p.tipo === 'numero' ? 2 : 0) + (/prova|Atividade|Sem olhar/i.test(p.rot || '') ? 1.5 : 0) + (p.conta ? 1 : 0) + Math.random() * 3.5]) }) });
+      return a.sort(function (x, y) { return y[2] - x[2] }) });
+    pick = []; var gi = 0, guard = 0;
+    while (pick.length < CFG.n && guard++ < 500) { var q = pools[gi % pools.length].shift(); if (q) pick.push([q[0], q[1]]); gi++ }
+    for (var j = pick.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = pick[j]; pick[j] = pick[r]; pick[r] = t }
+    try { if (!location.hash) localStorage.setItem(K, JSON.stringify(pick)) } catch (e) { }
+  }
+  var de = {}; CFG.grupos.forEach(function (g) { g.li.forEach(function (li) { de[li] = g.rot }) });
+  real({ titulo: CFG.titulo, cor: CFG.cor, simulado: true, grupos: CFG.grupos.map(function (g) { return [g.rot, g.href] }),
+    passos: pick.map(function (q, n) { var o = Object.assign({}, col[q[0]].passos[q[1]]); delete o.guarda; o.rot = 'Simulado · questão ' + (n + 1) + ' de ' + pick.length; o._de = de[q[0]]; return o }) });
+};
+const cabeca = cp.execFileSync('sed', ['-n', '1,/^<body>$/p', path.join(raiz, blocos.find(b => b.licoes.length).licoes[0].href)], { maxBuffer: 1 << 26 }).toString();
+function geraSim(saida, cfg, licoes) {
+  const motor = fs.readFileSync(path.join(__dirname, 'player.js'), 'utf8');
+  const corpo = licoes.map(l => '(function(){\n' + fs.readFileSync(l.src, 'utf8') + '\n})();').join('\n');
+  fs.mkdirSync(path.dirname(saida), { recursive: true });
+  fs.writeFileSync(saida, cabeca + '<script>\n' + motor + '\n</script>\n<script>\nwindow.__col=[];window.__real=window.Licao;window.Licao=function(d){window.__col.push(d)};\n' +
+    corpo + '\nwindow.Licao=window.__real;(' + SIM.toString() + ')(' + JSON.stringify(cfg) + ');\n</script>\n</body>\n</html>\n');
+}
+const sims = [];
+blocos.filter(b => b.licoes.length).forEach(b => {
+  const href = b.dir + '/simulado.html';
+  geraSim(path.join(raiz, href), { titulo: 'Simulado · ' + b.nome[1], cor: b.nome[2], n: 10,
+    grupos: b.licoes.map((l, i) => ({ rot: l.titulo, href: path.basename(l.href), li: [i] })) }, b.licoes);
+  b.sim = href; sims.push(href);
+});
+{
+  const todas = [], grupos = [];
+  blocos.filter(b => b.licoes.length).forEach(b => { grupos.push({ rot: b.nome[1], href: '../index.html', li: b.licoes.map(l => todas.push(l) - 1) }) });
+  geraSim(path.join(raiz, 'geral/simulado.html'), { titulo: 'Simulado geral', cor: 'accent', n: 12, grupos }, todas);
+}
 
 const css = fs.readFileSync(path.join(__dirname, 'player.css'), 'utf8').split('*{box-sizing:border-box}')[0];
 let k = 0;
@@ -43,7 +84,9 @@ const trilha = blocos.map(b => `
   <div class="path">${b.licoes.length ? b.licoes.map(l => `
     <a class="no" href="${l.href}" data-k="${l.href}" style="--cor:var(--${l.cor})"><b>${++k}</b><strong>${esc(l.titulo)}</strong><small>${l.n} telas</small></a>`).join('') : '<p class="vazio">em preparação</p>'}
   </div>
-</section>`).join('');
+  ${b.sim ? `<a class="sim" href="${b.sim}" data-k="${b.sim}"><b>Simulado da semana</b><span>10 questões sorteadas, sem caderno</span><small></small></a>` : ''}
+</section>`).join('') + `
+<a class="sim geral" href="geral/simulado.html" data-k="geral/simulado.html"><b>Simulado geral</b><span>12 questões, 2 de cada semana, misturadas. Mostra qual matéria você esqueceu.</span><small></small></a>`;
 const caderno = blocos.filter(b => b.licoes.some(l => l.fx.length)).map(b => `
 <section class="cadsem" style="--cor:var(--${b.nome[2]})">
   <header><div><span>${b.nome[0]}</span><h2>${esc(b.nome[1])}</h2></div></header>
@@ -112,6 +155,13 @@ aside{position:sticky;top:1.5rem;display:grid;gap:1rem}
 .fr a{flex:none;font-family:var(--display);font-weight:700;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;color:var(--bg);background:var(--bad);border-bottom:3px solid color-mix(in srgb,var(--bad) 60%,#000);border-radius:10px;padding:.3rem .7rem}
 .fr-v{font-size:.88rem;color:var(--muted);margin:0}
 .estrela{display:block;text-align:center;padding:.8rem 1rem;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;color:var(--ink);text-decoration:none;font-weight:700;font-size:.9rem}.estrela:hover{border-color:var(--accent)}
+.sim{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.3rem 1rem;margin:1rem .4rem 0;padding:.8rem 1.1rem;border:2px dashed color-mix(in srgb,var(--cor) 55%,var(--line));border-radius:14px;text-decoration:none;color:var(--ink);background:var(--surface)}
+.sim:hover{border-style:solid;border-color:var(--cor)}
+.sim b{font-family:var(--display);color:var(--cor)}.sim span{color:var(--muted);font-size:.9rem}.sim small{font-family:var(--mono);font-size:.78rem;color:var(--muted);text-align:right}
+.sim.geral{--cor:var(--ok);margin:0 0 2.2rem;padding:1.1rem 1.3rem;border-style:solid;border-bottom-width:5px}.sim.geral b{font-size:1.2rem}
+.sim.rever small{color:var(--bad)}
+#simg p{margin:0 0 .6rem;color:var(--muted);font-size:.92rem}#simg b{color:var(--ink)}#simg a{display:block;text-align:center;padding:.6rem;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:700}
+@media(max-width:700px){.sim{grid-template-columns:minmax(0,1fr)}.sim small{text-align:left}}
 .zera{font:inherit;font-family:var(--mono);font-size:.72rem;color:var(--muted);background:none;border:0;cursor:pointer;text-decoration:underline;padding:0;justify-self:start}
 /* caderno */
 #caderno{grid-column:1/-1}
@@ -139,6 +189,7 @@ aside{position:sticky;top:1.5rem;display:grid;gap:1rem}
   <div class="card"><h3>Seu progresso</h3><div class="big"><span id="nf">0</span><small> / ${total} lições</small></div><div class="pg"><i id="pgt"></i></div></div>
   <div class="card"><h3>Desempenho</h3><div class="st"><div><b id="ac">0%</b>acertos de primeira</div><div><b id="rs">${total}</b>lições restantes</div></div></div>
   <div class="card"><h3>Pontos fracos</h3><div id="fracos"></div></div>
+  <div class="card"><h3>Simulado geral</h3><div id="simg"></div></div>
   <button class="zera" id="zera">zerar progresso</button>
   <a class="estrela" href="https://github.com/Gabriel-Marques-tech/trilha-mat-fis" target="_blank" rel="noopener">★ Curtiu? Deixa uma estrela no GitHub</a>
 </aside>
@@ -165,6 +216,10 @@ function pinta(){
   var fr=nos.map(function(n){var r=le(n.dataset.k);return r&&r.err&&r.err.length?{n:n,e:r.err}:null}).filter(Boolean).sort(function(x,y){return y.e.length-x.e.length});
   $('fracos').innerHTML=fr.length?fr.map(function(f){return '<div class="fr"><div>'+f.n.querySelector('strong').textContent+'<small>'+f.e.length+(f.e.length>1?' telas erradas':' tela errada')+'</small></div><a href="'+f.n.getAttribute('href')+'#erros">Treinar</a></div>'}).join('')
     :'<p class="fr-v">'+(feitas?'Nenhum erro pendente.':'Aparece aqui o que você errar em cada lição.')+'</p>';
+  [].forEach.call(document.querySelectorAll('.sim'),function(n){var r=le(n.dataset.k),pp=le(n.dataset.k+':pos'),sm=n.querySelector('small');n.classList.remove('rever');
+    if(pp&&pp.i>0)sm.textContent='em andamento · questão '+(pp.i+1);else if(r&&r.q){sm.textContent='último: '+r.ok+'/'+r.q+' ('+Math.round(100*r.ok/r.q)+'%)';if(r.ok/r.q<.7)n.classList.add('rever')}else sm.textContent='ainda não feito'});
+  var sg=le('geral/simulado.html'),fs=[];if(sg&&sg.por)Object.keys(sg.por).forEach(function(k){if(sg.por[k][0]/sg.por[k][1]<.7)fs.push(k)});
+  $('simg').innerHTML=(sg&&sg.q?'<p>Último: <b>'+sg.ok+'/'+sg.q+'</b> em '+sg.min+' min.<br>'+(fs.length?'Rever: <b>'+fs.join(', ')+'</b>':'Nenhuma matéria abaixo de 70%.')+'</p>':'<p>Depois de terminar as lições, faça para ver qual matéria esqueceu.</p>')+'<a href="geral/simulado.html">'+(sg&&sg.q?'Fazer de novo':'Fazer simulado')+'</a>';
   var cta=$('cta');if(atual){cta.href=atual.getAttribute('href');cta.firstChild.textContent=feitas?'Continuar':'Começar';cta.querySelector('small').textContent=atual.querySelector('strong').textContent}
   else if(nos.length){cta.href='#caderno';cta.firstChild.textContent='Tudo feito';cta.querySelector('small').textContent='revise o caderno geral';cta.onclick=function(){v(true)}}
 }
