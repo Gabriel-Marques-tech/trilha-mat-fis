@@ -5817,25 +5817,1748 @@ passos:[
 })();
 
 })();
+// Runtime do banco de questões de simulado. Banco([{lic, gera(R)}]) registra os geradores de uma semana.
+// R = gerador pseudoaleatório com semente: int(a,b), de(lista), emb(lista), alt(certa, erradas), fmt(v,d).
+(function(){
+window.__bancos=window.__bancos||[];
+window.Banco=function(qs){window.__bancos.push(qs)};
+window.RBanco=function(seed){
+  var a=seed>>>0;
+  function rnd(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+  var R={rnd:rnd,
+    int:function(lo,hi){return lo+Math.floor(rnd()*(hi-lo+1))},
+    de:function(l){return l[Math.floor(rnd()*l.length)]},
+    emb:function(l){l=l.slice();for(var j=l.length-1;j>0;j--){var r=Math.floor(rnd()*(j+1)),t=l[j];l[j]=l[r];l[r]=t}return l},
+    fmt:function(v,d){d=d==null?2:d;var s=(Math.abs(v)<.5*Math.pow(10,-d)?0:v).toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return s.replace('.',',')},
+    alt:function(certa,erradas){var v={},l=[];v[certa]=1;erradas.forEach(function(e){if(!v[e]){v[e]=1;l.push(e)}});
+      var ops=R.emb([certa].concat(l.slice(0,3)));return{opcoes:ops,certa:ops.indexOf(certa)}}};
+  return R};
+})();
+
+(function(){var Banco=window.Banco;
+// Sem03 · banco de simulado
+(function(){
+// número com até d casas (padrão 2), sem zeros à direita, vírgula decimal pronta para TeX
+function n(v,d){return String(+v.toFixed(d==null?2:d)).replace('.','{,}')}
+Banco([
+
+/* ================= Lição 0 · Leis de Kirchhoff ================= */
+
+// LKC em um nó, incógnita com sinal
+{lic:0, gera:function(R){
+  var e1=R.int(1,6), e2=R.int(1,6), s1=R.int(2,14);
+  if(e1+e2===s1)s1+=1;
+  var i=e1+e2-s1;
+  return {tipo:'numero',
+    dado:'Quatro trilhas de uma placa se encontram num nó. Entram $i_1='+e1+'\\,\\text{A}$ e $i_2='+e2+'\\,\\text{A}$. Saem $i_3='+s1+'\\,\\text{A}$ e $i_4$ (a seta de $i_4$ foi desenhada saindo do nó).',
+    fala:'Quanto vale $i_4$, com sinal?', un:'A', resposta:i,
+    porque:i<0?'LKC: o que entra é igual ao que sai. Deu negativo, então a corrente real vai contra a seta desenhada.':'LKC: o que entra é igual ao que sai. Deu positivo, então a seta desenhada está no sentido real.',
+    conta:'$$\\underbrace{'+e1+'\\,\\text{A}+'+e2+'\\,\\text{A}}_{\\text{entra}}=\\underbrace{'+s1+'\\,\\text{A}+i_4}_{\\text{sai}}$$$$i_4='+(e1+e2)+'\\,\\text{A}-'+s1+'\\,\\text{A}='+i+'\\,\\text{A}$$'};
+}},
+
+// LKC encadeada em dois nós (tipo Atividade 3)
+{lic:0, gera:function(R){
+  var a=R.int(1,5), b=R.int(1,5), d=R.int(1,6), e=R.int(1,6);
+  if(d+e===a+b)e+=1;
+  var iA=a+b, ix=d+e-iA;
+  return {tipo:'numero',
+    dado:'Nó P: entram $i_1='+a+'\\,\\text{A}$ e $i_2='+b+'\\,\\text{A}$. A única saída é $i_A$, que segue por um fio até o nó Q.<br>Nó Q: entram $i_A$ e $i_x$ (seta de $i_x$ desenhada entrando). Saem $i_3='+d+'\\,\\text{A}$ e $i_4='+e+'\\,\\text{A}$.',
+    fala:'Quanto vale $i_x$, com sinal?', un:'A', resposta:ix,
+    porque:'Comece pelo nó em que só falta uma corrente (P). Leve o resultado para o nó Q, mantendo o sinal.'+(ix<0?' O negativo diz que $i_x$ na verdade sai de Q.':''),
+    conta:'$$\\text{Nó P: }\\ i_A=i_1+i_2='+a+'\\,\\text{A}+'+b+'\\,\\text{A}='+iA+'\\,\\text{A}$$$$\\text{Nó Q: }\\ \\underbrace{'+iA+'\\,\\text{A}+i_x}_{\\text{entra}}=\\underbrace{'+d+'\\,\\text{A}+'+e+'\\,\\text{A}}_{\\text{sai}}$$$$i_x='+(d+e)+'\\,\\text{A}-'+iA+'\\,\\text{A}='+ix+'\\,\\text{A}$$'};
+}},
+
+// LKT numérica com duas fontes
+{lic:0, gera:function(R){
+  var V1=R.de([18,20,24,30]), V2=R.de([3,5,6,9]), a=R.de([2,4,7,8]);
+  var v=V1-V2-a;
+  return {tipo:'numero',
+    dado:'Malha única, percorrida no sentido horário. Na ordem do percurso: uma bateria de $'+V1+'\\,\\text{V}$ atravessada do $-$ para o $+$, um resistor com queda de $'+a+'\\,\\text{V}$, uma bateria de $'+V2+'\\,\\text{V}$ atravessada do $+$ para o $-$ e um segundo resistor com queda $v$.',
+    fala:'Quanto vale a queda $v$?', un:'V', resposta:v,
+    porque:'LKT: a soma das tensões na volta completa é zero. De $-$ para $+$ sobe, de $+$ para $-$ desce. A segunda bateria está ao contrário, então ela desce.',
+    conta:'$$+'+V1+'\\,\\text{V}-'+a+'\\,\\text{V}-'+V2+'\\,\\text{V}-v=0$$$$v='+V1+'\\,\\text{V}-'+a+'\\,\\text{V}-'+V2+'\\,\\text{V}='+v+'\\,\\text{V}$$'};
+}},
+
+// LKT: escolher a equação (tipo Atividade 4)
+{lic:0, gera:function(R){
+  var s=R.emb(R.de([[1,1,-1,-1],[1,-1,-1,-1],[1,1,1,-1]]));
+  function eq(z){var t='',k;for(k=0;k<4;k++)t+=(z[k]>0?'+':'-')+'v_'+(k+1);return '$'+t+'=0$'}
+  function troca(k){var z=s.slice();z[k]=-z[k];return eq(z)}
+  var desc=[],sub=[],k;
+  for(k=0;k<4;k++){desc.push('$v_'+(k+1)+'$ do '+(s[k]>0?'$-$ para o $+$':'$+$ para o $-$'));sub.push('\\underbrace{'+(s[k]>0?'+':'-')+'v_'+(k+1)+'}_{\\text{'+(s[k]>0?'sobe':'desce')+'}}')}
+  var a=R.alt(eq(s),[troca(1),troca(2),troca(3)]);
+  return {tipo:'escolha',
+    dado:'Malha com quatro elementos, percorrida no sentido horário. Cada elemento tem a polaridade marcada. No percurso você atravessa, nesta ordem: '+desc.join(', ')+'.',
+    fala:'Qual é a equação da LKT dessa malha?', opcoes:a.opcoes, certa:a.certa,
+    porque:'Atravessou do $-$ para o $+$: subiu, sinal $+$. Atravessou do $+$ para o $-$: caiu, sinal $-$.',
+    conta:'$$'+sub.join('\\ ')+'=0$$'};
+}},
+
+// Balanço de potência com prefixos
+{lic:0, gera:function(R){
+  var V=R.de([10,12,20,24]), I=R.de([2,3,5]), a=R.int(2,4), b=R.int(1,3);
+  var pf=V*I, p1=a*I, p2=b*I, p3=pf-p1-p2;
+  return {tipo:'numero',
+    dado:'Uma fonte de $'+V+'\\,\\text{V}$ alimenta três componentes. A corrente que sai pelo terminal $+$ da fonte é $'+I+'\\,\\text{mA}$. Um resistor absorve $'+p1+'\\,\\text{mW}$ e um LED absorve $'+p2+'\\,\\text{mW}$. O terceiro componente é um motor.',
+    fala:'Quanto o motor absorve, em mW?', un:'mW', resposta:p3,
+    porque:'Potência fornecida pela fonte é igual à soma das potências absorvidas. A fonte fornece $p=v\\,i$.',
+    conta:'$$p_{\\text{fonte}}=v\\cdot i='+V+'\\,\\text{V}\\cdot '+I+'\\,\\text{mA}='+pf+'\\,\\text{mW}\\quad(\\text{V}\\cdot\\text{mA}=\\text{mW})$$$$'+pf+'\\,\\text{mW}='+p1+'\\,\\text{mW}+'+p2+'\\,\\text{mW}+p_{\\text{motor}}$$$$p_{\\text{motor}}='+pf+'\\,\\text{mW}-'+(p1+p2)+'\\,\\text{mW}='+p3+'\\,\\text{mW}$$'};
+}},
+
+// Ramo absorve ou fornece
+{lic:0, gera:function(R){
+  var v=R.de([6,8,12,20,24]), i=R.de([2,3,4]), sai=R.de([true,false]);
+  var p=v*i, q=n(v/i);
+  var F='Fornece $', A='Absorve $', u='\\,\\text{W}$';
+  var a=R.alt((sai?F:A)+p+u,[(sai?A:F)+p+u,(sai?F:A)+q+u,(sai?A:F)+q+u]);
+  return {tipo:'escolha',
+    dado:'Num ramo de um circuito a tensão entre os terminais é $'+v+'\\,\\text{V}$. Uma corrente de $'+i+'\\,\\text{A}$ <b>'+(sai?'sai':'entra')+'</b> pelo terminal $+$ desse ramo.',
+    fala:'O que esse ramo está fazendo?', opcoes:a.opcoes, certa:a.certa,
+    porque:sai?'Corrente saindo pelo $+$: a carga sai com mais energia do que entrou. O ramo age como fonte e fornece $p=v\\,i$.':'Corrente entrando pelo $+$: é a convenção passiva. O ramo absorve $p=v\\,i$.',
+    conta:'$$p=v\\cdot i='+v+'\\,\\text{V}\\cdot '+i+'\\,\\text{A}='+p+'\\,\\text{W}\\quad(\\text{'+(sai?'fornecida':'absorvida')+'})$$'};
+}},
+
+/* ================= Lição 1 · Redes resistivas ================= */
+
+// Potência da fonte (tipo Atividade 6, fonte de tensão ou de corrente)
+{lic:1, gera:function(R){
+  if(R.de([0,1])){
+    var V=R.de([12,18,24,36]), Rk=R.de([2,3,4,6]), i=V/Rk, p=V*i;
+    return {tipo:'numero',
+      dado:'Uma fonte de tensão de $'+V+'\\,\\text{V}$ está ligada sozinha a um resistor de $'+Rk+'\\,\\text{k}\\Omega$.',
+      fala:'Qual a potência fornecida pela fonte, em mW?', un:'mW', resposta:p, tol:.05,
+      porque:'Pela LKT o resistor fica com toda a tensão da fonte. Lei de Ohm dá a corrente, depois $p=v\\,i$.',
+      conta:'$$i=\\frac{v}{R}=\\frac{'+V+'\\,\\text{V}}{'+Rk+'\\,\\text{k}\\Omega}='+n(i)+'\\,\\text{mA}\\quad(\\text{V}/\\text{k}\\Omega=\\text{mA})$$$$p=v\\cdot i='+V+'\\,\\text{V}\\cdot '+n(i)+'\\,\\text{mA}='+n(p)+'\\,\\text{mW}$$'};
+  }
+  var I=R.de([2,3,4,5]), Rc=R.de([2,4,5,8]), v=Rc*I, pc=v*I;
+  return {tipo:'numero',
+    dado:'Uma fonte de <b>corrente</b> de $'+I+'\\,\\text{mA}$ está ligada sozinha a um resistor de $'+Rc+'\\,\\text{k}\\Omega$.',
+    fala:'Qual a potência fornecida pela fonte, em mW?', un:'mW', resposta:pc, tol:.05,
+    porque:'Fonte de corrente fixa a corrente. A tensão é a que o resistor impuser: ache $v$ por Ohm, depois $p=v\\,i$.',
+    conta:'$$v=R\\cdot i='+Rc+'\\,\\text{k}\\Omega\\cdot '+I+'\\,\\text{mA}='+v+'\\,\\text{V}\\quad(\\text{k}\\Omega\\cdot\\text{mA}=\\text{V})$$$$p=v\\cdot i='+v+'\\,\\text{V}\\cdot '+I+'\\,\\text{mA}='+pc+'\\,\\text{mW}$$'};
+}},
+
+// Resistência equivalente mista (tipo Atividade 7)
+{lic:1, gera:function(R){
+  var t=R.de([[60,30,20],[60,40,24],[30,60,20],[120,40,30],[90,45,30],[60,20,15],[120,60,40],[30,15,10]]);
+  var S=t[0], R3=t[1], Rp=t[2], R2=S*R.de([1,2])/3, R4=S-R2, R1=R.de([10,15,25,50]), R5=R.de([5,20,35]);
+  var Req=R1+Rp+R5;
+  return {tipo:'numero',
+    dado:'Entre os terminais A e B há três trechos em série: $R_1='+R1+'\\,\\Omega$, um bloco e $R_5='+R5+'\\,\\Omega$. O bloco é o paralelo de $R_3='+R3+'\\,\\Omega$ com um ramo formado por $R_2='+R2+'\\,\\Omega$ e $R_4='+R4+'\\,\\Omega$ em série.',
+    fala:'Quanto vale $R_{eq}$ entre A e B, em Ω?', un:'Ω', resposta:Req,
+    porque:'Comece longe dos terminais: a série $R_2$ com $R_4$, depois o paralelo com $R_3$, por fim a série com $R_1$ e $R_5$.',
+    conta:'$$R_{2,4}=R_2+R_4='+R2+'\\,\\Omega+'+R4+'\\,\\Omega='+S+'\\,\\Omega$$$$R_{2,3,4}=\\frac{R_{2,4}\\cdot R_3}{R_{2,4}+R_3}=\\frac{'+S+'\\,\\Omega\\cdot '+R3+'\\,\\Omega}{'+S+'\\,\\Omega+'+R3+'\\,\\Omega}=\\frac{'+(S*R3)+'}{'+(S+R3)+'}\\,\\Omega='+Rp+'\\,\\Omega$$$$R_{eq}=R_1+R_{2,3,4}+R_5='+R1+'\\,\\Omega+'+Rp+'\\,\\Omega+'+R5+'\\,\\Omega='+Req+'\\,\\Omega$$'};
+}},
+
+// Divisor de tensão em kΩ
+{lic:1, gera:function(R){
+  var par=R.de([[1,3],[2,3],[4,2],[5,1],[3,6],[7,3]]), i=R.de([1,2,3]);
+  var R1=par[0], R2=par[1], V=i*(R1+R2), v2=R2*i;
+  return {tipo:'numero',
+    dado:'Para medir uma bateria de $'+V+'\\,\\text{V}$ com um microcontrolador, ligam-se em série $R_1='+R1+'\\,\\text{k}\\Omega$ e $R_2='+R2+'\\,\\text{k}\\Omega$ entre os terminais da bateria. O pino de leitura mede a tensão sobre $R_2$ e não puxa corrente.',
+    fala:'Qual a tensão sobre $R_2$, em V?', un:'V', resposta:v2,
+    porque:'Em série a corrente é a mesma. Ache a corrente com a resistência total, depois Ohm em $R_2$ (divisor de tensão).',
+    conta:'$$i=\\frac{v}{R_1+R_2}=\\frac{'+V+'\\,\\text{V}}{'+R1+'\\,\\text{k}\\Omega+'+R2+'\\,\\text{k}\\Omega}=\\frac{'+V+'\\,\\text{V}}{'+(R1+R2)+'\\,\\text{k}\\Omega}='+i+'\\,\\text{mA}$$$$v_2=R_2\\cdot i='+R2+'\\,\\text{k}\\Omega\\cdot '+i+'\\,\\text{mA}='+v2+'\\,\\text{V}$$'};
+}},
+
+// Circuito completo: corrente em um ramo do paralelo
+{lic:1, gera:function(R){
+  var t=R.de([[6,3,2,3],[12,4,3,4],[12,6,4,3],[20,5,4,5],[10,15,6,5]]);
+  var R2=t[0], R3=t[1], Rp=t[2], I=t[3]*R.de([1,2]), R1=R.de([1,2,4,6]);
+  var Req=R1+Rp, V=I*Req, vp=I*Rp, i3=vp/R3;
+  return {tipo:'numero',
+    dado:'Fonte de $'+V+'\\,\\text{V}$. $R_1='+R1+'\\,\\Omega$ está em série com o paralelo de $R_2='+R2+'\\,\\Omega$ e $R_3='+R3+'\\,\\Omega$.',
+    fala:'Qual a corrente que passa em $R_3$, em A?', un:'A', resposta:i3,
+    porque:'Reduza a um resistor, ache a corrente total, depois volte abrindo: a tensão do paralelo é a mesma em $R_2$ e $R_3$.',
+    conta:'$$R_2\\parallel R_3=\\frac{'+R2+'\\,\\Omega\\cdot '+R3+'\\,\\Omega}{'+R2+'\\,\\Omega+'+R3+'\\,\\Omega}='+Rp+'\\,\\Omega\\qquad R_{eq}='+R1+'\\,\\Omega+'+Rp+'\\,\\Omega='+Req+'\\,\\Omega$$$$i=\\frac{v}{R_{eq}}=\\frac{'+V+'\\,\\text{V}}{'+Req+'\\,\\Omega}='+I+'\\,\\text{A}$$$$v_{\\parallel}=(R_2\\parallel R_3)\\cdot i='+Rp+'\\,\\Omega\\cdot '+I+'\\,\\text{A}='+vp+'\\,\\text{V}$$$$i_3=\\frac{v_{\\parallel}}{R_3}=\\frac{'+vp+'\\,\\text{V}}{'+R3+'\\,\\Omega}='+i3+'\\,\\text{A}$$'};
+}},
+
+// Potência total com dois resistores em paralelo
+{lic:1, gera:function(R){
+  var V=R.de([6,12]), rs=R.emb([2,3,4,6,12]), R1=rs[0], R2=rs[1];
+  var p1=V*V/R1, p2=V*V/R2, p=p1+p2;
+  return {tipo:'numero',
+    dado:'Duas resistências de aquecimento, $R_1='+R1+'\\,\\Omega$ e $R_2='+R2+'\\,\\Omega$, estão ligadas em paralelo a uma fonte de $'+V+'\\,\\text{V}$.',
+    fala:'Qual a potência total fornecida pela fonte, em W?', un:'W', resposta:p,
+    porque:'Em paralelo cada resistor recebe a tensão inteira da fonte. Ache a corrente de cada um por Ohm, some (LKC) e use $p=v\\,i$.',
+    conta:'$$i_1=\\frac{'+V+'\\,\\text{V}}{'+R1+'\\,\\Omega}='+n(V/R1)+'\\,\\text{A}\\qquad i_2=\\frac{'+V+'\\,\\text{V}}{'+R2+'\\,\\Omega}='+n(V/R2)+'\\,\\text{A}$$$$i=i_1+i_2='+n(V/R1+V/R2)+'\\,\\text{A}$$$$p=v\\cdot i='+V+'\\,\\text{V}\\cdot '+n(V/R1+V/R2)+'\\,\\text{A}='+p+'\\,\\text{W}$$$$\\text{conferindo: }\\ \\frac{('+V+'\\,\\text{V})^2}{'+R1+'\\,\\Omega}+\\frac{('+V+'\\,\\text{V})^2}{'+R2+'\\,\\Omega}='+p1+'\\,\\text{W}+'+p2+'\\,\\text{W}='+p+'\\,\\text{W}$$'};
+}},
+
+// Como a potência escala com v ou com R
+{lic:1, gera:function(R){
+  var P=R.de([36,72,108,180]), k=R.de([2,3]), tens=R.de([true,false]);
+  var certo=tens?P*k*k:P/k, u='\\,\\text{mW}$';
+  var todas=[P/k,P*k,P*k*k,P/(k*k)].filter(function(x){return x!==certo}).map(function(x){return '$'+x+u});
+  var a=R.alt('$'+certo+u,todas);
+  var vz=k===2?'dobro':'triplo';
+  return {tipo:'escolha',
+    dado:'Um resistor ligado a uma fonte de tensão ideal dissipa $'+P+'\\,\\text{mW}$. '+(tens?'A tensão da fonte passa a ser o '+vz+' da original. O resistor é o mesmo.':'O resistor é trocado por outro com o '+vz+' da resistência. A fonte é a mesma.'),
+    fala:'Qual a nova potência dissipada?', opcoes:a.opcoes, certa:a.certa,
+    porque:tens?'Com $R$ fixo, a corrente cresce junto com a tensão. Em $p=v\\,i$ os dois fatores são multiplicados por '+k+'.':'Fonte de tensão fixa $v$. Com '+k+' vezes mais resistência, a corrente cai para $1/'+k+'$ e a potência $p=v\\,i$ também.',
+    conta:tens?'$$p=v\\cdot i=v\\cdot\\frac{v}{R}=\\frac{v^2}{R}$$$$p_{\\text{nova}}=\\frac{('+k+'v)^2}{R}='+(k*k)+'\\cdot '+P+'\\,\\text{mW}='+certo+'\\,\\text{mW}$$':'$$p=v\\cdot i=v\\cdot\\frac{v}{R}=\\frac{v^2}{R}$$$$p_{\\text{nova}}=\\frac{v^2}{'+k+'R}=\\frac{'+P+'\\,\\text{mW}}{'+k+'}='+certo+'\\,\\text{mW}$$'};
+}},
+
+/* ================= Lição 2 · Capacitores ================= */
+
+// q = C v com conversão de prefixo
+{lic:2, gera:function(R){
+  var C=R.de([50,150,250,400]), v=R.de([4,6,8,12]);
+  var qn=C*v, q=qn/1000;
+  return {tipo:'numero',
+    dado:'Um capacitor de desacoplamento de $'+C+'\\,\\text{nF}$ está ligado a uma linha de $'+v+'\\,\\text{V}$.',
+    fala:'Qual a carga armazenada, em μC?', un:'μC', resposta:q,
+    porque:'Relação entre carga e tensão: $q=C\\,v$. Cuidado com o prefixo: $1000\\,\\text{nC}=1\\,\\mu\\text{C}$.',
+    conta:'$$q=C\\cdot v='+C+'\\,\\text{nF}\\cdot '+v+'\\,\\text{V}='+qn+'\\,\\text{nC}$$$$'+qn+'\\,\\text{nC}='+qn+'\\times10^{-3}\\,\\mu\\text{C}='+n(q)+'\\,\\mu\\text{C}$$'};
+}},
+
+// i = C dv/dt com rampa de tensão
+{lic:2, gera:function(R){
+  var C=R.de([2,5,10,20]), v1=R.int(1,3), dv=R.de([3,4,6]), dt=R.de([2,4,5,10]);
+  var v2=v1+dv, i=C*dv/dt;
+  return {tipo:'numero',
+    dado:'A tensão num capacitor de $'+C+'\\,\\mu\\text{F}$ sobe em linha reta de $'+v1+'\\,\\text{V}$ até $'+v2+'\\,\\text{V}$ em $'+dt+'\\,\\text{ms}$.',
+    fala:'Qual a corrente no capacitor durante a subida, em mA?', un:'mA', resposta:i,
+    porque:'A corrente depende da inclinação da tensão, não do valor dela: $i=C\\,dv/dt$. Use a variação $\\Delta v$, não a tensão final.',
+    conta:'$$\\frac{dv}{dt}=\\frac{'+v2+'\\,\\text{V}-'+v1+'\\,\\text{V}}{'+dt+'\\,\\text{ms}}=\\frac{'+dv+'\\,\\text{V}}{'+dt+'\\times10^{-3}\\,\\text{s}}='+n(dv/dt*1000,0)+'\\,\\text{V/s}$$$$i=C\\,\\frac{dv}{dt}='+C+'\\times10^{-6}\\,\\text{F}\\cdot '+n(dv/dt*1000,0)+'\\,\\text{V/s}='+n(i/1000,5)+'\\,\\text{A}='+n(i)+'\\,\\text{mA}$$$$\\text{Atalho: }\\ \\frac{\\mu\\text{F}\\cdot\\text{V}}{\\text{ms}}=\\text{mA}:\\quad\\frac{'+C+'\\cdot '+dv+'}{'+dt+'}='+n(i)+'\\,\\text{mA}$$'};
+}},
+
+// Sustentação de barramento: capacitância mínima
+{lic:2, gera:function(R){
+  var I=R.de([1,2,3,4,6]), dt=R.de([1,2,5]), q=R.de([['0{,}2',5],['0{,}25',4],['0{,}5',2]]);
+  var C=I*dt*q[1];
+  return {tipo:'numero',
+    dado:'Um módulo de rádio puxa um pulso de $'+I+'\\,\\text{A}$ durante $'+dt+'\\,\\text{ms}$. Nesse intervalo só o capacitor do barramento fornece a corrente. A tensão do barramento pode cair no máximo $'+q[0]+'\\,\\text{V}$.',
+    fala:'Qual a capacitância mínima necessária, em mF?', un:'mF', resposta:C,
+    porque:'De $i=C\\,dv/dt$ com corrente constante sai $\\Delta v=i\\,\\Delta t/C$. Isole $C$.',
+    conta:'$$i=C\\,\\frac{\\Delta v}{\\Delta t}\\ \\Rightarrow\\ C=\\frac{i\\,\\Delta t}{\\Delta v}$$$$C=\\frac{'+I+'\\,\\text{A}\\cdot '+dt+'\\,\\text{ms}}{'+q[0]+'\\,\\text{V}}=\\frac{'+(I*dt)+'\\,\\text{mC}}{'+q[0]+'\\,\\text{V}}='+C+'\\,\\text{mF}\\quad(\\text{A}\\cdot\\text{ms}=\\text{mC},\\ \\text{mC}/\\text{V}=\\text{mF})$$'};
+}},
+
+// Energia disponibilizada entre duas tensões
+{lic:2, gera:function(R){
+  var C=R.de([2,4,6,10]), par=R.de([[5,3],[6,4],[10,6],[12,8],[9,7],[5,1]]);
+  var v1=par[0], v2=par[1], U1=C*v1*v1/2, U2=C*v2*v2/2, dU=U1-U2;
+  return {tipo:'numero',
+    dado:'Um capacitor de $'+C+'\\,\\text{mF}$ alimenta um circuito durante uma queda de energia. Sua tensão cai de $'+v1+'\\,\\text{V}$ para $'+v2+'\\,\\text{V}$.',
+    fala:'Quanta energia ele entregou, em mJ?', un:'mJ', resposta:dU,
+    porque:'Entregou a diferença entre as duas energias $\\tfrac12Cv^2$. Não é a energia da diferença de tensão.',
+    conta:'$$U_1=\\tfrac12\\,C\\,v_1^2=\\tfrac12\\cdot '+C+'\\,\\text{mF}\\cdot('+v1+'\\,\\text{V})^2='+U1+'\\,\\text{mJ}\\quad(\\text{mF}\\cdot\\text{V}^2=\\text{mJ})$$$$U_2=\\tfrac12\\,C\\,v_2^2=\\tfrac12\\cdot '+C+'\\,\\text{mF}\\cdot('+v2+'\\,\\text{V})^2='+U2+'\\,\\text{mJ}$$$$\\Delta U=U_1-U_2='+U1+'\\,\\text{mJ}-'+U2+'\\,\\text{mJ}='+dU+'\\,\\text{mJ}$$'};
+}},
+
+// Energia em Wh, capacitância ou carga (tipo Atividade 8)
+{lic:2, gera:function(R){
+  var E=R.de([1,2,5]), V=R.de([10,20,30,60]), pedeQ=R.de([false,false,true]);
+  var J=E*3600, C=2*J/(V*V), q=C*V;
+  var c1='$$U_E='+E+'\\,\\text{Wh}='+E+'\\,\\text{W}\\cdot3600\\,\\text{s}='+J+'\\,\\text{J}$$$$U_E=\\tfrac12\\,C\\,v^2\\ \\Rightarrow\\ C=\\frac{2\\,U_E}{v^2}=\\frac{2\\cdot '+J+'\\,\\text{J}}{('+V+'\\,\\text{V})^2}=\\frac{'+(2*J)+'}{'+(V*V)+'}\\,\\text{F}='+C+'\\,\\text{F}$$';
+  var dado='Um banco de supercapacitores deve armazenar $'+E+'\\,\\text{Wh}$ de energia quando carregado a $'+V+'\\,\\text{V}$.';
+  if(pedeQ)return {tipo:'numero', dado:dado,
+    fala:'Qual a carga armazenada nas placas, em C?', un:'C', resposta:q,
+    porque:'Converta Wh para joules, isole $C$ em $U_E=\\tfrac12Cv^2$ e depois use $q=C\\,v$.',
+    conta:c1+'$$q=C\\cdot v='+C+'\\,\\text{F}\\cdot '+V+'\\,\\text{V}='+q+'\\,\\text{C}$$'};
+  return {tipo:'numero', dado:dado,
+    fala:'Qual a capacitância necessária, em F?', un:'F', resposta:C,
+    porque:'Wh é potência vezes tempo, ou seja, energia. Converta para joules e isole $C$ em $U_E=\\tfrac12Cv^2$.',
+    conta:c1};
+}},
+
+// Capacitância equivalente mista
+{lic:2, gera:function(R){
+  var t=R.de([[3,6,2],[6,3,2],[4,12,3],[12,4,3],[6,12,4],[12,6,4],[10,15,6],[20,5,4],[5,20,4],[30,20,12],[8,8,4]]);
+  var C1=t[0], S=t[1], Ce=t[2], C2=R.int(1,S-1), C3=S-C2;
+  return {tipo:'numero',
+    dado:'$C_1='+C1+'\\,\\mu\\text{F}$ está em série com o paralelo de $C_2='+C2+'\\,\\mu\\text{F}$ e $C_3='+C3+'\\,\\mu\\text{F}$.',
+    fala:'Qual a capacitância equivalente do conjunto, em μF?', un:'μF', resposta:Ce,
+    porque:'Regra trocada em relação aos resistores: capacitores em paralelo somam, em série somam os inversos.',
+    conta:'$$C_{2,3}=C_2+C_3='+C2+'\\,\\mu\\text{F}+'+C3+'\\,\\mu\\text{F}='+S+'\\,\\mu\\text{F}\\quad(\\text{paralelo})$$$$\\frac{1}{C_{eq}}=\\frac{1}{C_1}+\\frac{1}{C_{2,3}}=\\frac{1}{'+C1+'\\,\\mu\\text{F}}+\\frac{1}{'+S+'\\,\\mu\\text{F}}\\quad(\\text{série})$$$$C_{eq}=\\frac{C_1\\cdot C_{2,3}}{C_1+C_{2,3}}=\\frac{'+C1+'\\cdot '+S+'}{'+C1+'+'+S+'}\\,\\mu\\text{F}=\\frac{'+(C1*S)+'}{'+(C1+S)+'}\\,\\mu\\text{F}='+Ce+'\\,\\mu\\text{F}$$'};
+}}
+
+]);
+})();
+
+})();
+(function(){var Banco=window.Banco;
+// Sem04 · banco de simulado
+(function(){
+// k(n): coeficiente positivo sem o "1" solto. par(n): parênteses em número negativo. v(...): vetor ou ponto em TeX.
+function k(n){return n===1?'':String(n)}
+function par(n){return n<0?'('+n+')':String(n)}
+function v(){return '('+Array.prototype.slice.call(arguments).join(',\\ ')+')'}
+
+Banco([
+
+ // ───────── lição 0 · gradiente ─────────
+ {lic:0, gera:function(R){
+   var a=R.int(2,4), b=R.int(2,5), x0=R.int(1,3), y0=R.int(1,3), c=R.de(['x','y']);
+   var fx=2*a*x0*y0, fy=a*x0*x0+2*b*y0;
+   return {tipo:'numero',
+     dado:'$f(x,y)='+a+'x^2y+'+b+'y^2$, ponto $P='+v(x0,y0)+'$.',
+     fala:'Quanto vale a componente $'+c+'$ de $\\nabla f$ em $P$?', un:' ', resposta:c==='x'?fx:fy, tol:.01,
+     porque:'A componente $'+c+'$ do gradiente é a derivada parcial em $'+c+'$, com a outra variável parada.',
+     conta:c==='x'
+       ?'$$\\frac{\\partial f}{\\partial x}='+(2*a)+'xy$$$$'+(2*a)+'\\cdot '+x0+'\\cdot '+y0+'='+fx+'$$'
+       :'$$\\frac{\\partial f}{\\partial y}='+a+'x^2+'+(2*b)+'y$$$$'+a+'\\cdot '+x0+'^2+'+(2*b)+'\\cdot '+y0+'='+fy+'$$'};
+ }},
+ {lic:0, gera:function(R){
+   var a=R.int(1,3), b=R.int(2,4), x0=R.int(1,3), y0=R.int(1,3);
+   var t=3*a*x0*x0, A=t-b*y0*y0, B=-2*b*x0*y0;
+   var o=R.alt('$'+v(A,B)+'$',['$'+v(A,-B)+'$','$'+v(t,B)+'$','$'+v(A,-b*x0*y0)+'$']);
+   return {tipo:'escolha',
+     dado:'$f(x,y)='+k(a)+'x^3-'+b+'xy^2$, ponto $P='+v(x0,y0)+'$.',
+     fala:'Qual é $\\nabla f$ em $P$?', opcoes:o.opcoes, certa:o.certa,
+     porque:'Deriva em $x$, deriva em $y$, monta o vetor e só então troca os números.',
+     conta:'$$\\nabla f=\\left(\\frac{\\partial f}{\\partial x},\\ \\frac{\\partial f}{\\partial y}\\right)=('+(3*a)+'x^2-'+b+'y^2,\\ -'+(2*b)+'xy)$$$$('+(3*a)+'\\cdot '+x0+'^2-'+b+'\\cdot '+y0+'^2,\\ -'+(2*b)+'\\cdot '+x0+'\\cdot '+y0+')='+v(A,B)+'$$'};
+ }},
+ {lic:0, gera:function(R){
+   var a=R.int(2,4), c=R.int(1,9), p=R.de([[3,4],[4,3],[6,8],[8,6],[5,12],[12,5]]), x0=p[0], y0=p[1];
+   var gx=a*y0, gy=a*x0, m=a*Math.round(Math.sqrt(x0*x0+y0*y0));
+   return {tipo:'numero',
+     dado:'$f(x,y)='+a+'xy+'+c+'$, ponto $P='+v(x0,y0)+'$.',
+     fala:'Qual é a maior taxa de crescimento de $f$ em $P$?', un:' ', resposta:m, tol:.01,
+     porque:'A maior taxa de crescimento é o módulo do gradiente no ponto.',
+     conta:'$$\\nabla f=('+a+'y,\\ '+a+'x)\\quad\\Rightarrow\\quad\\nabla f(P)='+v(gx,gy)+'$$$$|\\nabla f|=\\sqrt{'+gx+'^2+'+gy+'^2}=\\sqrt{'+(gx*gx+gy*gy)+'}='+m+'$$'};
+ }},
+ {lic:0, gera:function(R){
+   var a=R.int(2,3), b=R.int(2,4), x0=R.int(1,3), y0=R.int(1,3), c=R.de([50,80,100,120]), sobe=R.de([true,false]);
+   if(a*x0===b*y0)y0+=1;
+   var gx=-2*a*x0, gy=-2*b*y0, g='$'+v(gx,gy)+'$', ng='$'+v(-gx,-gy)+'$';
+   var o=R.alt(sobe?g:ng,[sobe?ng:g,'$'+v(-gy,gx)+'$','$'+v(gy,gx)+'$']);
+   return {tipo:'escolha',
+     dado:'Altura de um terreno: $f(x,y)='+c+'-'+a+'x^2-'+b+'y^2$. Você está em $P='+v(x0,y0)+'$.',
+     fala:sobe?'Qual vetor aponta para onde o terreno sobe mais rápido?':'Uma bola solta em $P$ rola na direção de qual vetor?',
+     opcoes:o.opcoes, certa:o.certa,
+     porque:sobe?'O gradiente aponta para a subida mais rápida.':'O gradiente aponta para a subida mais rápida. A descida mais rápida é o oposto dele.',
+     conta:'$$\\nabla f=(-'+(2*a)+'x,\\ -'+(2*b)+'y)\\quad\\Rightarrow\\quad\\nabla f(P)='+v(gx,gy)+'$$'+(sobe?'':'$$-\\nabla f(P)='+v(-gx,-gy)+'$$')};
+ }},
+ {lic:0, gera:function(R){
+   var a=R.int(2,4), b=R.int(2,3), x0=R.int(1,3), y0=R.int(1,3), z0=R.de([-2,-1,1,2]);
+   var r=a*x0*x0+2*b*y0*z0;
+   return {tipo:'numero',
+     dado:'$f(x,y,z)='+a+'x^2z+'+b+'yz^2$, ponto $P='+v(x0,y0,z0)+'$.',
+     fala:'Quanto vale a componente $z$ de $\\nabla f$ em $P$?', un:' ', resposta:r, tol:.01,
+     porque:'Em 3 variáveis o gradiente ganha uma terceira componente: a derivada parcial em $z$.',
+     conta:'$$\\frac{\\partial f}{\\partial z}='+a+'x^2+'+(2*b)+'yz$$$$'+a+'\\cdot '+x0+'^2+'+(2*b)+'\\cdot '+y0+'\\cdot '+par(z0)+'='+r+'$$'};
+ }},
+ {lic:0, gera:function(R){
+   var a=R.int(1,3), b=R.int(1,3), xs=R.int(1,4), ys=R.int(1,4), c=R.de(['x','y']);
+   var p=2*a*xs, q=2*b*ys;
+   return {tipo:'numero',
+     dado:'$f(x,y)='+k(a)+'x^2-'+p+'x+'+k(b)+'y^2-'+q+'y$. Existe um único ponto onde $\\nabla f=\\vec 0$.',
+     fala:'Qual é a coordenada $'+c+'$ desse ponto?', un:' ', resposta:c==='x'?xs:ys, tol:.01,
+     porque:'Gradiente nulo exige as duas derivadas parciais iguais a zero ao mesmo tempo.',
+     conta:'$$\\nabla f=('+(2*a)+'x-'+p+',\\ '+(2*b)+'y-'+q+')$$'+(c==='x'
+       ?'$$'+(2*a)+'x-'+p+'=0\\quad\\Rightarrow\\quad x='+xs+'$$'
+       :'$$'+(2*b)+'y-'+q+'=0\\quad\\Rightarrow\\quad y='+ys+'$$')};
+ }},
+
+ // ───────── lição 1 · divergente ─────────
+ {lic:1, gera:function(R){
+   var a=R.int(2,4), b=R.int(2,4), c=R.int(2,6), x0=R.int(1,3), y0=R.int(1,3);
+   var d=2*a*x0*y0+2*b*y0;
+   return {tipo:'numero',
+     dado:'$\\vec F=('+a+'x^2y,\\ '+b+'y^2-'+c+'x)$, ponto $'+v(x0,y0)+'$.',
+     fala:'Quanto vale o divergente nesse ponto?', un:' ', resposta:d, tol:.01,
+     porque:'Deriva cada componente na própria variável e soma. O termo $-'+c+'x$ some na derivada em $y$.',
+     conta:'$$\\nabla\\cdot\\vec F=\\frac{\\partial}{\\partial x}('+a+'x^2y)+\\frac{\\partial}{\\partial y}('+b+'y^2-'+c+'x)='+(2*a)+'xy+'+(2*b)+'y$$$$'+(2*a)+'\\cdot '+x0+'\\cdot '+y0+'+'+(2*b)+'\\cdot '+y0+'='+d+'$$'};
+ }},
+ {lic:1, gera:function(R){
+   var a=R.int(2,5), b=R.int(2,5), c=R.int(2,4);
+   var o=R.alt('$'+a+'y^2+'+b+'z+'+(2*c)+'xz$',['$('+a+'y^2,\\ '+b+'z,\\ '+(2*c)+'xz)$','$'+(2*a)+'xy+'+b+'y+'+c+'z^2$','$'+a+'y^2+'+b+'z+'+c+'xz$']);
+   return {tipo:'escolha',
+     dado:'$\\vec F='+a+'xy^2\\,\\vec i+'+b+'yz\\,\\vec j+'+c+'xz^2\\,\\vec k$',
+     fala:'Qual é $\\nabla\\cdot\\vec F$?', opcoes:o.opcoes, certa:o.certa,
+     porque:'Cada componente é derivada na sua própria variável. O resultado é um escalar, não um vetor.',
+     conta:'$$\\nabla\\cdot\\vec F=\\underbrace{\\frac{\\partial('+a+'xy^2)}{\\partial x}}_{'+a+'y^2}+\\underbrace{\\frac{\\partial('+b+'yz)}{\\partial y}}_{'+b+'z}+\\underbrace{\\frac{\\partial('+c+'xz^2)}{\\partial z}}_{'+(2*c)+'xz}$$'};
+ }},
+ {lic:1, gera:function(R){
+   var a=R.int(2,3), b=R.int(2,5), c=R.int(2,3), x0=R.int(1,3), y0=R.int(1,3), z0=R.de([-2,-1,1,2]);
+   var d=2*a*x0*z0-b*z0+2*c*z0;
+   return {tipo:'numero',
+     dado:'$\\vec F=('+a+'x^2z,\\ -'+b+'yz,\\ '+c+'z^2)$, ponto $'+v(x0,y0,z0)+'$.',
+     fala:'Quanto vale o divergente nesse ponto?', un:' ', resposta:d, tol:.01,
+     porque:'Em 3D são três parcelas. Deriva com letras e troca os números só no fim.',
+     conta:'$$\\nabla\\cdot\\vec F='+(2*a)+'xz-'+b+'z+'+(2*c)+'z$$$$'+(2*a)+'\\cdot '+x0+'\\cdot '+par(z0)+'-'+b+'\\cdot '+par(z0)+'+'+(2*c)+'\\cdot '+par(z0)+'='+d+'$$'};
+ }},
+ {lic:1, gera:function(R){
+   var a=R.int(1,3), b=R.de([3,5]), sA=R.de([1,-1]), sB=R.de([1,-1]);
+   var xA=sA>0?R.int(3,4):R.int(-2,0), xB=sB>0?R.int(3,4):R.int(-2,0), yA=R.int(1,3), yB=R.int(-3,-1);
+   var dA=2*a*xA-b, dB=2*a*xB-b;
+   function n(s){return s>0?'fonte':'sumidouro'}
+   var certa='$A$ é '+n(sA)+', $B$ é '+n(sB);
+   var o=R.alt(certa,['$A$ é '+n(-sA)+', $B$ é '+n(sB),'$A$ é '+n(sA)+', $B$ é '+n(-sB),'$A$ é '+n(-sA)+', $B$ é '+n(-sB)]);
+   return {tipo:'escolha',
+     dado:'$\\vec F=('+k(a)+'x^2,\\ -'+b+'y)$, pontos $A='+v(xA,yA)+'$ e $B='+v(xB,yB)+'$.',
+     fala:'Classifique os pontos $A$ e $B$.', opcoes:o.opcoes, certa:o.certa,
+     porque:'Divergente positivo é fonte (sai mais do que entra). Negativo é sumidouro.',
+     conta:'$$\\nabla\\cdot\\vec F='+(2*a)+'x-'+b+'$$$$A:\\ '+(2*a)+'\\cdot '+par(xA)+'-'+b+'='+dA+(dA>0?'&gt;0':'&lt;0')+'\\qquad B:\\ '+(2*a)+'\\cdot '+par(xB)+'-'+b+'='+dB+(dB>0?'&gt;0':'&lt;0')+'$$'};
+ }},
+ {lic:1, gera:function(R){
+   var a=R.de([2,4,6,8,10,12]), d=R.int(2,5);
+   return {tipo:'numero',
+     dado:'$\\vec F=('+a+'xy,\\ k\\,y^2+'+d+'x)$, com $k$ constante.',
+     fala:'Para qual valor de $k$ o divergente é zero em todo ponto?', un:' ', resposta:-a/2, tol:.01,
+     porque:'Divergente zero em todo ponto exige que as duas parcelas se cancelem para qualquer $y$.',
+     conta:'$$\\nabla\\cdot\\vec F=\\frac{\\partial('+a+'xy)}{\\partial x}+\\frac{\\partial(k\\,y^2+'+d+'x)}{\\partial y}='+a+'y+2k\\,y$$$$'+a+'+2k=0\\quad\\Rightarrow\\quad k='+(-a/2)+'$$'};
+ }},
+ {lic:1, gera:function(R){
+   var a=R.int(1,2), b=R.int(1,2), c=R.de([5,7,9,11,13]), x0=R.int(1,2), y0=R.int(1,2), z0=R.int(1,3);
+   var D=2*a*x0+2*b*y0-c, E=2*a*x0+2*b*y0+c;
+   function n(s){return s>0?'Expande (fonte)':'Comprime (sumidouro)'}
+   var o=R.alt(n(D)+', $\\nabla\\cdot\\vec F='+D+'$',[n(-D)+', $\\nabla\\cdot\\vec F='+D+'$',n(E)+', $\\nabla\\cdot\\vec F='+E+'$','Mantém o volume, $\\nabla\\cdot\\vec F=0$']);
+   return {tipo:'escolha',
+     dado:'Velocidade de um fluido: $\\vec F=('+k(a)+'x^2,\\ '+k(b)+'y^2,\\ -'+c+'z)$. Ponto $P='+v(x0,y0,z0)+'$.',
+     fala:'O que acontece com o fluido em volta de $P$?', opcoes:o.opcoes, certa:o.certa,
+     porque:'O sinal do divergente diz se uma mancha pequena de fluido cresce (positivo) ou encolhe (negativo).',
+     conta:'$$\\nabla\\cdot\\vec F='+(2*a)+'x+'+(2*b)+'y-'+c+'$$$$'+(2*a)+'\\cdot '+x0+'+'+(2*b)+'\\cdot '+y0+'-'+c+'='+D+(D>0?'&gt;0':'&lt;0')+'$$'};
+ }},
+
+ // ───────── lição 2 · rotacional ─────────
+ {lic:2, gera:function(R){
+   var a=R.int(2,4), b=R.int(2,4), x0=R.int(1,4), y0=R.int(1,4);
+   var r=2*b*x0-2*a*y0;
+   return {tipo:'numero',
+     dado:'$\\vec F=(P,\\ Q,\\ 0)=('+a+'y^2,\\ '+b+'x^2,\\ 0)$, ponto $'+v(x0,y0)+'$.',
+     fala:'Quanto vale a componente $\\vec k$ do rotacional nesse ponto?', un:' ', resposta:r, tol:.01,
+     porque:'No plano o giro é $\\partial Q/\\partial x$ menos $\\partial P/\\partial y$, nessa ordem.',
+     conta:'$$\\underbrace{\\frac{\\partial('+b+'x^2)}{\\partial x}}_{'+(2*b)+'x}-\\underbrace{\\frac{\\partial('+a+'y^2)}{\\partial y}}_{'+(2*a)+'y}='+(2*b)+'x-'+(2*a)+'y$$$$'+(2*b)+'\\cdot '+x0+'-'+(2*a)+'\\cdot '+y0+'='+r+'$$'};
+ }},
+ {lic:2, gera:function(R){
+   var p=R.emb([2,3,4,5,6]), a=p[0], b=p[1], c=R.int(2,6), s=R.de([1,-1]);
+   var r=b-s*a, w=b+s*a;
+   var o=R.alt('$'+v(0,0,r)+'$',['$'+r+'$','$'+v(0,0,w)+'$','$'+v(r,0,0)+'$']);
+   return {tipo:'escolha',
+     dado:'$\\vec F(x,y)=('+c+'x'+(s>0?'+':'-')+a+'y)\\,\\vec i+'+b+'x\\,\\vec j$',
+     fala:'Complete o campo com componente $z$ igual a zero. Qual é $\\nabla\\times\\vec F$?', opcoes:o.opcoes, certa:o.certa,
+     porque:'Campo no plano só gira em torno de $z$. O rotacional é um vetor com apenas a componente $\\vec k$.',
+     conta:'$$\\vec k:\\quad\\underbrace{\\frac{\\partial('+b+'x)}{\\partial x}}_{'+b+'}-\\underbrace{\\frac{\\partial('+c+'x'+(s>0?'+':'-')+a+'y)}{\\partial y}}_{'+(s*a)+'}='+r+'$$$$\\nabla\\times\\vec F='+v(0,0,r)+'$$'};
+ }},
+ {lic:2, gera:function(R){
+   var a=R.de([3,5,7]), b=R.int(1,3), x0=R.int(-2,3), y0=R.int(1,3);
+   var r=2*b*x0-a, w=2*b*x0+a;
+   function n(s){return s>0?'Anti-horário':'Horário'}
+   var o=R.alt(n(r)+', com componente $\\vec k='+r+'$',[n(-r)+', com componente $\\vec k='+r+'$',n(w)+', com componente $\\vec k='+w+'$','Não gira, com componente $\\vec k=0$']);
+   return {tipo:'escolha',
+     dado:'$\\vec F=('+a+'y,\\ '+k(b)+'x^2,\\ 0)$. Uma rodinha de pás é solta no ponto $'+v(x0,y0)+'$, vista de cima (eixo $z$ apontando para você).',
+     fala:'Como a rodinha gira?', opcoes:o.opcoes, certa:o.certa,
+     porque:'Componente $\\vec k$ positiva gira no anti-horário. Negativa gira no horário (regra da mão direita).',
+     conta:'$$\\underbrace{\\frac{\\partial('+k(b)+'x^2)}{\\partial x}}_{'+(2*b)+'x}-\\underbrace{\\frac{\\partial('+a+'y)}{\\partial y}}_{'+a+'}='+(2*b)+'x-'+a+'$$$$'+(2*b)+'\\cdot '+par(x0)+'-'+a+'='+r+(r>0?'&gt;0':'&lt;0')+'$$'};
+ }},
+ {lic:2, gera:function(R){
+   var a=R.int(2,3), b=R.int(2,5), c=R.int(2,4), x0=R.int(1,3), y0=R.int(1,3), z0=R.int(1,3), q=R.de(['i','j','k']);
+   var F='$\\vec F=(F_x,\\ F_y,\\ F_z)=('+a+'y^2z,\\ '+b+'xz,\\ '+c+'xy^2)$, ponto $'+v(x0,y0,z0)+'$.', r, conta, pq;
+   if(q==='i'){r=2*c*x0*y0-b*x0;pq='Componente $\\vec i$: $\\partial F_z/\\partial y$ menos $\\partial F_y/\\partial z$.';
+     conta='$$\\vec i:\\quad\\underbrace{\\frac{\\partial('+c+'xy^2)}{\\partial y}}_{'+(2*c)+'xy}-\\underbrace{\\frac{\\partial('+b+'xz)}{\\partial z}}_{'+b+'x}='+(2*c)+'xy-'+b+'x$$$$'+(2*c)+'\\cdot '+x0+'\\cdot '+y0+'-'+b+'\\cdot '+x0+'='+r+'$$'}
+   else if(q==='j'){r=a*y0*y0-c*y0*y0;pq='A componente $\\vec j$ é a do sinal trocado: $\\partial F_x/\\partial z$ vem primeiro.';
+     conta='$$\\vec j:\\quad\\underbrace{\\frac{\\partial('+a+'y^2z)}{\\partial z}}_{'+a+'y^2}-\\underbrace{\\frac{\\partial('+c+'xy^2)}{\\partial x}}_{'+c+'y^2}='+a+'y^2-'+c+'y^2$$$$'+a+'\\cdot '+y0+'^2-'+c+'\\cdot '+y0+'^2='+r+'$$'}
+   else{r=b*z0-2*a*y0*z0;pq='Componente $\\vec k$: $\\partial F_y/\\partial x$ menos $\\partial F_x/\\partial y$.';
+     conta='$$\\vec k:\\quad\\underbrace{\\frac{\\partial('+b+'xz)}{\\partial x}}_{'+b+'z}-\\underbrace{\\frac{\\partial('+a+'y^2z)}{\\partial y}}_{'+(2*a)+'yz}='+b+'z-'+(2*a)+'yz$$$$'+b+'\\cdot '+z0+'-'+(2*a)+'\\cdot '+y0+'\\cdot '+z0+'='+r+'$$'}
+   return {tipo:'numero', dado:F,
+     fala:'Quanto vale a componente $\\vec '+q+'$ do rotacional nesse ponto?', un:' ', resposta:r, tol:.01, porque:pq, conta:conta};
+ }},
+ {lic:2, gera:function(R){
+   var p=R.emb([2,3,4,5,6,7]), a=p[0], b=p[1], c=p[2];
+   var o=R.alt('$'+v(c,a,b)+'$',['$'+v(-c,-a,-b)+'$','$'+v(c,-a,b)+'$','$'+v(a,b,c)+'$']);
+   return {tipo:'escolha',
+     dado:'$\\vec F=(F_x,\\ F_y,\\ F_z)=('+a+'z,\\ '+b+'x,\\ '+c+'y)$',
+     fala:'Qual é $\\nabla\\times\\vec F$?', opcoes:o.opcoes, certa:o.certa,
+     porque:'Cada componente do rotacional é uma subtração de derivadas cruzadas. Aqui uma das duas sempre zera.',
+     conta:'$$\\vec i:\\ \\underbrace{\\frac{\\partial('+c+'y)}{\\partial y}}_{'+c+'}-\\underbrace{\\frac{\\partial('+b+'x)}{\\partial z}}_{0}='+c+'\\qquad\\vec j:\\ \\underbrace{\\frac{\\partial('+a+'z)}{\\partial z}}_{'+a+'}-\\underbrace{\\frac{\\partial('+c+'y)}{\\partial x}}_{0}='+a+'$$$$\\vec k:\\ \\underbrace{\\frac{\\partial('+b+'x)}{\\partial x}}_{'+b+'}-\\underbrace{\\frac{\\partial('+a+'z)}{\\partial y}}_{0}='+b+'$$$$\\nabla\\times\\vec F='+v(c,a,b)+'$$'};
+ }},
+ {lic:2, gera:function(R){
+   var a=R.int(1,3), ys=R.int(1,4), c=R.int(2,5), b=2*a*ys;
+   return {tipo:'numero',
+     dado:'$\\vec F=(P,\\ Q,\\ 0)=('+k(a)+'y^2+'+c+'x,\\ '+b+'x,\\ 0)$. Uma rodinha de pás é solta nesse campo.',
+     fala:'Em qual valor de $y$ a rodinha não gira?', un:' ', resposta:ys, tol:.01,
+     porque:'A rodinha para onde $\\partial Q/\\partial x$ e $\\partial P/\\partial y$ empatam.',
+     conta:'$$\\underbrace{\\frac{\\partial('+b+'x)}{\\partial x}}_{'+b+'}-\\underbrace{\\frac{\\partial('+k(a)+'y^2+'+c+'x)}{\\partial y}}_{'+(2*a)+'y}='+b+'-'+(2*a)+'y$$$$'+b+'-'+(2*a)+'y=0\\quad\\Rightarrow\\quad y='+ys+'$$'};
+ }},
+
+ // ───────── lição 3 · campos conservativos ─────────
+ {lic:3, gera:function(R){
+   var a=R.int(2,5), c=R.int(2,6);
+   return {tipo:'numero',
+     dado:'$\\vec F=(P,\\ Q)=('+a+'y^3+'+c+'x,\\ k\\,xy^2)$, com $k$ constante.',
+     fala:'Para qual valor de $k$ o campo é conservativo?', un:' ', resposta:3*a, tol:.01,
+     porque:'Campo conservativo no plano exige $\\partial Q/\\partial x=\\partial P/\\partial y$ em todo ponto.',
+     conta:'$$\\frac{\\partial P}{\\partial y}='+(3*a)+'y^2\\qquad\\frac{\\partial Q}{\\partial x}=k\\,y^2$$$$k\\,y^2='+(3*a)+'y^2\\quad\\Rightarrow\\quad k='+(3*a)+'$$'};
+ }},
+ {lic:3, gera:function(R){
+   var a=R.int(2,5), b=R.int(2,6);
+   var ok='('+(2*a)+'xy,\\ '+a+'x^2+'+b+'y)';
+   var l=R.emb([ok,'('+(2*a)+'xy,\\ -'+a+'x^2+'+b+'y)','('+a+'x^2+'+b+'y,\\ '+(2*a)+'xy)','('+a+'xy,\\ '+a+'x^2+'+b+'y)']);
+   var L=['A','B','C','D'];
+   return {tipo:'escolha',
+     dado:'Quatro campos $\\vec F=(P,\\ Q)$ no plano: '+l.map(function(f,i){return L[i]+': $'+f+'$'}).join(' &nbsp; ')+'. Só um deles tem rotacional nulo.',
+     fala:'Qual destes campos é conservativo?', opcoes:L, certa:l.indexOf(ok),
+     porque:'Em cada campo compare $\\partial Q/\\partial x$ com $\\partial P/\\partial y$. Só serve o que empata em todo ponto.',
+     conta:'$$\\text{Campo '+L[l.indexOf(ok)]+':}\\quad P='+(2*a)+'xy,\\quad Q='+a+'x^2+'+b+'y$$$$\\frac{\\partial Q}{\\partial x}='+(2*a)+'x\\qquad\\frac{\\partial P}{\\partial y}='+(2*a)+'x\\qquad\\Rightarrow\\quad\\nabla\\times\\vec F=\\vec 0$$'};
+ }},
+ {lic:3, gera:function(R){
+   var a=R.int(2,4), b=R.int(2,5), c=R.int(2,6);
+   var o=R.alt('$'+a+'xy^2+'+b+'x^2+'+c+'y+C$',['$'+a+'xy^2+'+b+'x^2+C$','$'+(2*a)+'xy^2+'+b+'x^2+'+c+'y+C$','$'+a+'xy^2+'+(2*b)+'x^2+'+c+'y+C$']);
+   return {tipo:'escolha',
+     dado:'$\\vec F=(P,\\ Q)=('+a+'y^2+'+(2*b)+'x,\\ '+(2*a)+'xy+'+c+')$, com $\\nabla\\times\\vec F=\\vec 0$.',
+     fala:'Qual é a função potencial $g$?', opcoes:o.opcoes, certa:o.certa,
+     porque:'Integra $P$ em $x$, sobra um $h(y)$. Deriva em $y$, iguala a $Q$ e descobre $h$.',
+     conta:'$$g=\\int('+a+'y^2+'+(2*b)+'x)\\,dx='+a+'xy^2+'+b+'x^2+h(y)$$$$\\frac{\\partial g}{\\partial y}='+(2*a)+'xy+h\'(y)='+(2*a)+'xy+'+c+'\\quad\\Rightarrow\\quad h(y)='+c+'y+C$$$$g='+a+'xy^2+'+b+'x^2+'+c+'y+C$$'};
+ }},
+ {lic:3, gera:function(R){
+   var a=R.int(1,3), b=R.int(1,3), x0=R.int(1,3), y0=R.int(1,3);
+   var r=a*x0*x0*y0+b*y0*y0;
+   return {tipo:'numero',
+     dado:'$\\vec F=('+(2*a)+'xy,\\ '+k(a)+'x^2+'+(2*b)+'y)$ é conservativo. O potencial $g$ tem $g(0,0)=0$.',
+     fala:'Quanto vale $g'+v(x0,y0)+'$?', un:' ', resposta:r, tol:.01,
+     porque:'Primeiro acha $g$ desfazendo as derivadas. A condição $g(0,0)=0$ fixa a constante em zero.',
+     conta:'$$g=\\int '+(2*a)+'xy\\,dx='+k(a)+'x^2y+h(y)$$$$\\frac{\\partial g}{\\partial y}='+k(a)+'x^2+h\'(y)='+k(a)+'x^2+'+(2*b)+'y\\quad\\Rightarrow\\quad h(y)='+k(b)+'y^2$$$$g'+v(x0,y0)+'='+k(a)+(a===1?'':'\\cdot ')+x0+'^2\\cdot '+y0+'+'+k(b)+(b===1?'':'\\cdot ')+y0+'^2='+r+'$$'};
+ }},
+ {lic:3, gera:function(R){
+   var a=R.int(2,4), b=R.int(2,5), c=R.int(2,6);
+   var o=R.alt('$'+a+'xyz+'+b+'x^2+'+c+'z+C$',['$'+a+'xyz+'+b+'x^2+C$','$'+(3*a)+'xyz+'+b+'x^2+'+c+'z+C$','$'+a+'xyz+'+(2*b)+'x^2+'+c+'z+C$']);
+   return {tipo:'escolha',
+     dado:'$\\vec F=('+a+'yz+'+(2*b)+'x,\\ '+a+'xz,\\ '+a+'xy+'+c+')$, com $\\nabla\\times\\vec F=\\vec 0$.',
+     fala:'Qual é a função potencial $g$?', opcoes:o.opcoes, certa:o.certa,
+     porque:'O termo $'+a+'xyz$ aparece nas três integrais, mas é o mesmo termo: entra uma vez só.',
+     conta:'$$g=\\int('+a+'yz+'+(2*b)+'x)\\,dx='+a+'xyz+'+b+'x^2+h(y,z)$$$$\\frac{\\partial g}{\\partial y}='+a+'xz+\\frac{\\partial h}{\\partial y}='+a+'xz\\quad\\Rightarrow\\quad h=h(z)$$$$\\frac{\\partial g}{\\partial z}='+a+'xy+h\'(z)='+a+'xy+'+c+'\\quad\\Rightarrow\\quad h(z)='+c+'z+C$$'};
+ }},
+ {lic:3, gera:function(R){
+   var a=R.int(2,4), b=R.int(1,3), c=R.int(2,6), y0=R.int(1,3);
+   var r=b*y0*y0*y0;
+   return {tipo:'numero',
+     dado:'$\\vec F=(P,\\ Q)=('+(2*a)+'xy+'+c+',\\ '+a+'x^2+'+(3*b)+'y^2)$. Integrando $P$ em $x$: $g='+a+'x^2y+'+c+'x+h(y)$, com $h(0)=0$.',
+     fala:'Quanto vale $h('+y0+')$?', un:' ', resposta:r, tol:.01,
+     porque:'A sobra $h(y)$ sai de derivar $g$ em $y$ e igualar a $Q$.',
+     conta:'$$\\frac{\\partial g}{\\partial y}='+a+'x^2+h\'(y)='+a+'x^2+'+(3*b)+'y^2\\quad\\Rightarrow\\quad h\'(y)='+(3*b)+'y^2$$$$h(y)='+k(b)+'y^3\\quad\\Rightarrow\\quad h('+y0+')='+k(b)+(b===1?'':'\\cdot ')+y0+'^3='+r+'$$'};
+ }},
+
+]);
+})();
+
+})();
+(function(){var Banco=window.Banco;
+// Sem05 · banco de simulado
+// Convenções das lições: K = 9·10⁹ N·m²/C², W = q (V_A − V_B) é o trabalho da força elétrica de A até B, ΔU = −W, E = −∇V.
+(function(){
+var KD='Use $K=9\\cdot10^{9}\\,\\text{N}\\,\\text{m}^2/\\text{C}^2$.';
+var K9='9\\cdot10^{9}';
+function ar(x){return Math.round(x*1e6)/1e6}
+// número em TeX: vírgula decimal, sem zeros sobrando
+function n(v,d){var s=String(+ar(v).toFixed(d==null?3:d));return s.replace('.','{,}')}
+function sg(v,d){return (v>0?'+':'')+n(v,d)}          // com sinal explícito
+function pa(v,d){return v<0?'('+n(v,d)+')':n(v,d)}    // negativo entre parênteses
+function sinal(R){return R.de([1,-1])}
+function vec(a,b){return '('+n(a)+'\\,;\\,'+n(b)+')'}
+// polinômio em TeX a partir de [[coef,'monômio'],...]
+function poli(ts){var s='';ts.forEach(function(t){var c=t[0],m=t[1];if(!c)return;
+  var a=Math.abs(c),corpo=(a===1&&m?'':n(a))+m;
+  s+=(s?(c<0?'-':'+'):(c<0?'-':''))+corpo});return s||'0'}
+// coeficiente 9/r para r em cm (r em m no denominador)
+var CR=[[10,90],[20,45],[30,30],[50,18],[60,15],[90,10]];
+function m(rcm){return n(rcm/100)}
+var MULT={1:1,2:4,3:9};
+
+Banco([
+/* ───────── Lição 0 · Lei de Coulomb ───────── */
+{lic:0, gera:function(R){
+  var k=R.de([1,2,3]),q1,q2;
+  if(k===2){q1=R.de([2,4,6]);q2=R.de([2,4,8])}else{q1=R.int(1,6);q2=R.int(2,8)}
+  var s1=sinal(R),s2=sinal(R),p=q1*q2,r=k/10,F=ar(.9*p/(k*k));
+  return {tipo:'numero',
+    dado:'Duas cargas pontuais, $q_1='+sg(s1*q1)+'\\,\\mu\\text{C}$ e $q_2='+sg(s2*q2)+'\\,\\mu\\text{C}$, estão separadas por $'+k*10+'\\,\\text{cm}$. '+KD,
+    fala:'Qual é o módulo da força entre elas, em N?',un:'N',resposta:F,tol:.02,
+    porque:'Lei de Coulomb com os módulos das cargas em coulomb e a distância em metro, elevada ao quadrado.',
+    conta:'$$r='+k*10+'\\,\\text{cm}='+n(r)+'\\,\\text{m}\\qquad|q_1|='+q1+'\\cdot10^{-6}\\,\\text{C}\\qquad|q_2|='+q2+'\\cdot10^{-6}\\,\\text{C}$$'+
+      '$$F=\\frac{K\\,|q_1|\\,|q_2|}{r^2}=\\frac{'+K9+'\\cdot'+q1+'\\cdot10^{-6}\\cdot'+q2+'\\cdot10^{-6}}{('+n(r)+')^2}$$'+
+      '$$F=\\frac{'+9*p+'\\cdot10^{-3}}{'+n(r*r)+'}='+n(F)+'\\,\\text{N}$$'};
+}},
+{lic:0, gera:function(R){
+  var q1=R.de([2,4]),q2=R.de([1,2,3,5]),rc=R.de([20,30,50,60]),r=rc/100,p=q1*q2;
+  var F=Math.round(9*p/(r*r));                       // mN
+  var tipo=R.de(['se repelem','se atraem']);
+  return {tipo:'numero',
+    dado:'Duas cargas pontuais de módulos $'+q1+'\\,\\mu\\text{C}$ e $'+q2+'\\,\\mu\\text{C}$ '+tipo+' com força de $'+F+'\\,\\text{mN}$. '+KD,
+    fala:'Qual é a distância entre elas, em cm?',un:'cm',resposta:rc,tol:.5,
+    porque:'Isole $r^2$ na Lei de Coulomb, com a força em newton, e tire a raiz só no fim.',
+    conta:'$$F='+F+'\\,\\text{mN}='+F+'\\cdot10^{-3}\\,\\text{N}$$'+
+      '$$r^2=\\frac{K\\,|q_1|\\,|q_2|}{F}=\\frac{'+K9+'\\cdot'+q1+'\\cdot10^{-6}\\cdot'+q2+'\\cdot10^{-6}}{'+F+'\\cdot10^{-3}}=\\frac{'+9*p+'\\cdot10^{-3}}{'+F+'\\cdot10^{-3}}='+n(r*r)+'\\,\\text{m}^2$$'+
+      '$$r=\\sqrt{'+n(r*r)+'}='+n(r)+'\\,\\text{m}='+rc+'\\,\\text{cm}$$'};
+}},
+{lic:0, gera:function(R){
+  var q1=R.de([1,2,4,5]),s1=sinal(R),q2=R.de([20,40,60,80]),r=R.de([1,2,3]);
+  var F=Math.round(9*q1*q2/(r*r));                   // µN
+  var rep=R.de([true,false]),s2=rep?s1:-s1;
+  return {tipo:'numero',
+    dado:'Uma carga $q_1='+sg(s1*q1)+'\\,\\mu\\text{C}$ está a $'+r+'\\,\\text{m}$ de uma carga desconhecida $q_2$. A força entre elas é <b>'+(rep?'repulsiva':'atrativa')+'</b> e tem módulo $'+F+'\\,\\mu\\text{N}$. '+KD,
+    fala:'Quanto vale $q_2$, em nC? Responda com sinal.',un:'nC',resposta:s2*q2,tol:.5,
+    porque:'Isole $|q_2|$ na Lei de Coulomb. '+(rep?'Repulsão pede sinais iguais':'Atração pede sinais opostos')+', então $q_2$ é '+(s2>0?'positiva':'negativa')+'.',
+    conta:'$$|q_2|=\\frac{F\\,r^2}{K\\,|q_1|}=\\frac{'+F+'\\cdot10^{-6}\\cdot'+r+'^2}{'+K9+'\\cdot'+q1+'\\cdot10^{-6}}=\\frac{'+F*r*r+'\\cdot10^{-6}}{'+9*q1+'\\cdot10^{3}}$$'+
+      '$$|q_2|='+q2+'\\cdot10^{-9}\\,\\text{C}='+q2+'\\,\\text{nC}\\quad\\Rightarrow\\quad q_2='+sg(s2*q2)+'\\,\\text{nC}$$'};
+}},
+{lic:0, gera:function(R){
+  var f=R.de([2,3,4]),aum=R.de([true,false]),mc=R.de([1,2,3]),a=R.de([2,3,5]);
+  var F0=aum?a*f*f:a,F1=aum?a*mc:a*f*f*mc;
+  var tipo=R.de(['se repelem','se atraem']);
+  var mud='A distância entre elas é '+(aum?'multiplicada':'dividida')+' por $'+f+'$'+(mc>1?' e uma das cargas é multiplicada por $'+mc+'$':'')+'.';
+  return {tipo:'numero',
+    dado:'Duas cargas pontuais '+tipo+' com força de módulo $'+F0+'\\,\\text{N}$. '+mud,
+    fala:'Qual é o novo módulo da força, em N?',un:'N',resposta:F1,tol:.05,
+    porque:'A força é proporcional ao produto das cargas e ao inverso do quadrado da distância.',
+    conta:'$$F\\propto\\frac{|q_1|\\,|q_2|}{r^2}$$'+
+      '$$F\'=F\\cdot\\frac{'+mc+'}{'+(aum?f+'^2':'(1/'+f+')^2')+'}='+F0+'\\cdot'+(aum?'\\frac{'+mc+'}{'+f*f+'}':mc*f*f)+'='+F1+'\\,\\text{N}$$'};
+}},
+{lic:0, gera:function(R){
+  var qB=sinal(R)*R.de([4,8]),qA=sinal(R)*R.de([1,2,3,5]),qC=sinal(R)*R.de([1,2,3,5]),d1=R.de([1,2,3]),d2=R.de([1,2,3]);
+  var fa=9*qA*qB/(d1*d1),fc=-9*qC*qB/(d2*d2);
+  if(fa+fc===0){qC=-qC;fc=-fc}
+  var tot=fa+fc;
+  function lado(v){return v>0?'+x':'-x'}
+  return {tipo:'numero',
+    dado:'Três cargas fixas sobre o eixo $x$: $q_A='+sg(qA)+'\\,\\mu\\text{C}$ em $x=0$, $q_B='+sg(qB)+'\\,\\mu\\text{C}$ em $x='+d1+'\\,\\text{m}$ e $q_C='+sg(qC)+'\\,\\mu\\text{C}$ em $x='+(d1+d2)+'\\,\\text{m}$. '+KD,
+    fala:'Qual é a componente $F_x$ da força resultante sobre $q_B$, em mN? Responda com sinal.',un:'mN',resposta:tot,tol:.1,
+    porque:'Superposição: calcule a força de cada carga sobre $q_B$ pela Lei de Coulomb, decida o sentido por atração ou repulsão e some com sinal.',
+    conta:'$$F_{A}=\\frac{'+K9+'\\cdot'+Math.abs(qA)+'\\cdot10^{-6}\\cdot'+Math.abs(qB)+'\\cdot10^{-6}}{'+d1+'^2}='+n(Math.abs(fa))+'\\cdot10^{-3}\\,\\text{N}\\quad(\\text{'+(qA*qB>0?'repulsão':'atração')+'},\\ \\text{sentido }'+lado(fa)+')$$'+
+      '$$F_{C}=\\frac{'+K9+'\\cdot'+Math.abs(qC)+'\\cdot10^{-6}\\cdot'+Math.abs(qB)+'\\cdot10^{-6}}{'+d2+'^2}='+n(Math.abs(fc))+'\\cdot10^{-3}\\,\\text{N}\\quad(\\text{'+(qC*qB>0?'repulsão':'atração')+'},\\ \\text{sentido }'+lado(fc)+')$$'+
+      '$$F_x='+sg(fa)+sg(fc)+'='+n(tot)+'\\,\\text{mN}$$'};
+}},
+{lic:0, gera:function(R){
+  var N=R.de([1,2,3,5,6]),s=sinal(R),q=ar(1.6*N);
+  var pal=s<0?'em excesso':'em falta',cont=s<0?'em falta':'em excesso';
+  var o=R.alt('$'+N+'\\cdot10^{10}$ elétrons '+pal,['$'+N+'\\cdot10^{10}$ elétrons '+cont,'$'+N+'\\cdot10^{13}$ elétrons '+pal,'$'+N+'\\cdot10^{19}$ elétrons '+pal]);
+  return {tipo:'escolha',
+    dado:'Um corpo isolado tem carga $q='+sg(s*q)+'\\,\\text{nC}$. Carga elementar: $e=1{,}6\\cdot10^{-19}\\,\\text{C}$.',
+    fala:'Quantos elétrons esse corpo tem em falta ou em excesso?',opcoes:o.opcoes,certa:o.certa,
+    porque:'Divida o módulo da carga, em coulomb, pela carga elementar. Carga '+(s<0?'negativa é excesso':'positiva é falta')+' de elétrons.',
+    conta:'$$|q|='+n(q)+'\\,\\text{nC}='+n(q)+'\\cdot10^{-9}\\,\\text{C}$$'+
+      '$$n=\\frac{|q|}{e}=\\frac{'+n(q)+'\\cdot10^{-9}}{1{,}6\\cdot10^{-19}}='+N+'\\cdot10^{10}$$'};
+}},
+
+/* ───────── Lição 1 · Campo elétrico e superposição ───────── */
+{lic:1, gera:function(R){
+  var Q=R.de([2,3,4,5,6,8]),s=sinal(R);
+  if(R.de([0,1])){
+    var rc=R.de([10,20,30,50]),r=rc/100,E=Math.round(9*Q/(r*r));
+    return {tipo:'numero',
+      dado:'Uma carga pontual $Q='+sg(s*Q)+'\\,\\text{nC}$ está fixa. O ponto $P$ fica a $'+rc+'\\,\\text{cm}$ dela. '+KD,
+      fala:'Qual é o módulo do campo elétrico em $P$, em N/C?',un:'N/C',resposta:E,tol:.5,
+      porque:'Campo de carga pontual: $K|Q|$ dividido pelo quadrado da distância em metro.',
+      conta:'$$r='+rc+'\\,\\text{cm}='+n(r)+'\\,\\text{m}$$'+
+        '$$E=\\frac{K\\,|Q|}{r^2}=\\frac{'+K9+'\\cdot'+Q+'\\cdot10^{-9}}{('+n(r)+')^2}=\\frac{'+9*Q+'}{'+n(r*r)+'}='+E+'\\,\\text{N/C}$$'};
+  }
+  var rc2=R.de([20,30,60]),r2=rc2/100,E2=Math.round(9*Q/(r2*r2));
+  return {tipo:'numero',
+    dado:'O campo elétrico de uma carga pontual tem módulo $'+E2+'\\,\\text{N/C}$ a $'+rc2+'\\,\\text{cm}$ dela. '+KD,
+    fala:'Qual é o módulo dessa carga, em nC?',un:'nC',resposta:Q,tol:.05,
+    porque:'Isole $|Q|$ em $E=K|Q|/r^2$, com a distância em metro.',
+    conta:'$$r='+rc2+'\\,\\text{cm}='+n(r2)+'\\,\\text{m}$$'+
+      '$$|Q|=\\frac{E\\,r^2}{K}=\\frac{'+E2+'\\cdot('+n(r2)+')^2}{'+K9+'}=\\frac{'+9*Q+'}{'+K9+'}='+Q+'\\cdot10^{-9}\\,\\text{C}='+Q+'\\,\\text{nC}$$'};
+}},
+{lic:1, gera:function(R){
+  var entre=R.de([true,false]),d1,d2;
+  if(entre){d1=R.de([1,2,3]);d2=R.de([1,2,3])}else{var pr=R.de([[2,1],[3,1],[3,2]]);d1=pr[0];d2=pr[1]}
+  var m1=R.de([1,2,3]),m2=R.de([1,2,3]),Q1=sinal(R)*m1*MULT[d1],Q2=sinal(R)*m2*MULT[d2];
+  var e1=9*Q1/(d1*d1),e2=(entre?-1:1)*9*Q2/(d2*d2);
+  if(e1+e2===0){Q2=-Q2;e2=-e2}
+  var x2=entre?d1+d2:d1-d2,tot=e1+e2;
+  function lado(v){return v>0?'+x':'-x'}
+  return {tipo:'numero',
+    dado:'Duas cargas fixas sobre o eixo $x$: $Q_1='+sg(Q1)+'\\,\\text{nC}$ em $x=0$ e $Q_2='+sg(Q2)+'\\,\\text{nC}$ em $x='+x2+'\\,\\text{m}$. O ponto $P$ fica em $x='+d1+'\\,\\text{m}$. '+KD,
+    fala:'Qual é a componente $E_x$ do campo total em $P$, em N/C? Responda com sinal.',un:'N/C',resposta:tot,tol:.1,
+    porque:'Superposição: o campo de cada carga sai da positiva e vai para a negativa. Na mesma reta, some com sinal.',
+    conta:'$$E_1=\\frac{'+K9+'\\cdot'+Math.abs(Q1)+'\\cdot10^{-9}}{'+d1+'^2}='+n(Math.abs(e1))+'\\,\\text{N/C}\\quad(\\text{sentido }'+lado(e1)+')$$'+
+      '$$E_2=\\frac{'+K9+'\\cdot'+Math.abs(Q2)+'\\cdot10^{-9}}{'+d2+'^2}='+n(Math.abs(e2))+'\\,\\text{N/C}\\quad(\\text{sentido }'+lado(e2)+')$$'+
+      '$$E_x='+sg(e1)+sg(e2)+'='+n(tot)+'\\,\\text{N/C}$$'};
+}},
+{lic:1, gera:function(R){
+  var t=R.de([[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,12,13],[12,5,13]]),a=R.de([1,2,3]),b=R.de([1,2,3]);
+  var Q1=sinal(R)*t[0]*MULT[a],Q2=sinal(R)*t[1]*MULT[b],xa=sinal(R)*a,yb=sinal(R)*b,e1=9*t[0],e2=9*t[1],E=9*t[2];
+  return {tipo:'numero',
+    dado:'Carga $Q_1='+sg(Q1)+'\\,\\text{nC}$ no ponto $('+xa+'\\,;\\,0)$ e carga $Q_2='+sg(Q2)+'\\,\\text{nC}$ no ponto $(0\\,;\\,'+yb+')$, coordenadas em metro. O ponto $P$ é a origem. '+KD,
+    fala:'Qual é o módulo do campo elétrico total em $P$, em N/C?',un:'N/C',resposta:E,tol:.5,
+    porque:'$\\vec E_1$ fica sobre o eixo $x$ e $\\vec E_2$ sobre o eixo $y$. São perpendiculares: o módulo da soma sai por Pitágoras, não pela soma dos módulos.',
+    conta:'$$E_1=\\frac{'+K9+'\\cdot'+Math.abs(Q1)+'\\cdot10^{-9}}{'+a+'^2}='+e1+'\\,\\text{N/C}\\qquad E_2=\\frac{'+K9+'\\cdot'+Math.abs(Q2)+'\\cdot10^{-9}}{'+b+'^2}='+e2+'\\,\\text{N/C}$$'+
+      '$$|\\vec E|=\\sqrt{E_1^2+E_2^2}=\\sqrt{'+e1+'^2+'+e2+'^2}=\\sqrt{'+E*E+'}='+E+'\\,\\text{N/C}$$'};
+}},
+{lic:1, gera:function(R){
+  var a=R.de([1,2,3]),b=R.de([1,2,3]),t1=R.int(1,5),t2=R.int(1,5);
+  var Q1=sinal(R)*t1*MULT[a],Q2=sinal(R)*t2*MULT[b],xa=sinal(R)*a,yb=sinal(R)*b;
+  var ex=-(Q1>0?1:-1)*(xa>0?1:-1)*9*t1,ey=-(Q2>0?1:-1)*(yb>0?1:-1)*9*t2;
+  function op(x,y){return '$'+vec(x,y)+'\\,\\text{N/C}$'}
+  var o=R.alt(op(ex,ey),[op(-ex,-ey),op(-ex,ey),op(ex,-ey)]);
+  return {tipo:'escolha',
+    dado:'Carga $Q_1='+sg(Q1)+'\\,\\text{nC}$ no ponto $('+xa+'\\,;\\,0)$ e carga $Q_2='+sg(Q2)+'\\,\\text{nC}$ no ponto $(0\\,;\\,'+yb+')$, coordenadas em metro. O ponto $P$ é a origem. '+KD,
+    fala:'Qual é o vetor campo elétrico total em $P$?',opcoes:o.opcoes,certa:o.certa,
+    porque:'O campo de carga positiva aponta para longe dela e o de carga negativa aponta para ela. $Q_1$ só dá componente $x$ e $Q_2$ só dá componente $y$.',
+    conta:'$$E_1=\\frac{'+K9+'\\cdot'+Math.abs(Q1)+'\\cdot10^{-9}}{'+a+'^2}='+9*t1+'\\,\\text{N/C}\\quad(\\text{sentido }'+(ex>0?'+x':'-x')+',\\ '+(Q1>0?'\\text{afasta de }Q_1':'\\text{vai para }Q_1')+')$$'+
+      '$$E_2=\\frac{'+K9+'\\cdot'+Math.abs(Q2)+'\\cdot10^{-9}}{'+b+'^2}='+9*t2+'\\,\\text{N/C}\\quad(\\text{sentido }'+(ey>0?'+y':'-y')+',\\ '+(Q2>0?'\\text{afasta de }Q_2':'\\text{vai para }Q_2')+')$$'+
+      '$$\\vec E=\\vec E_1+\\vec E_2='+vec(ex,ey)+'\\,\\text{N/C}$$'};
+}},
+{lic:1, gera:function(R){
+  var E=R.de([200,400,500,1500,2500]),se=sinal(R),q=sinal(R)*R.de([2,3,4,6]),F=ar(q*se*E/1000);
+  return {tipo:'numero',
+    dado:'Num ponto $P$ o campo elétrico tem módulo $'+E+'\\,\\text{N/C}$ e aponta no sentido $'+(se>0?'+x':'-x')+'$. Coloca-se em $P$ uma carga de teste $q='+sg(q)+'\\,\\mu\\text{C}$.',
+    fala:'Qual é a componente $F_x$ da força sobre a carga, em mN? Responda com sinal.',un:'mN',resposta:F,tol:.02,
+    porque:'$\\vec F=q\\,\\vec E$. Carga '+(q>0?'positiva sente força no sentido do campo':'negativa sente força contra o campo')+'.',
+    conta:'$$E_x='+sg(se*E)+'\\,\\text{N/C}\\qquad q='+n(q)+'\\cdot10^{-6}\\,\\text{C}$$'+
+      '$$F_x=q\\,E_x='+pa(q)+'\\cdot10^{-6}\\cdot'+pa(se*E)+'='+n(q*se*E)+'\\cdot10^{-6}\\,\\text{N}='+n(F)+'\\,\\text{mN}$$'};
+}},
+{lic:1, gera:function(R){
+  var k=R.de([2,3]),mesmo=R.de([true,false]),x0=R.de([0,10,20]),q=R.de([2,3,5]),s=sinal(R),L,d,x;
+  if(mesmo){L=(k+1)*R.de([10,20,30]);d=L/(k+1);x=x0+d}
+  else{L=(k-1)*R.de([10,20,30]);d=L/(k-1);x=x0-d}
+  if(x===0){x0+=10;x+=10}
+  var Q1=s*q,Q2=(mesmo?1:-1)*s*q*k*k;
+  return {tipo:'numero',
+    dado:'Duas cargas fixas sobre o eixo $x$: $Q_1='+sg(Q1)+'\\,\\text{nC}$ em $x='+x0+'\\,\\text{cm}$ e $Q_2='+sg(Q2)+'\\,\\text{nC}$ em $x='+(x0+L)+'\\,\\text{cm}$.',
+    fala:'Em que posição $x$ do eixo o campo elétrico total é zero, em cm? Responda com sinal.',un:'cm',resposta:x,tol:.5,
+    porque:mesmo?'Cargas de mesmo sinal: os campos só são opostos entre elas. O ponto fica mais perto da carga menor, a uma distância $d$ de $Q_1$ e $'+L+'-d$ de $Q_2$.'
+      :'Cargas de sinais opostos: entre elas os campos se somam. O zero fica fora, do lado da carga menor, a uma distância $d$ de $Q_1$ e $d+'+L+'$ de $Q_2$.',
+    conta:'$$\\frac{K\\,|Q_1|}{d^2}=\\frac{K\\,|Q_2|}{('+(mesmo?L+'-d':'d+'+L)+')^2}\\quad\\Rightarrow\\quad('+(mesmo?L+'-d':'d+'+L)+')^2=\\frac{'+q*k*k+'}{'+q+'}\\,d^2='+k*k+'\\,d^2$$'+
+      '$$'+(mesmo?L+'-d':'d+'+L)+'='+k+'\\,d\\quad\\Rightarrow\\quad d=\\frac{'+L+'}{'+(mesmo?k+1:k-1)+'}='+d+'\\,\\text{cm}$$'+
+      '$$x='+x0+(mesmo?'+':'-')+d+'='+n(x)+'\\,\\text{cm}$$'};
+}},
+
+/* ───────── Lição 2 · Potencial elétrico e gradiente ───────── */
+{lic:2, gera:function(R){
+  var c=R.de(CR),Q=sinal(R)*R.de([2,3,4,5,6,8]),V=c[1]*Q;
+  return {tipo:'numero',
+    dado:'Uma carga pontual $Q='+sg(Q)+'\\,\\text{nC}$ está fixa. O ponto $P$ fica a $'+c[0]+'\\,\\text{cm}$ dela. Adote $V=0$ no infinito. '+KD,
+    fala:'Qual é o potencial elétrico em $P$, em V? Responda com sinal.',un:'V',resposta:V,tol:.5,
+    porque:'Potencial de carga pontual: $KQ/r$, com o sinal da carga e sem elevar a distância ao quadrado.',
+    conta:'$$r='+c[0]+'\\,\\text{cm}='+m(c[0])+'\\,\\text{m}$$'+
+      '$$V=\\frac{K\\,Q}{r}=\\frac{'+K9+'\\cdot'+pa(Q)+'\\cdot10^{-9}}{'+m(c[0])+'}=\\frac{'+9*Q+'}{'+m(c[0])+'}='+V+'\\,\\text{V}$$'};
+}},
+{lic:2, gera:function(R){
+  var d1=R.de([2,3]),d2=R.de([1,2,3]),s=sinal(R),Q1=s*R.de([2,4,6,8]),Q2=-s*R.de([2,4,6,8]);
+  var V=ar(9*Q1/d1+9*Q2/d2);
+  function op(v){return '$'+n(v,2)+'\\,\\text{V}$'}
+  var o=R.alt(op(V),[op(9*Math.abs(Q1)/d1+9*Math.abs(Q2)/d2),op(9*Q1/(d1*d1)+9*Q2/(d2*d2)),op(-V),op(9*(Q1+Q2)/(d1+d2)),op(9*(Math.abs(Q1)+Math.abs(Q2))/(d1+d2)),op(V+9),op(V-9)]);
+  return {tipo:'escolha',
+    dado:'Duas cargas fixas sobre o eixo $x$: $Q_1='+sg(Q1)+'\\,\\text{nC}$ em $x=0$ e $Q_2='+sg(Q2)+'\\,\\text{nC}$ em $x='+(d1+d2)+'\\,\\text{m}$. O ponto $P$ fica em $x='+d1+'\\,\\text{m}$. Adote $V=0$ no infinito. '+KD,
+    fala:'Qual é o potencial elétrico em $P$?',opcoes:o.opcoes,certa:o.certa,
+    porque:'Potencial é escalar: soma algébrica de $KQ/r$, cada carga com o seu sinal. Sem módulos, sem componentes e sem $r^2$.',
+    conta:'$$V_1=\\frac{'+K9+'\\cdot'+pa(Q1)+'\\cdot10^{-9}}{'+d1+'}='+n(9*Q1/d1)+'\\,\\text{V}\\qquad V_2=\\frac{'+K9+'\\cdot'+pa(Q2)+'\\cdot10^{-9}}{'+d2+'}='+n(9*Q2/d2)+'\\,\\text{V}$$'+
+      '$$V=V_1+V_2='+n(9*Q1/d1)+sg(9*Q2/d2)+'='+n(V)+'\\,\\text{V}$$'};
+}},
+{lic:2, gera:function(R){
+  var g=R.de([[6,8,5,180],[12,16,10,90],[30,40,25,36]]),q=[],i,S=0;
+  for(i=0;i<4;i++){q.push(sinal(R)*R.de([2,3,4,5,6,8,10,12]));S+=q[i]}
+  if(S===0){S-=2*q[3];q[3]=-q[3]}
+  var V=g[3]*S;
+  return {tipo:'numero',
+    dado:'Quatro cargas ocupam os vértices de um retângulo de lados $'+g[0]+'\\,\\text{cm}$ e $'+g[1]+'\\,\\text{cm}$: $q_1='+sg(q[0])+'\\,\\text{nC}$, $q_2='+sg(q[1])+'\\,\\text{nC}$, $q_3='+sg(q[2])+'\\,\\text{nC}$ e $q_4='+sg(q[3])+'\\,\\text{nC}$. Adote $V=0$ no infinito. '+KD,
+    fala:'Qual é o potencial elétrico no centro do retângulo, em V? Responda com sinal.',un:'V',resposta:V,tol:1,
+    porque:'O centro fica a meia diagonal de cada vértice. Como potencial é escalar, basta somar as cargas com sinal e usar $V=K\\,q_{total}/r$.',
+    conta:'$$r=\\frac{\\sqrt{'+g[0]+'^2+'+g[1]+'^2}}{2}=\\frac{'+2*g[2]+'}{2}='+g[2]+'\\,\\text{cm}='+m(g[2])+'\\,\\text{m}$$'+
+      '$$q_{total}='+n(q[0])+sg(q[1])+sg(q[2])+sg(q[3])+'='+n(S)+'\\,\\text{nC}$$'+
+      '$$V=\\frac{K\\,q_{total}}{r}=\\frac{'+K9+'\\cdot'+pa(S)+'\\cdot10^{-9}}{'+m(g[2])+'}=\\frac{'+9*S+'}{'+m(g[2])+'}='+V+'\\,\\text{V}$$'};
+}},
+{lic:2, gera:function(R){
+  var a,b,c,x,y,gx,gy,t=0;
+  do{a=R.de([1,2,3]);b=R.de([1,2,3]);c=sinal(R)*R.int(1,5);x=sinal(R)*R.de([1,2]);y=R.de([1,2,3]);
+    gx=2*a*x*y+c;gy=a*x*x-2*b*y;t++}while((gx===0||gy===0)&&t<30);
+  if(gx===0||gy===0){a=2;b=1;c=3;x=1;y=2;gx=11;gy=-2}
+  function op(u,v){return '$'+vec(u,v)+'\\,\\text{V/m}$'}
+  var o=R.alt(op(-gx,-gy),[op(gx,gy),op(-gy,-gx),op(-gx,gy),op(gx,-gy)]);
+  return {tipo:'escolha',
+    dado:'Numa região, o potencial elétrico é $V(x,y)='+poli([[a,'x^2y'],[-b,'y^2'],[c,'x']])+'$, com $V$ em volt e $x$, $y$ em metro.',
+    fala:'Qual é o campo elétrico no ponto $('+x+'\\,;\\,'+y+')$?',opcoes:o.opcoes,certa:o.certa,
+    porque:'$\\vec E=-\\nabla V$: derive em $x$ e em $y$, troque o sinal das duas componentes e só então ponha os números.',
+    conta:'$$\\frac{\\partial V}{\\partial x}='+poli([[2*a,'xy'],[c,'']])+'\\qquad\\frac{\\partial V}{\\partial y}='+poli([[a,'x^2'],[-2*b,'y']])+'$$'+
+      '$$\\vec E=-\\nabla V=\\big('+poli([[-2*a,'xy'],[-c,'']])+'\\,;\\,'+poli([[-a,'x^2'],[2*b,'y']])+'\\big)$$'+
+      '$$\\vec E('+x+'\\,;\\,'+y+')=\\big(-('+poli([[2*a,'\\cdot'+pa(x)+'\\cdot'+y]])+sg(c)+')\\,;\\,-('+a+'\\cdot'+pa(x)+'^2-'+2*b+'\\cdot'+y+')\\big)='+vec(-gx,-gy)+'\\,\\text{V/m}$$'};
+}},
+{lic:2, gera:function(R){
+  var a,b,c,x,y,z,k,E,t=0;
+  do{a=R.de([2,3,4,5]);b=R.de([1,2,3]);c=R.int(1,9);x=sinal(R)*R.de([1,2,3]);y=sinal(R)*R.de([1,2,3]);z=sinal(R)*R.de([1,2,3]);k=R.de([0,1,2]);
+    E=k===0?-2*a*x*y:(k===1?-(a*x*x-b*z*z):2*b*y*z-c);t++}while(E===0&&t<30);
+  var nome=['x','y','z'][k];
+  var der=k===0?poli([[2*a,'xy']]):(k===1?poli([[a,'x^2'],[-b,'z^2']]):poli([[-2*b,'yz'],[c,'']]));
+  var sub=k===0?2*a+'\\cdot'+pa(x)+'\\cdot'+pa(y):(k===1?a+'\\cdot'+pa(x)+'^2-'+(b===1?'':b+'\\cdot')+pa(z)+'^2':'-'+2*b+'\\cdot'+pa(y)+'\\cdot'+pa(z)+'+'+c);
+  return {tipo:'numero',
+    dado:'Numa região, o potencial elétrico é $V(x,y,z)='+poli([[a,'x^2y'],[-b,'yz^2'],[c,'z']])+'$, com $V$ em volt e as coordenadas em metro.',
+    fala:'Quanto vale a componente $E_'+nome+'$ do campo elétrico no ponto $('+x+'\\,;\\,'+y+'\\,;\\,'+z+')$, em V/m? Responda com sinal.',un:'V/m',resposta:E,tol:.05,
+    porque:'$E_'+nome+'=-\\partial V/\\partial '+nome+'$: derive só em $'+nome+'$, com as outras variáveis paradas, e troque o sinal.',
+    conta:'$$\\frac{\\partial V}{\\partial '+nome+'}='+der+'$$'+
+      '$$E_'+nome+'=-\\frac{\\partial V}{\\partial '+nome+'}=-\\big('+sub+'\\big)=-('+n(-E)+')='+n(E)+'\\,\\text{V/m}$$'};
+}},
+{lic:2, gera:function(R){
+  var x1=R.de([0,2,5,10]),dx=R.de([2,4,5,10,20]),E=sinal(R)*R.de([100,200,500,1000,2000]),V1=R.de([20,50,80,100,150]);
+  var dV=ar(-E*dx/100),V2=ar(V1+dV),x2=x1+dx;
+  return {tipo:'numero',
+    dado:'Numa região o campo elétrico é uniforme e paralelo ao eixo $x$. O potencial vale $'+n(V1)+'\\,\\text{V}$ em $x='+x1+'\\,\\text{cm}$ e $'+n(V2)+'\\,\\text{V}$ em $x='+x2+'\\,\\text{cm}$.',
+    fala:'Qual é a componente $E_x$ do campo, em V/m? Responda com sinal.',un:'V/m',resposta:E,tol:.5,
+    porque:'Em campo uniforme, $E_x=-\\Delta V/\\Delta x$ com a distância em metro. O campo aponta para o lado em que o potencial cai.',
+    conta:'$$\\Delta V='+n(V2)+'-'+pa(V1)+'='+n(dV)+'\\,\\text{V}\\qquad\\Delta x='+x2+'-'+x1+'='+dx+'\\,\\text{cm}='+dx+'\\cdot10^{-2}\\,\\text{m}$$'+
+      '$$E_x=-\\frac{\\Delta V}{\\Delta x}=-\\frac{'+n(dV)+'}{'+dx+'\\cdot10^{-2}}='+n(E)+'\\,\\text{V/m}$$'};
+}},
+
+/* ───────── Lição 3 · Energia potencial e trabalho ───────── */
+{lic:3, gera:function(R){
+  var q=sinal(R)*R.de([2,3,4,5,6]),Vs=R.emb([-40,-20,10,20,30,50,60,80,100,120]),VA=Vs[0],VB=Vs[1],W=q*(VA-VB);
+  return {tipo:'numero',
+    dado:'Uma carga $q='+sg(q)+'\\,\\mu\\text{C}$ é levada do ponto $A$, onde $V_A='+n(VA)+'\\,\\text{V}$, até o ponto $B$, onde $V_B='+n(VB)+'\\,\\text{V}$.',
+    fala:'Qual é o trabalho da força elétrica nesse deslocamento, em µJ? Responda com sinal.',un:'µJ',resposta:W,tol:.5,
+    porque:'Trabalho da força elétrica de $A$ até $B$: carga, com sinal, vezes potencial inicial menos potencial final. A energia potencial varia $\\Delta U=-W$.',
+    conta:'$$W=q\\,(V_A-V_B)='+pa(q)+'\\cdot10^{-6}\\cdot\\big('+n(VA)+'-'+pa(VB)+'\\big)='+pa(q)+'\\cdot10^{-6}\\cdot'+pa(VA-VB)+'$$'+
+      '$$W='+n(W)+'\\cdot10^{-6}\\,\\text{J}='+n(W)+'\\,\\mu\\text{J}$$'};
+}},
+{lic:3, gera:function(R){
+  var c=R.de(CR),q1=sinal(R)*R.int(1,5),q2=sinal(R)*R.int(2,5),U=c[1]*q1*q2;
+  return {tipo:'numero',
+    dado:'Duas cargas pontuais, $q_1='+sg(q1)+'\\,\\mu\\text{C}$ e $q_2='+sg(q2)+'\\,\\mu\\text{C}$, estão separadas por $'+c[0]+'\\,\\text{cm}$. Adote energia zero no infinito. '+KD,
+    fala:'Qual é a energia potencial elétrica do par, em mJ? Responda com sinal.',un:'mJ',resposta:U,tol:.5,
+    porque:'Energia do par: $Kq_1q_2/r$, com os sinais das cargas e sem o quadrado na distância. '+(U>0?'Positiva porque as cargas se repelem.':'Negativa porque as cargas se atraem.'),
+    conta:'$$r='+c[0]+'\\,\\text{cm}='+m(c[0])+'\\,\\text{m}$$'+
+      '$$U=\\frac{K\\,q_1\\,q_2}{r}=\\frac{'+K9+'\\cdot'+pa(q1)+'\\cdot10^{-6}\\cdot'+pa(q2)+'\\cdot10^{-6}}{'+m(c[0])+'}=\\frac{'+9*q1*q2+'\\cdot10^{-3}}{'+m(c[0])+'}$$'+
+      '$$U='+n(U)+'\\cdot10^{-3}\\,\\text{J}='+n(U)+'\\,\\text{mJ}$$'};
+}},
+{lic:3, gera:function(R){
+  var cs=R.emb(CR),cA=cs[0],cB=cs[1],Q=sinal(R)*R.de([2,4,5]),q=sinal(R)*R.de([1,2,3]);
+  var VA=cA[1]*Q,VB=cB[1]*Q,W=q*(VA-VB);
+  return {tipo:'numero',
+    dado:'Uma carga $Q='+sg(Q)+'\\,\\text{nC}$ está fixa. Uma carga de teste $q='+sg(q)+'\\,\\text{nC}$ vai do ponto $A$, a $'+cA[0]+'\\,\\text{cm}$ de $Q$, até o ponto $B$, a $'+cB[0]+'\\,\\text{cm}$ de $Q$. '+KD,
+    fala:'Qual é o trabalho da força elétrica sobre $q$ nesse trajeto, em nJ? Responda com sinal.',un:'nJ',resposta:W,tol:.5,
+    porque:'Calcule o potencial de $Q$ nos dois pontos e use $W=q\\,(V_A-V_B)$. O caminho entre $A$ e $B$ não importa.',
+    conta:'$$V_A=\\frac{K\\,Q}{r_A}=\\frac{'+K9+'\\cdot'+pa(Q)+'\\cdot10^{-9}}{'+m(cA[0])+'}='+n(VA)+'\\,\\text{V}\\qquad V_B=\\frac{'+K9+'\\cdot'+pa(Q)+'\\cdot10^{-9}}{'+m(cB[0])+'}='+n(VB)+'\\,\\text{V}$$'+
+      '$$W=q\\,(V_A-V_B)='+pa(q)+'\\cdot10^{-9}\\cdot\\big('+n(VA)+'-'+pa(VB)+'\\big)='+n(W)+'\\cdot10^{-9}\\,\\text{J}='+n(W)+'\\,\\text{nJ}$$'};
+}},
+{lic:3, gera:function(R){
+  var c=R.de([[1,.9],[2,.45],[3,.3],[5,.18],[6,.15],[9,.1]]),s=sinal(R),q1=R.de([2,4,5,10]),q2=R.de([10,20,40,50]),Ki=ar(c[1]*q1*q2);
+  return {tipo:'numero',
+    dado:'Uma partícula com carga $q_1='+sg(s*q1)+'\\,\\text{nC}$ é lançada de muito longe na direção de uma carga fixa $q_2='+sg(s*q2)+'\\,\\text{nC}$. Ela para por um instante a $'+c[0]+'\\,\\text{cm}$ da carga fixa. Só a força elétrica atua. '+KD,
+    fala:'Qual era a energia cinética inicial da partícula, em µJ?',un:'µJ',resposta:Ki,tol:.05,
+    porque:'Conservação de energia: longe a energia potencial é zero, e no ponto de parada toda a energia cinética inicial virou $U=Kq_1q_2/r$.',
+    conta:'$$K_i+\\underbrace{U_i}_{0}=\\underbrace{K_f}_{0}+U_f\\quad\\Rightarrow\\quad K_i=\\frac{K\\,q_1\\,q_2}{r}\\qquad r='+c[0]+'\\,\\text{cm}='+m(c[0])+'\\,\\text{m}$$'+
+      '$$K_i=\\frac{'+K9+'\\cdot'+q1+'\\cdot10^{-9}\\cdot'+q2+'\\cdot10^{-9}}{'+m(c[0])+'}=\\frac{'+9*q1*q2+'\\cdot10^{-9}}{'+m(c[0])+'}='+n(Ki*1000)+'\\cdot10^{-9}\\,\\text{J}='+n(Ki)+'\\,\\mu\\text{J}$$'};
+}},
+{lic:3, gera:function(R){
+  var q=sinal(R)*R.de([1,2,3,5]),Vs=R.emb([10,20,30,40,60,80,90]),VA=Vs[0],VB=Vs[1],W=q*(VA-VB);
+  var T=['Positivo, e a energia potencial da carga diminui','Negativo, e a energia potencial da carga aumenta','Positivo, e a energia potencial da carga aumenta','Negativo, e a energia potencial da carga diminui'];
+  var certa=W>0?T[0]:T[1];
+  var o=R.alt(certa,T.filter(function(x){return x!==certa}));
+  return {tipo:'escolha',
+    dado:'Uma carga $q='+sg(q)+'\\,\\text{nC}$ vai do ponto $A$, onde $V_A='+VA+'\\,\\text{V}$, até o ponto $B$, onde $V_B='+VB+'\\,\\text{V}$.',
+    fala:'Qual é o sinal do trabalho da força elétrica, e o que acontece com a energia potencial?',opcoes:o.opcoes,certa:o.certa,
+    porque:'$W=q\\,(V_A-V_B)$ e $\\Delta U=-W$. Carga '+(q>0?'positiva':'negativa')+' indo para potencial '+(VB>VA?'maior':'menor')+': a força elétrica '+(W>0?'ajuda o movimento':'se opõe ao movimento')+'.',
+    conta:'$$W=q\\,(V_A-V_B)='+pa(q)+'\\cdot10^{-9}\\cdot('+VA+'-'+VB+')='+n(W)+'\\cdot10^{-9}\\,\\text{J}$$'+
+      '$$\\Delta U=-W='+n(-W)+'\\cdot10^{-9}\\,\\text{J}$$'};
+}},
+{lic:3, gera:function(R){
+  var E=R.de([200,500,1000,2000]),se=sinal(R),q=sinal(R)*R.de([2,4,5]),xs=R.emb([0,5,10,20,30,50]),xA=xs[0],xB=xs[1],dx=xB-xA;
+  var W=Math.round(q*se*E*dx/100);
+  return {tipo:'numero',
+    dado:'Numa região há um campo elétrico uniforme de módulo $'+E+'\\,\\text{N/C}$, no sentido $'+(se>0?'+x':'-x')+'$. Uma carga $q='+sg(q)+'\\,\\mu\\text{C}$ se desloca de $x='+xA+'\\,\\text{cm}$ até $x='+xB+'\\,\\text{cm}$.',
+    fala:'Qual é o trabalho da força elétrica nesse deslocamento, em µJ? Responda com sinal.',un:'µJ',resposta:W,tol:.5,
+    porque:'Em campo uniforme a força $q\\vec E$ é constante: o trabalho é $q\\,E_x\\,\\Delta x$, com os três sinais. É o mesmo que $q\\,(V_A-V_B)$, pois $V_A-V_B=E_x\\,\\Delta x$.',
+    conta:'$$\\Delta x='+xB+'-'+xA+'='+n(dx)+'\\,\\text{cm}='+n(dx)+'\\cdot10^{-2}\\,\\text{m}\\qquad E_x='+sg(se*E)+'\\,\\text{N/C}$$'+
+      '$$W=q\\,E_x\\,\\Delta x='+pa(q)+'\\cdot10^{-6}\\cdot'+pa(se*E)+'\\cdot'+pa(dx)+'\\cdot10^{-2}='+n(W)+'\\cdot10^{-6}\\,\\text{J}='+n(W)+'\\,\\mu\\text{J}$$'};
+}}
+]);
+})();
+
+})();
+(function(){var Banco=window.Banco;
+// Sem06 · banco de simulado
+(function(){
+// ---------- auxiliares de formatação ----------
+function mdc(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t}return a}
+function sg(n){return n<0?'('+n+')':''+n}                       // número dentro de produto
+function vec(l){return '('+l.join(',\\,')+')'}                   // (a, b) sem os cifrões
+// polinômio a partir de [[coef,'x^2'],[coef,'xy'],[coef,'']]: cuida de sinais, de zero e de coeficiente 1
+function pol(ts){var o='';ts.forEach(function(t){var c=t[0],m=Math.abs(c);if(!c)return;
+  o+=(c<0?'-':(o?'+':''))+((m===1&&t[1])?'':m)+t[1]});return o||'0'}
+// fração reduzida n/d em TeX (cmd = \\dfrac ou \\tfrac)
+function fr(n,d,cmd){var g=mdc(n,d)||1,s=(n<0)!==(d<0)?'-':'';n=Math.abs(n)/g;d=Math.abs(d)/g;
+  return d===1?s+n:s+(cmd||'\\dfrac')+'{'+n+'}{'+d+'}'}
+function versor(a,b,h){return '\\left('+fr(a,h,'\\tfrac')+',\\,'+fr(b,h,'\\tfrac')+'\\right)'}
+// A + B√3 com A e B inteiros não nulos
+function r3(A,B){var b=(Math.abs(B)===1?'':Math.abs(B))+'\\sqrt3';
+  if(B>0)return b+(A>0?'+'+A:'-'+(-A));
+  return (A>0?''+A:'-'+(-A))+'-'+b}
+function num(x){return String(Math.round(x*100)/100).replace('.','{,}')}   // decimal com vírgula para TeX, sem zeros à direita
+function divs(k){var l=[];for(var i=1;i<=3;i++)if(k%i===0)l.push(i);return l}
+
+var T5=[[3,4,5],[4,3,5],[6,8,10],[8,6,10]];                                     // módulo 5 ou 10: resultado com 1 casa
+var PT=[[3,4,5],[4,3,5],[5,12,13],[12,5,13],[8,15,17],[15,8,17]];               // ternos primitivos
+var D2=[[6,8,10],[8,6,10],[10,24,26],[24,10,26],[16,30,34],[30,16,34],[12,16,20],[16,12,20]]; // componentes pares
+var W3=[[1,2,2,3],[2,1,2,3],[2,2,1,3]];
+var W7=[[2,3,6,7],[3,6,2,7],[6,2,3,7]];
+var W9=[[1,2,2,3],[2,1,2,3],[2,3,6,7],[3,6,2,7],[6,2,3,7],[4,4,7,9],[1,4,8,9],[8,1,4,9],[2,6,9,11],[6,7,6,11]];
+
+function dir5(R){var t=R.de(T5);return [t[0]*R.de([1,-1]),t[1]*R.de([1,-1]),t[2]]}
+// f = m x^2 + n y^2 num ponto em que o gradiente é um terno pitagórico (com sinais)
+function quad(R){var t=R.de(D2),x0=R.de(divs(t[0]/2)),y0=R.de(divs(t[1]/2)),m=t[0]/2/x0,n=t[1]/2/y0;
+  x0*=R.de([1,-1]);y0*=R.de([1,-1]);
+  return {m:m,n:n,x0:x0,y0:y0,g1:2*m*x0,g2:2*n*y0,N:t[2]}}
+var REGRA='$H=f_{xx}\\,f_{yy}-(f_{xy})^2$<br>$H&lt;0$: sela.$\\quad H&gt;0$: mínimo se $f_{xx}&gt;0$, máximo se $f_{xx}&lt;0$.';
+var CLASSES=['Máximo local','Mínimo local','Ponto de sela','Teste inconclusivo'];
+function classe(R,c){return R.alt(c,CLASSES.filter(function(x){return x!==c}))}
+
+Banco([
+// =====================================================================
+// LIÇÃO 0 · Gradiente e pontos estacionários
+// =====================================================================
+{lic:0, gera:function(R){
+  var a=R.int(2,5), b=R.int(2,6), x0=R.de([1,3]), y0=R.int(1,4);
+  var gx=2*a*x0*y0+b, gy=a*x0*x0;
+  var o=R.alt('$'+vec([gx,gy])+'$',['$'+vec([gx-b,gy])+'$','$'+vec([gx,2*a*x0])+'$','$'+vec([gy,gx])+'$','$'+vec([gx,gy+b])+'$']);
+  return {tipo:'escolha',
+    dado:'$f(x,y)='+a+'x^2y+'+b+'x$, ponto $('+x0+',\\,'+y0+')$.',
+    fala:'Quanto vale $\\nabla f$ nesse ponto?', opcoes:o.opcoes, certa:o.certa,
+    porque:'Derive com letras e troque os números só no fim. O termo $'+b+'x$ só aparece na parcial em $x$.',
+    conta:'$$\\frac{\\partial f}{\\partial x}='+(2*a)+'xy+'+b+'\\qquad\\frac{\\partial f}{\\partial y}='+a+'x^2$$$$\\nabla f('+x0+','+y0+')=('+(2*a)+'\\cdot'+x0+'\\cdot'+y0+'+'+b+',\\ '+a+'\\cdot'+x0+'^2)='+vec([gx,gy])+'$$'};
+}},
+{lic:0, gera:function(R){
+  var a=R.int(2,4), b=R.int(2,5), x0=R.int(1,4), y0=R.int(1,4), z0=R.int(1,4), j=R.int(0,2);
+  var L=['x','y','z'][j];
+  var ex=[(2*a)+'xz','-'+b+'z+2y',a+'x^2-'+b+'y'][j];
+  var su=[(2*a)+'\\cdot'+x0+'\\cdot'+z0,'-'+b+'\\cdot'+z0+'+2\\cdot'+y0,a+'\\cdot'+x0+'^2-'+b+'\\cdot'+y0][j];
+  var val=[2*a*x0*z0,-b*z0+2*y0,a*x0*x0-b*y0][j];
+  return {tipo:'numero',
+    dado:'$f(x,y,z)='+a+'x^2z-'+b+'yz+y^2$, ponto $P='+vec([x0,y0,z0])+'$.',
+    fala:'Quanto vale $\\dfrac{\\partial f}{\\partial '+L+'}$ em $P$?', un:' ', resposta:val, tol:.01,
+    porque:'Derivando em $'+L+'$, as outras duas letras são números.',
+    conta:'$$\\frac{\\partial f}{\\partial '+L+'}='+ex+'$$$$\\frac{\\partial f}{\\partial '+L+'}(P)='+su+'='+val+'$$'};
+}},
+{lic:0, gera:function(R){
+  var a=R.int(1,3), b=R.int(1,3), p=R.int(1,5), q=R.int(1,5), j=R.int(0,1);
+  return {tipo:'numero',
+    dado:'$f(x,y)='+pol([[a,'x^2'],[-2*a*p,'x'],[b,'y^2'],[2*b*q,'y']])+'$',
+    fala:'Qual é a coordenada $'+['x','y'][j]+'$ do ponto estacionário?', un:' ', resposta:[p,-q][j], tol:.01,
+    porque:'Ponto estacionário é onde as duas parciais zeram ao mesmo tempo.',
+    conta:'$$\\frac{\\partial f}{\\partial x}='+(2*a)+'x-'+(2*a*p)+'=0\\ \\Rightarrow\\ x='+p+'$$$$\\frac{\\partial f}{\\partial y}='+(2*b)+'y+'+(2*b*q)+'=0\\ \\Rightarrow\\ y='+(-q)+'$$$$\\text{ponto }'+vec([p,-q])+'$$'};
+}},
+{lic:0, gera:function(R){
+  var p,q,c,d;
+  do{p=R.int(-3,3);q=R.int(-3,3);c=-(2*p+q);d=-(p+2*q)}while(p===q||c===0||d===0);
+  var o=R.alt('$'+vec([p,q])+'$',['$'+vec([q,p])+'$','$'+vec([p+1,q-2])+'$','$'+vec([p-2,q+1])+'$']);
+  return {tipo:'escolha',
+    dado:'$f(x,y)='+pol([[1,'x^2'],[1,'xy'],[1,'y^2'],[c,'x'],[d,'y']])+'$',
+    fala:'Qual é o ponto estacionário de $f$?', opcoes:o.opcoes, certa:o.certa,
+    porque:'O ponto precisa zerar as duas parciais juntas. Isole uma letra numa equação e substitua na outra.',
+    conta:'$$\\frac{\\partial f}{\\partial x}='+pol([[2,'x'],[1,'y'],[c,'']])+'=0\\qquad\\frac{\\partial f}{\\partial y}='+pol([[1,'x'],[2,'y'],[d,'']])+'=0$$$$x='+pol([[-2,'y'],[-d,'']])+'\\ \\Rightarrow\\ 2('+pol([[-2,'y'],[-d,'']])+')+y'+(c<0?'-'+(-c):'+'+c)+'=0$$$$-3y='+(2*d-c)+'\\ \\Rightarrow\\ y='+q+',\\quad x='+p+'$$'};
+}},
+{lic:0, gera:function(R){
+  var p=R.int(1,3), b=R.int(1,3), s=R.de([1,-1]), e=R.de([1,-1]);
+  var fxx=6*e*p, fyy=2*s*b, H=fxx*fyy;
+  var c=H<0?'Ponto de sela':(fxx>0?'Mínimo local':'Máximo local'), o=classe(R,c);
+  return {tipo:'escolha',
+    dado:REGRA+'<br>$f(x,y)='+pol([[1,'x^3'],[-3*p*p,'x'],[s*b,'y^2']])+'$, ponto estacionário $'+vec([e*p,0])+'$.',
+    fala:'Esse ponto estacionário é o quê?', opcoes:o.opcoes, certa:o.certa,
+    porque:H<0?'$H$ negativo: a função curva para cima num eixo e para baixo no outro.':'$H$ positivo decide entre máximo e mínimo, e o sinal de $f_{xx}$ desempata.',
+    conta:'$$f_{xx}=6x='+fxx+'\\qquad f_{yy}='+fyy+'\\qquad f_{xy}=0$$$$H='+sg(fxx)+'\\cdot'+sg(fyy)+'-0^2='+H+(H<0?'&lt;0\\ \\Rightarrow\\ \\text{sela}':'&gt;0,\\quad f_{xx}'+(fxx>0?'&gt;0\\ \\Rightarrow\\ \\text{mínimo}':'&lt;0\\ \\Rightarrow\\ \\text{máximo}'))+'$$'};
+}},
+{lic:0, gera:function(R){
+  var k=R.int(0,4), a, b, c, s=R.de([1,-1]);
+  if(k===0){a=R.int(2,4);b=R.int(2,4);c=s*R.int(1,3)}             // mínimo
+  else if(k===1){a=-R.int(2,4);b=-R.int(2,4);c=s*R.int(1,3)}      // máximo
+  else if(k===2){a=R.int(1,2);b=R.int(1,2);c=s*R.int(5,7)}        // sela que parece mínimo
+  else if(k===3){a=-R.int(1,2);b=-R.int(1,2);c=s*R.int(5,7)}      // sela que parece máximo
+  else{a=s*R.int(1,4);b=-s*R.int(1,4);c=R.de([1,-1])*R.int(1,3)}  // sela de sinais opostos
+  var fxx=2*a, fyy=2*b, H=fxx*fyy-c*c;
+  var cl=H<0?'Ponto de sela':(fxx>0?'Mínimo local':'Máximo local'), o=classe(R,cl);
+  return {tipo:'escolha',
+    dado:REGRA+'<br>$f(x,y)='+pol([[a,'x^2'],[c,'xy'],[b,'y^2']])+'$, ponto estacionário $(0,\\,0)$.',
+    fala:'Esse ponto estacionário é o quê?', opcoes:o.opcoes, certa:o.certa,
+    porque:'O termo $xy$ entra no teste por $f_{xy}$. Olhar só o sinal de $f_{xx}$ pode esconder uma sela.',
+    conta:'$$f_{xx}='+fxx+'\\qquad f_{yy}='+fyy+'\\qquad f_{xy}='+c+'$$$$H='+sg(fxx)+'\\cdot'+sg(fyy)+'-'+sg(c)+'^2='+(fxx*fyy)+'-'+(c*c)+'='+H+(H<0?'&lt;0\\ \\Rightarrow\\ \\text{sela}':'&gt;0,\\quad f_{xx}'+(fxx>0?'&gt;0\\ \\Rightarrow\\ \\text{mínimo}':'&lt;0\\ \\Rightarrow\\ \\text{máximo}'))+'$$'};
+}},
+{lic:0, gera:function(R){
+  var k=R.int(1,4), noK=R.int(0,1), x0=noK?k:0, H=noK?27*k*k:-9*k*k;
+  return {tipo:'numero',
+    dado:'$f(x,y)=x^3+y^3-'+(3*k)+'xy$, ponto estacionário $'+vec([x0,x0])+'$.<br>$H=f_{xx}\\,f_{yy}-(f_{xy})^2$',
+    fala:'Quanto vale $H$ nesse ponto?', un:' ', resposta:H, tol:.01,
+    porque:'Calcule as três derivadas segundas, troque o ponto e monte $H$. '+(noK?'Deu positivo com $f_{xx}$ positivo: mínimo local.':'Deu negativo: ponto de sela.'),
+    conta:'$$f_{xx}=6x='+(6*x0)+'\\qquad f_{yy}=6y='+(6*x0)+'\\qquad f_{xy}='+(-3*k)+'$$$$H='+(6*x0)+'\\cdot'+(6*x0)+'-('+(-3*k)+')^2='+(36*x0*x0)+'-'+(9*k*k)+'='+H+'$$'};
+}},
+
+// =====================================================================
+// LIÇÃO 1 · Derivada direcional
+// =====================================================================
+{lic:1, gera:function(R){
+  var b=R.int(2,5), x0=R.int(1,3), y0=R.int(1,3), v=dir5(R);
+  var gx=2*x0*y0, gy=x0*x0+b, D=(gx*v[0]+gy*v[1])/v[2];
+  return {tipo:'numero',
+    dado:'$f(x,y)=x^2y+'+b+'y$, ponto $('+x0+',\\,'+y0+')$, direção do vetor $\\vec v='+vec([v[0],v[1]])+'$.',
+    fala:'Quanto vale a derivada direcional de $f$ nesse ponto, nessa direção?', un:' ', resposta:D, tol:.01,
+    porque:'Gradiente escalar o versor da direção. O vetor tem módulo '+v[2]+', então precisa ser normalizado antes.',
+    conta:'$$\\nabla f=(2xy,\\ x^2+'+b+')='+vec([gx,gy])+'\\qquad\\hat u=\\frac{'+vec([v[0],v[1]])+'}{'+v[2]+'}$$$$D_{\\hat u}f=\\frac{'+gx+'\\cdot'+sg(v[0])+'+'+gy+'\\cdot'+sg(v[1])+'}{'+v[2]+'}='+num(D)+'$$'};
+}},
+{lic:1, gera:function(R){
+  var a=R.int(2,4), x0=R.int(1,3), y0=R.int(1,3), v=dir5(R), q=[x0+v[0],y0+v[1]];
+  var gx=2*x0+a*y0, gy=a*x0, D=(gx*v[0]+gy*v[1])/v[2];
+  return {tipo:'numero',
+    dado:'$f(x,y)=x^2+'+a+'xy$. Você está em $P='+vec([x0,y0])+'$ e anda em linha reta rumo a $Q='+vec(q)+'$.',
+    fala:'Quanto vale a derivada direcional de $f$ em $P$ nessa direção?', un:' ', resposta:D, tol:.01,
+    porque:'A direção é o vetor que vai de $P$ até $Q$, dividido pelo módulo dele.',
+    conta:'$$\\vec{PQ}=Q-P='+vec([v[0],v[1]])+'\\qquad\\|\\vec{PQ}\\|='+v[2]+'$$$$\\nabla f=(2x+'+a+'y,\\ '+a+'x)='+vec([gx,gy])+'$$$$D_{\\hat u}f=\\frac{'+gx+'\\cdot'+sg(v[0])+'+'+gy+'\\cdot'+sg(v[1])+'}{'+v[2]+'}='+num(D)+'$$'};
+}},
+{lic:1, gera:function(R){
+  var p,q,x0,P1;
+  do{p=R.int(2,5);q=R.int(2,5);x0=R.int(1,2);P1=p*x0}while(P1===q);
+  var y0=R.int(1,4), th=R.de([30,60,120,150]);
+  var cs={30:['\\tfrac{\\sqrt3}{2}','\\tfrac12'],60:['\\tfrac12','\\tfrac{\\sqrt3}{2}'],120:['-\\tfrac12','\\tfrac{\\sqrt3}{2}'],150:['-\\tfrac{\\sqrt3}{2}','\\tfrac12']}[th];
+  var AB={30:[q,P1],60:[P1,q],120:[-P1,q],150:[q,-P1]}[th], A=AB[0], B=AB[1];
+  var o=R.alt('$'+r3(A,B)+'$',['$'+r3(B,A)+'$','$'+r3(2*A,2*B)+'$',th>90?'$'+r3(Math.abs(A),Math.abs(B))+'$':'$'+(P1+q)+'$']);
+  return {tipo:'escolha',
+    dado:'$f(x,y)='+p+'x^2+'+(2*q)+'y$, ponto $('+x0+',\\,'+y0+')$.<br>A direção $\\hat u$ faz um ângulo de $'+th+'^\\circ$ com o eixo $x$ positivo.',
+    fala:'Quanto vale a derivada direcional de $f$ nesse ponto, na direção $\\hat u$?', opcoes:o.opcoes, certa:o.certa,
+    porque:'Com o ângulo dado, o versor já vem pronto: $\\hat u=(\\cos\\theta,\\ \\text{sen}\\,\\theta)$.',
+    conta:'$$\\hat u=(\\cos'+th+'^\\circ,\\ \\text{sen}\\,'+th+'^\\circ)=\\left('+cs[0]+',\\ '+cs[1]+'\\right)$$$$\\nabla f=('+(2*p)+'x,\\ '+(2*q)+')='+vec([2*P1,2*q])+'$$$$D_{\\hat u}f='+(2*P1)+'\\cdot\\left('+cs[0]+'\\right)+'+(2*q)+'\\cdot'+cs[1]+'='+r3(A,B)+'$$'};
+}},
+{lic:1, gera:function(R){
+  var a,b,x0,y0,z0,w,k,v,g,dot;
+  do{a=R.int(2,4);b=R.int(1,3);x0=R.int(1,3);y0=R.int(1,3);z0=R.int(1,3);
+    w=R.de(W3.concat(W7));k=R.int(0,2);v=[w[0],w[1],w[2]];v[k]=-v[k];
+    g=[a*y0,a*x0,2*b*z0];dot=g[0]*v[0]+g[1]*v[1]+g[2]*v[2]}while(dot===0);
+  var n=w[3], dot2=g[0]*w[0]+g[1]*w[1]+g[2]*w[2];
+  var o=R.alt('$'+fr(dot,n)+'$',['$'+dot+'$','$'+fr(dot,n*n)+'$','$'+fr(dot2,n)+'$']);
+  return {tipo:'escolha',
+    dado:'$f(x,y,z)='+pol([[a,'xy'],[b,'z^2']])+'$, ponto $P='+vec([x0,y0,z0])+'$, direção do vetor $\\vec v='+vec(v)+'$.',
+    fala:'Quanto vale a derivada direcional de $f$ em $P$ na direção de $\\vec v$?', opcoes:o.opcoes, certa:o.certa,
+    porque:'Em três variáveis a receita é a mesma: gradiente escalar o vetor, dividido pelo módulo do vetor.',
+    conta:'$$\\nabla f=('+a+'y,\\ '+a+'x,\\ '+(2*b)+'z)='+vec(g)+'$$$$\\|\\vec v\\|=\\sqrt{'+(v[0]*v[0])+'+'+(v[1]*v[1])+'+'+(v[2]*v[2])+'}='+n+'$$$$D_{\\hat u}f=\\frac{'+g[0]+'\\cdot'+sg(v[0])+'+'+g[1]+'\\cdot'+sg(v[1])+'+'+g[2]+'\\cdot'+sg(v[2])+'}{'+n+'}='+fr(dot,n)+'$$'};
+}},
+{lic:1, gera:function(R){
+  var T0=R.de([15,20,25]), a=R.int(2,5), x0=R.int(1,4), y0=R.int(1,4), v=dir5(R);
+  var gx=a*y0, gy=a*x0, D=(gx*v[0]+gy*v[1])/v[2];
+  return {tipo:'numero',
+    dado:'A temperatura numa chapa é $T(x,y)='+T0+'+'+a+'xy$ (em °C, com $x$ e $y$ em metros).<br>Um sensor está em $P='+vec([x0,y0])+'$ e se move na direção do vetor $\\vec v='+vec([v[0],v[1]])+'$.',
+    fala:'Qual é a taxa de variação da temperatura em $P$ nessa direção?', un:'°C/m', resposta:D, tol:.01,
+    porque:'Taxa de variação numa direção é a derivada direcional. Sem dividir pelo módulo '+v[2]+' o número sai inflado.',
+    conta:'$$\\nabla T=('+a+'y,\\ '+a+'x)='+vec([gx,gy])+'\\qquad\\|\\vec v\\|='+v[2]+'$$$$D_{\\hat u}T=\\frac{'+gx+'\\cdot'+sg(v[0])+'+'+gy+'\\cdot'+sg(v[1])+'}{'+v[2]+'}='+num(D)+'\\ ^\\circ\\text{C/m}$$'};
+}},
+{lic:1, gera:function(R){
+  var a,b,x0,y0,v,gx,gy,dot;
+  do{a=R.int(1,3);b=R.int(1,3);x0=R.int(1,3);y0=R.int(1,3);v=dir5(R);gx=-2*a*x0;gy=-2*b*y0;dot=gx*v[0]+gy*v[1]}while(dot===0);
+  var H0=R.de([200,300,400]), D=dot/v[2], f=function(x){return num(Math.abs(x))};
+  var sobe=D>0?'Sobe':'Desce', outro=D>0?'Desce':'Sobe';
+  var o=R.alt(sobe+' $'+f(D)+'$ m a cada metro andado',[outro+' $'+f(D)+'$ m a cada metro andado',sobe+' $'+f(dot)+'$ m a cada metro andado',outro+' $'+f(dot)+'$ m a cada metro andado']);
+  return {tipo:'escolha',
+    dado:'A altitude de um morro é $h(x,y)='+pol([[H0,''],[-a,'x^2'],[-b,'y^2']])+'$ (tudo em metros).<br>Uma pessoa está em $P='+vec([x0,y0])+'$ e anda na direção do vetor $\\vec v='+vec([v[0],v[1]])+'$.',
+    fala:'Nessa direção, o terreno sobe ou desce, e quanto?', opcoes:o.opcoes, certa:o.certa,
+    porque:'O sinal da derivada direcional diz se sobe ou desce. O valor só está certo com o vetor normalizado.',
+    conta:'$$\\nabla h=('+(-2*a)+'x,\\ '+(-2*b)+'y)='+vec([gx,gy])+'\\qquad\\|\\vec v\\|='+v[2]+'$$$$D_{\\hat u}h=\\frac{'+sg(gx)+'\\cdot'+sg(v[0])+'+'+sg(gy)+'\\cdot'+sg(v[1])+'}{'+v[2]+'}='+num(D)+'$$'};
+}},
+{lic:1, gera:function(R){
+  var a,b,x0,y0,z0,w,v,g,dot;
+  do{a=R.int(2,4);b=R.int(1,3);x0=R.int(1,3);y0=R.int(1,3);z0=R.int(1,3);
+    w=R.de(W3);v=[w[0]*R.de([1,-1]),w[1]*R.de([1,-1]),w[2]*R.de([1,-1])];
+    g=[a*z0,2*b*y0,a*x0];dot=g[0]*v[0]+g[1]*v[1]+g[2]*v[2]}while(dot===0||dot%3!==0);
+  return {tipo:'numero',
+    dado:'$f(x,y,z)='+pol([[a,'xz'],[b,'y^2']])+'$, ponto $P='+vec([x0,y0,z0])+'$, direção do vetor $\\vec v='+vec(v)+'$.',
+    fala:'Quanto vale a derivada direcional de $f$ em $P$ na direção de $\\vec v$?', un:' ', resposta:dot/3, tol:.01,
+    porque:'O vetor tem módulo 3, não 1. Divida o produto escalar por 3.',
+    conta:'$$\\nabla f=('+a+'z,\\ '+(2*b)+'y,\\ '+a+'x)='+vec(g)+'$$$$\\|\\vec v\\|=\\sqrt{'+(v[0]*v[0])+'+'+(v[1]*v[1])+'+'+(v[2]*v[2])+'}=3$$$$D_{\\hat u}f=\\frac{'+g[0]+'\\cdot'+sg(v[0])+'+'+g[1]+'\\cdot'+sg(v[1])+'+'+g[2]+'\\cdot'+sg(v[2])+'}{3}=\\frac{'+dot+'}{3}='+(dot/3)+'$$'};
+}},
+
+// =====================================================================
+// LIÇÃO 2 · Direções de taxas extremas
+// =====================================================================
+{lic:2, gera:function(R){
+  var c=quad(R);
+  return {tipo:'numero',
+    dado:'$f(x,y)='+pol([[c.m,'x^2'],[c.n,'y^2']])+'$, ponto $P='+vec([c.x0,c.y0])+'$.',
+    fala:'Qual é a taxa máxima de variação de $f$ em $P$?', un:' ', resposta:c.N, tol:.01,
+    porque:'A maior derivada direcional possível é o módulo do gradiente. Ela acontece na direção do próprio gradiente.',
+    conta:'$$\\nabla f=('+(2*c.m)+'x,\\ '+(2*c.n)+'y)='+vec([c.g1,c.g2])+'$$$$\\|\\nabla f\\|=\\sqrt{'+sg(c.g1)+'^2+'+sg(c.g2)+'^2}=\\sqrt{'+(c.N*c.N)+'}='+c.N+'$$'};
+}},
+{lic:2, gera:function(R){
+  var w=R.de(W9), s=[R.de([1,-1]),R.de([1,-1]),R.de([1,-1])], g=[2*w[0]*s[0],2*w[1]*s[1],2*w[2]*s[2]], N=2*w[3];
+  return {tipo:'numero',
+    dado:'O potencial elétrico numa região é $V(x,y,z)='+pol([[w[0],'x^2'],[w[1],'y^2'],[w[2],'z^2']])+'$ (em volts, distâncias em metros).<br>Ponto $P='+vec(s)+'$.',
+    fala:'Qual é a taxa <b>mínima</b> de variação de $V$ em $P$?', un:'V/m', resposta:-N, tol:.01,
+    porque:'A taxa mínima é menos o módulo do gradiente. Ela acontece na direção oposta à do gradiente.',
+    conta:'$$\\nabla V=('+(2*w[0])+'x,\\ '+(2*w[1])+'y,\\ '+(2*w[2])+'z)='+vec(g)+'$$$$\\|\\nabla V\\|=\\sqrt{'+(g[0]*g[0])+'+'+(g[1]*g[1])+'+'+(g[2]*g[2])+'}=\\sqrt{'+(N*N)+'}='+N+'$$$$\\text{taxa mínima}=-\\|\\nabla V\\|=-'+N+'\\ \\text{V/m}$$'};
+}},
+{lic:2, gera:function(R){
+  var t=R.de(PT), k=R.int(1,3), sx=R.de([1,-1]), sy=R.de([1,-1]), x0=sx*t[1], y0=sy*t[0];
+  var g1=k*y0, g2=k*x0, u1=sy*t[0], u2=sx*t[1], h=t[2];
+  var o=R.alt('$'+versor(u1,u2,h)+'$',['$'+vec([g1,g2])+'$','$'+versor(-u1,-u2,h)+'$','$'+versor(-u2,u1,h)+'$']);
+  return {tipo:'escolha',
+    dado:'$f(x,y)='+pol([[k,'xy']])+'$, ponto $P='+vec([x0,y0])+'$.',
+    fala:'Qual é o <b>versor</b> da direção em que $f$ cresce mais rápido em $P$?', opcoes:o.opcoes, certa:o.certa,
+    porque:'$f$ cresce mais rápido na direção do gradiente. Versor é o gradiente dividido pelo módulo dele.',
+    conta:'$$\\nabla f=('+pol([[k,'y']])+',\\ '+pol([[k,'x']])+')='+vec([g1,g2])+'$$$$\\|\\nabla f\\|=\\sqrt{'+(g1*g1)+'+'+(g2*g2)+'}='+(k*h)+'$$$$\\hat u=\\frac{'+vec([g1,g2])+'}{'+(k*h)+'}='+versor(u1,u2,h)+'$$'};
+}},
+{lic:2, gera:function(R){
+  var c=quad(R), T0=R.de([100,120,150]), g1=-c.g1, g2=-c.g2, d=mdc(g1,g2), u1=g1/d, u2=g2/d, N=c.N;
+  var op=function(v,tx){return 'Direção $'+vec(v)+'$, taxa $'+tx+'$ °C/m'};
+  var o=R.alt(op([-u1,-u2],-N),[op([u1,u2],-N),op([-u1,-u2],N),op([-u2,u1],0)]);
+  return {tipo:'escolha',
+    dado:'A temperatura numa placa é $T(x,y)='+pol([[T0,''],[-c.m,'x^2'],[-c.n,'y^2']])+'$ (em °C, com $x$ e $y$ em metros).<br>Ponto $P='+vec([c.x0,c.y0])+'$.',
+    fala:'Em que direção a temperatura cai mais rápido em $P$, e qual é a taxa nessa direção?', opcoes:o.opcoes, certa:o.certa,
+    porque:'A queda mais rápida é na direção oposta à do gradiente, e a taxa vale menos o módulo dele.',
+    conta:'$$\\nabla T=('+(-2*c.m)+'x,\\ '+(-2*c.n)+'y)='+vec([g1,g2])+'$$$$-\\nabla T='+vec([-g1,-g2])+'\\ \\text{, mesma direção de }'+vec([-u1,-u2])+'$$$$\\text{taxa}=-\\|\\nabla T\\|=-\\sqrt{'+(g1*g1)+'+'+(g2*g2)+'}=-'+N+'\\ ^\\circ\\text{C/m}$$'};
+}},
+{lic:2, gera:function(R){
+  var a,b,x0,y0,g1,g2;
+  do{a=R.int(1,4);b=R.int(1,4);x0=R.int(1,3)*R.de([1,-1]);y0=R.int(1,3)*R.de([1,-1]);g1=2*a*x0;g2=2*b*y0}while(Math.abs(g1)===Math.abs(g2));
+  var d=mdc(g1,g2), u1=g1/d, u2=g2/d, s=R.de([1,-1]), ok=[-s*u2,s*u1];
+  var o=R.alt('$'+vec(ok)+'$',['$'+vec([u1,u2])+'$','$'+vec([-u1,-u2])+'$','$'+vec([u2,u1])+'$']);
+  return {tipo:'escolha',
+    dado:'$f(x,y)='+pol([[a,'x^2'],[b,'y^2']])+'$, ponto $P='+vec([x0,y0])+'$.',
+    fala:'Na direção de qual destes vetores a derivada direcional de $f$ em $P$ é zero?', opcoes:o.opcoes, certa:o.certa,
+    porque:'A taxa é zero na direção perpendicular ao gradiente, que é a tangente à curva de nível. Troque as componentes e inverta um sinal.',
+    conta:'$$\\nabla f=('+(2*a)+'x,\\ '+(2*b)+'y)='+vec([g1,g2])+'$$$$'+vec([g1,g2])+'\\cdot'+vec(ok)+'='+sg(g1)+'\\cdot'+sg(ok[0])+'+'+sg(g2)+'\\cdot'+sg(ok[1])+'=0$$'};
+}},
+{lic:2, gera:function(R){
+  var t=R.de(PT), k=R.de([2,4]), x0=t[1]*R.de([1,-1]), y0=t[0]*R.de([1,-1]), g1=k*y0, g2=k*x0, N=k*t[2];
+  var th=R.de([60,120,180,90]), cs={60:'\\tfrac12',120:'\\left(-\\tfrac12\\right)',180:'(-1)',90:'0'}[th], D={60:N/2,120:-N/2,180:-N,90:0}[th];
+  return {tipo:'numero',
+    dado:'$f(x,y)='+k+'xy$, ponto $P='+vec([x0,y0])+'$.<br>A direção $\\hat u$ faz um ângulo de $'+th+'^\\circ$ com $\\nabla f(P)$.',
+    fala:'Quanto vale $D_{\\hat u}f$ em $P$?', un:' ', resposta:D, tol:.01,
+    porque:'A derivada direcional é o módulo do gradiente vezes o cosseno do ângulo entre ele e a direção.',
+    conta:'$$\\nabla f=('+k+'y,\\ '+k+'x)='+vec([g1,g2])+'$$$$\\|\\nabla f\\|=\\sqrt{'+(g1*g1)+'+'+(g2*g2)+'}='+N+'$$$$D_{\\hat u}f=\\|\\nabla f\\|\\cos'+th+'^\\circ='+N+'\\cdot'+cs+'='+D+'$$'};
+}},
+{lic:2, gera:function(R){
+  var t=R.de(D2), A=t[0]*R.de([1,-1]), y0=R.de(divs(t[1]/2)), n=t[1]/2/y0; y0*=R.de([1,-1]);
+  var x0=R.int(-3,3), g1=A, g2=2*n*y0, N=t[2], d=mdc(g1,g2), u1=g1/d, u2=g2/d, c=R.de([1,2]), k=R.int(0,2);
+  var v=k===0?[-c*u2,c*u1]:(k===1?[c*u1,c*u2]:[-c*u1,-c*u2]), nv=c*N/d, dot=g1*v[0]+g2*v[1], D=dot/nv;
+  return {tipo:'numero',
+    dado:'$f(x,y)='+pol([[A,'x'],[n,'y^2']])+'$, ponto $P='+vec([x0,y0])+'$, direção do vetor $\\vec v='+vec(v)+'$.',
+    fala:'Quanto vale a derivada direcional de $f$ em $P$ na direção de $\\vec v$?', un:' ', resposta:D, tol:.01,
+    porque:k===0?'Esse $\\vec v$ é perpendicular ao gradiente: é a direção da curva de nível, onde a taxa é zero.':(k===1?'Esse $\\vec v$ aponta como o gradiente: a taxa é a máxima, igual ao módulo do gradiente.':'Esse $\\vec v$ é oposto ao gradiente: a taxa é a mínima, menos o módulo do gradiente.'),
+    conta:'$$\\nabla f=('+A+',\\ '+(2*n)+'y)='+vec([g1,g2])+'\\qquad\\|\\vec v\\|=\\sqrt{'+(v[0]*v[0])+'+'+(v[1]*v[1])+'}='+nv+'$$$$D_{\\hat u}f=\\frac{'+sg(g1)+'\\cdot'+sg(v[0])+'+'+sg(g2)+'\\cdot'+sg(v[1])+'}{'+nv+'}=\\frac{'+dot+'}{'+nv+'}='+D+'$$'};
+}}
+]);
+})();
+
+})();
+(function(){var Banco=window.Banco;
+// Sem07 · banco de simulado
+// Convenção das lições: y(x,t)=y_m sen(kx ∓ ωt). Sinal de menos: onda para +x. Sinal de mais: onda para -x.
+// k=2π/λ, ω=2πf, v=λf=ω/k, c=3×10^8 m/s, E_m=c·B_m, propagação no sentido de E×B.
+(function(){
+function arr(x){return Math.round(x*1e6)/1e6}
+function tolDe(r){return Math.max(.005,Math.abs(r)*.005)}
+// número com vírgula decimal para dentro de fórmula TeX
+function N(R,v,d){return R.fmt(arr(v),d==null?3:d).replace(',','{,}')}
+// coeficiente vezes pi: 1 -> \pi, 0,5 -> 0{,}5\pi
+function cpi(R,a){return (a===1?'':N(R,a))+'\\pi'}
+var C='$c=3\\times10^{8}$ m/s';
+var EIXO=['x','y','z'];
+function rot(v){return (v[1]>0?'+':'-')+EIXO[v[0]]}
+function uni(v){return (v[1]>0?'+':'-')+['\\hat\\imath','\\hat\\jmath','\\hat k'][v[0]]}
+// produto vetorial de vetores unitários [eixo, sinal], eixos diferentes
+function cruz(a,b){return [3-a[0]-b[0],a[1]*b[1]*(((b[0]-a[0]+3)%3)===1?1:-1)]}
+
+Banco([
+ // ===================== Lição 0 · natureza e propagação =====================
+ {lic:0, gera:function(R){
+   var v=R.de([2,3,4,5,8]), dt=R.de([2,3,4,5]), modo=R.de(['v','t']);
+   if(modo==='v'){
+     var x1=R.de([1,2,3]), t1=R.de([1,2,3]), x2=x1+v*dt, t2=t1+dt;
+     return {tipo:'numero',
+       dado:'Um pulso percorre uma mola esticada. Ele passa pela marca $x='+x1+'$ m no instante $t='+t1+'$ s e pela marca $x='+x2+'$ m no instante $t='+t2+'$ s.',
+       fala:'Qual a velocidade de propagação do pulso, em m/s?', un:'m/s', resposta:v, tol:tolDe(v),
+       porque:'A onda se propaga com velocidade definida: distância percorrida dividida pelo tempo gasto.',
+       conta:'$$v=\\frac{\\Delta x}{\\Delta t}=\\frac{'+x2+'-'+x1+'}{'+t2+'-'+t1+'}=\\frac{'+(v*dt)+'\\,\\text{m}}{'+dt+'\\,\\text{s}}='+v+'\\,\\text{m/s}$$'};
+   }
+   var L=v*dt;
+   return {tipo:'numero',
+     dado:'Um pulso se propaga a $'+v+'$ m/s ao longo de um cabo esticado de $'+L+'$ m de comprimento.',
+     fala:'Quanto tempo o pulso leva para ir de uma ponta à outra, em s?', un:'s', resposta:dt, tol:tolDe(dt),
+     porque:'A velocidade da onda é constante no meio: tempo é distância dividida pela velocidade.',
+     conta:'$$\\Delta t=\\frac{\\Delta x}{v}=\\frac{'+L+'\\,\\text{m}}{'+v+'\\,\\text{m/s}}='+dt+'\\,\\text{s}$$'};
+ }},
+ {lic:0, gera:function(R){
+   var s=R.de([
+     ['O ultrassom emitido por um sensor de estacionamento é uma vibração do ar que vai do sensor até o carro.','M','É o ar que vibra. Sem ar não haveria ultrassom.'],
+     ['O sinal de Wi-Fi sai do roteador e chega ao celular.','E','Wi-Fi é onda de rádio: campos elétricos e magnéticos oscilando.'],
+     ['Num terremoto, um tremor percorre o solo por centenas de quilômetros.','M','O tremor é o próprio solo vibrando. Precisa do meio material.'],
+     ['O feixe de laser de um leitor de código de barras vai do leitor até a etiqueta.','E','Laser é luz: onda eletromagnética.'],
+     ['O controle remoto envia um sinal infravermelho para a televisão.','E','Infravermelho faz parte do espectro eletromagnético.'],
+     ['Uma martelada na ponta de uma viga de aço produz uma vibração que corre pela viga.','M','Quem vibra é o aço. É matéria puxando matéria vizinha, regida pelas leis de Newton.'],
+     ['Um aparelho de radiografia emite raios X que atravessam o braço do paciente.','E','Raios X são ondas eletromagnéticas de frequência muito alta.'],
+     ['Uma pedra cai numa piscina e círculos se espalham pela superfície da água.','M','A onda só existe porque a água se mexe. Precisa do meio.'],
+     ['Um satélite de GPS envia seu sinal de rádio do espaço até um celular na Terra.','E','O sinal cruza o vácuo do espaço: só uma onda eletromagnética faz isso.'],
+     ['A corda de um violão é tocada e a perturbação corre ao longo da corda.','M','Quem vibra é a corda, um meio material.']]);
+   var m='Mecânica: precisa de um meio material', e='Eletromagnética: campos elétricos e magnéticos oscilantes, não precisa de meio', p='De matéria: associada a elétrons e outras partículas elementares';
+   var o=R.alt(s[1]==='M'?m:e,[s[1]==='M'?e:m,p]);
+   return {tipo:'escolha', dado:s[0], fala:'Essa onda é de que tipo?', opcoes:o.opcoes, certa:o.certa, porque:s[2]};
+ }},
+ {lic:0, gera:function(R){
+   var s=R.de([
+     ['Na onda sísmica do tipo P, o solo é comprimido e esticado na mesma direção em que a onda avança.','L'],
+     ['Na onda sísmica do tipo S, o solo balança de um lado para o outro, em ângulo reto com a direção em que a onda avança.','T'],
+     ['Na "ola" de um estádio, cada torcedor levanta e senta no seu lugar enquanto a onda corre ao longo da arquibancada.','T'],
+     ['No ultrassom dentro da água, as moléculas vão e voltam ao longo da mesma linha em que o ultrassom avança.','L'],
+     ['Um feixe de laser avança na horizontal, para o norte. O campo elétrico da luz oscila na vertical.','T'],
+     ['Uma mola comprida está sobre a mesa. Você empurra e puxa a ponta ao longo do comprimento da mola e as compressões correm por ela.','L'],
+     ['Um cabo de aço esticado na horizontal leva uma pancada de cima para baixo. O pulso corre ao longo do cabo.','T'],
+     ['Um trilho de trem recebe uma martelada na ponta, no sentido do comprimento. Uma compressão viaja ao longo do trilho.','L']]);
+   var T1='Transversal: vibração perpendicular à propagação', L1='Longitudinal: vibração na mesma direção da propagação',
+       T2='Transversal: vibração na mesma direção da propagação', L2='Longitudinal: vibração perpendicular à propagação';
+   var o=R.alt(s[1]==='T'?T1:L1,[s[1]==='T'?L1:T1,T2,L2]);
+   return {tipo:'escolha', dado:s[0], fala:'Como se classifica essa onda?', opcoes:o.opcoes, certa:o.certa,
+     porque:s[1]==='T'?'A vibração faz ângulo reto com a direção em que a onda anda: transversal.':'A vibração acontece na mesma direção em que a onda anda: longitudinal.'};
+ }},
+ {lic:0, gera:function(R){
+   var ob=R.de([['uma folha','um lago','a folha','pela folha'],['uma boia','o mar','a boia','pela boia'],['um pato de borracha','uma piscina','o pato','pelo pato'],['uma garrafa vazia','uma represa','a garrafa','pela garrafa']]);
+   var v=R.de([0.5,1,1.5,2,3]), t=R.de([4,6,8,10]), d=v*t;
+   var o=R.alt('Praticamente $0$ m: só sobe e desce',['$'+N(R,d)+'$ m','$'+N(R,d/2)+'$ m','$'+N(R,2*d)+'$ m']);
+   return {tipo:'escolha',
+     dado:ob[0].charAt(0).toUpperCase()+ob[0].slice(1)+' flutua em '+ob[1]+', sem vento e sem correnteza. Ondas com velocidade de $'+N(R,v)+'$ m/s passam '+ob[3]+' durante $'+t+'$ s, indo em direção à margem.',
+     fala:'Quanto '+ob[2]+' se desloca em direção à margem nesse tempo?', opcoes:o.opcoes, certa:o.certa,
+     porque:'A onda transporta energia sem transportar matéria. Quem anda $'+N(R,d)+'$ m é a crista, não o objeto.',
+     conta:'$$\\underbrace{'+N(R,v)+'\\cdot'+t+'='+N(R,d)+'\\,\\text{m}}_{\\text{caminho da crista}}\\qquad\\underbrace{0\\,\\text{m}}_{\\text{caminho do objeto}}$$'};
+ }},
+ {lic:0, gera:function(R){
+   var s=R.de([['Você vê o clarão de um relâmpago e ouve o trovão','da queda do raio'],['Você vê um fogo de artifício estourar e ouve o estouro','do estouro'],
+     ['Do outro lado de um vale, você vê um operário bater a marreta e ouve a batida','do operário'],['Num navio, você vê o clarão de um sinalizador e ouve o disparo','do sinalizador']]);
+   var t=R.de([0.5,1,1.5,2,3,4,5]), d=arr(340*t);
+   return {tipo:'numero',
+     dado:s[0]+' $'+N(R,t)+'$ s depois. O som anda a $340$ m/s no ar. A luz anda a '+C+' e chega praticamente no mesmo instante em que é emitida.',
+     fala:'A que distância você está '+s[1]+', em m?', un:'m', resposta:d, tol:tolDe(d),
+     porque:'Cada onda tem sua velocidade. O atraso é o tempo de viagem do som, que é uma onda mecânica muito mais lenta que a luz.',
+     conta:'$$d=v_{\\text{som}}\\,\\Delta t=340\\,\\text{m/s}\\cdot'+N(R,t)+'\\,\\text{s}='+N(R,d)+'\\,\\text{m}$$'};
+ }},
+ {lic:0, gera:function(R){
+   var cen=R.de(['Entre uma estação espacial e a Terra existe um longo trecho de vácuo.','Entre o Sol e a Terra há $150$ milhões de quilômetros de vácuo.',
+     'Duas naves estão paradas no espaço, separadas por $1$ km de vácuo.','Um laboratório tem uma câmara da qual todo o ar foi retirado.']);
+   var em=R.emb(['Ondas de rádio','Luz visível','Micro-ondas','Raios X','Infravermelho','Ultravioleta']),
+       me=R.emb(['Som','Ultrassom','Onda sísmica','Onda numa corda','Onda na superfície da água','Compressão numa mola']);
+   if(R.de([0,1])){
+     var o=R.alt(em[0],me.slice(0,3));
+     return {tipo:'escolha', dado:cen, fala:'Qual destas ondas consegue atravessar esse vácuo?', opcoes:o.opcoes, certa:o.certa,
+       porque:'Só a onda eletromagnética se propaga sem meio material. As outras três são mecânicas.'};
+   }
+   var o2=R.alt(me[0],em.slice(0,3));
+   return {tipo:'escolha', dado:cen, fala:'Qual destas ondas NÃO consegue atravessar esse vácuo?', opcoes:o2.opcoes, certa:o2.certa,
+     porque:'Onda mecânica só existe em meio material. As outras três são eletromagnéticas e não precisam de meio.'};
+ }},
+
+ // ===================== Lição 1 · fenômenos ondulatórios =====================
+ {lic:1, gera:function(R){
+   var f=R.de([2,5,10]), l1=R.de([6,12,18]), fa=R.de([['a metade','\\dfrac{1}{2}',.5],['um terço','\\dfrac{1}{3}',1/3],['o dobro','2',2],['o triplo','3',3]]);
+   var v1=f*l1, v2=arr(v1*fa[2]), l2=arr(l1*fa[2]);
+   var dado='Uma onda com frequência $f='+f+'$ Hz e comprimento de onda $\\lambda_1='+l1+'$ m passa para um segundo meio. Nele a velocidade de propagação é '+fa[0]+' da velocidade no primeiro meio. Vale $v=\\lambda f$.';
+   if(R.de([0,0,1])) return {tipo:'numero', dado:dado, fala:'Qual a frequência da onda no segundo meio, em Hz?', un:'Hz', resposta:f, tol:tolDe(f),
+     porque:'Na refração mudam a velocidade e o comprimento de onda. A frequência permanece constante.',
+     conta:'$$f_2=f_1='+f+'\\,\\text{Hz}$$$$v_2='+fa[1]+'\\cdot'+v1+'='+N(R,v2)+'\\,\\text{m/s}\\qquad\\lambda_2=\\frac{v_2}{f}=\\frac{'+N(R,v2)+'}{'+f+'}='+N(R,l2)+'\\,\\text{m}\\quad(\\text{só }v\\text{ e }\\lambda\\text{ mudam})$$'};
+   return {tipo:'numero', dado:dado, fala:'Qual o comprimento de onda no segundo meio, em m?', un:'m', resposta:l2, tol:tolDe(l2),
+     porque:'A frequência não muda na refração, então o comprimento de onda muda na mesma proporção que a velocidade.',
+     conta:'$$v_1=\\lambda_1 f='+l1+'\\,\\text{m}\\cdot'+f+'\\,\\text{Hz}='+v1+'\\,\\text{m/s}$$$$v_2='+fa[1]+'\\cdot'+v1+'='+N(R,v2)+'\\,\\text{m/s}$$$$\\lambda_2=\\frac{v_2}{f}=\\frac{'+N(R,v2)+'\\,\\text{m/s}}{'+f+'\\,\\text{Hz}}='+N(R,l2)+'\\,\\text{m}$$'};
+ }},
+ {lic:1, gera:function(R){
+   var cima=R.de([true,false]), fixa=R.de([true,false]), v=R.de([3,4,5,6,8]);
+   var ida=cima?'para cima':'para baixo', volta=(cima!==fixa)?'Para cima':'Para baixo', outra=(cima!==fixa)?'Para baixo':'Para cima';
+   var o=R.alt(volta+', a $'+v+'$ m/s',[outra+', a $'+v+'$ m/s',volta+', a $'+(2*v)+'$ m/s','Não volta: a extremidade absorve o pulso']);
+   return {tipo:'escolha',
+     dado:'Um pulso '+ida+' anda a $'+v+'$ m/s numa corda e chega a uma extremidade '+(fixa?'fixa (presa a um gancho na parede)':'livre (um anel leve que desliza sem atrito numa haste)')+'.',
+     fala:'Como é o pulso refletido?', opcoes:o.opcoes, certa:o.certa,
+     porque:(fixa?'Extremidade fixa: o pulso reflete e inverte.':'Extremidade livre: o pulso reflete sem inverter.')+' Ele volta ao mesmo meio, então mantém a velocidade.'};
+ }},
+ {lic:1, gera:function(R){
+   var s=R.de([
+     {txt:'Um sensor de estacionamento emite um pulso de ultrassom, que anda a $340$ m/s no ar. O eco refletido pelo pilar volta ao sensor $',lista:[10,20,30,40,50],ut:'ms',conv:1e-3,v:340,vt:'340',alvo:'o pilar',extra:' $1$ ms $=10^{-3}$ s.'},
+     {txt:'O sonar de um navio emite um pulso de som, que anda a $1500$ m/s na água. O eco refletido pelo fundo do mar volta ao navio $',lista:[0.2,0.4,0.6,0.8,1.2],ut:'s',conv:1,v:1500,vt:'1500',alvo:'o fundo',extra:''},
+     {txt:'Um radar emite um pulso de micro-ondas, que anda a $3\\times10^{8}$ m/s no ar. O eco refletido por um contêiner volta ao radar $',lista:[2,4,6,10,20],ut:'\\mu\\text{s}',conv:1e-6,v:3e8,vt:'3\\times10^{8}',alvo:'o contêiner',extra:' $1\\ \\mu$s $=10^{-6}$ s.'}]);
+   var t=R.de(s.lista), d=arr(s.v*t*s.conv/2);
+   var tt=s.ut==='s'?N(R,t)+'\\,\\text{s}':N(R,t)+'\\,'+(s.ut==='ms'?'\\text{ms}':s.ut);
+   return {tipo:'numero',
+     dado:s.txt+tt+'$ depois da emissão.'+s.extra,
+     fala:'A que distância está '+s.alvo+', em m?', un:'m', resposta:d, tol:tolDe(d),
+     porque:'Na reflexão a onda volta pelo mesmo meio com a mesma velocidade. O tempo medido é de ida e volta, por isso divide por 2.',
+     conta:'$$2d=v\\,\\Delta t='+s.vt+'\\,\\text{m/s}\\cdot'+(s.conv===1?N(R,t):N(R,t)+'\\times10^{'+(s.conv===1e-3?'-3':'-6')+'}')+'\\,\\text{s}='+N(R,2*d)+'\\,\\text{m}$$$$d=\\frac{'+N(R,2*d)+'}{2}='+N(R,d)+'\\,\\text{m}$$'};
+ }},
+ {lic:1, gera:function(R){
+   var lam=R.de([2,4,6]), d1=R.int(5,12), m=R.int(1,6), del=m*lam/2, d2=d1+del, A=R.de([2,3,5]), cons=m%2===0;
+   var o=R.alt(cons?'Construtiva, amplitude $'+(2*A)+'$ cm':'Destrutiva, amplitude $0$',
+     [cons?'Destrutiva, amplitude $0$':'Construtiva, amplitude $'+(2*A)+'$ cm','Construtiva, amplitude $'+A+'$ cm','Destrutiva, amplitude $'+A+'$ cm']);
+   return {tipo:'escolha',
+     dado:'Dois alto-falantes vibram em fase e emitem ondas com $\\lambda='+lam+'$ m. Um ponto $P$ fica a $'+d1+'$ m de um e a $'+d2+'$ m do outro. Cada onda chega a $P$ com amplitude de $'+A+'$ cm.',
+     fala:'Qual a interferência em $P$ e a amplitude resultante?', opcoes:o.opcoes, certa:o.certa,
+     porque:cons?'A diferença de caminho é um número inteiro de comprimentos de onda: crista com crista, as amplitudes se somam.':'A diferença de caminho é um número ímpar de meios comprimentos de onda: crista com vale, as amplitudes se cancelam.',
+     conta:'$$\\Delta='+d2+'-'+d1+'='+del+'\\,\\text{m}\\qquad\\frac{\\Delta}{\\lambda}=\\frac{'+del+'}{'+lam+'}='+N(R,del/lam)+'$$$$'+(cons?A+'+'+A+'='+(2*A)+'\\,\\text{cm}':A+'-'+A+'=0')+'$$'};
+ }},
+ {lic:1, gera:function(R){
+   var lam=R.de([0.4,0.8,1.2,2,3,4]), d1=R.de([3,5,6,8]), des=R.de([true,false]), d2=arr(d1+(des?lam/2:lam));
+   return {tipo:'numero',
+     dado:'Duas antenas emitem em fase ondas com $\\lambda='+N(R,lam)+'$ m. Um receptor está a $d_1='+d1+'$ m da primeira antena e a uma distância $d_2$ da segunda, com $d_2&gt;d_1$.',
+     fala:'Qual o menor $d_2$ que dá interferência '+(des?'destrutiva':'construtiva')+' no receptor, em m?', un:'m', resposta:d2, tol:tolDe(d2),
+     porque:des?'Destrutiva: uma onda chega meio ciclo atrasada. A menor diferença de caminho é meio comprimento de onda.':'Construtiva: as ondas chegam em fase. Com $d_2&gt;d_1$, a menor diferença de caminho é um comprimento de onda inteiro.',
+     conta:des?'$$\\Delta=d_2-d_1=\\frac{\\lambda}{2}=\\frac{'+N(R,lam)+'}{2}='+N(R,lam/2)+'\\,\\text{m}$$$$d_2='+d1+'+'+N(R,lam/2)+'='+N(R,d2)+'\\,\\text{m}$$'
+       :'$$\\Delta=d_2-d_1=\\lambda='+N(R,lam)+'\\,\\text{m}$$$$d_2='+d1+'+'+N(R,lam)+'='+N(R,d2)+'\\,\\text{m}$$'};
+ }},
+ {lic:1, gera:function(R){
+   var s=R.de([
+     ['O sinal de Wi-Fi do roteador passa pelo vão de uma porta e se espalha por todos os cantos do quarto ao lado.','Difração','A onda se espalha ao passar por uma abertura: difração.'],
+     ['Ondas do mar passam pela entrada estreita de um porto e se abrem em leque do lado de dentro.','Difração','Espalhamento da onda depois de uma abertura: difração.'],
+     ['Você grita diante de um paredão de pedra e ouve sua voz voltar dois segundos depois.','Reflexão','A onda rebate no obstáculo e retorna ao meio original: reflexão.'],
+     ['O sinal de rádio de uma empilhadeira rebate numa pilha de contêineres metálicos e volta na direção de onde veio.','Reflexão','A onda rebate no obstáculo e retorna ao meio original: reflexão.'],
+     ['Um feixe de laser entra na água de um aquário. Dentro da água ele fica mais lento e segue em outra direção.','Refração','A onda troca de meio e muda de velocidade: refração.'],
+     ['Ondas do mar chegam à parte rasa da praia. Ali ficam mais lentas e as cristas ficam mais juntas, com a mesma frequência.','Refração','Mudou de meio, mudaram a velocidade e o comprimento de onda, a frequência ficou igual: refração.'],
+     ['Dois alto-falantes tocam a mesma nota. Andando pela sala, você acha pontos de som forte e pontos de quase silêncio.','Interferência','Duas ondas se sobrepõem e se somam (forte) ou se cancelam (silêncio): interferência.'],
+     ['Um fone com cancelamento de ruído emite uma onda igual ao ruído, mas invertida. As duas se somam e o ruído some.','Interferência','Superposição de duas ondas que se cancelam: interferência destrutiva.']]);
+   var o=R.alt(s[1],['Reflexão','Refração','Difração','Interferência']);
+   return {tipo:'escolha', dado:s[0], fala:'Qual fenômeno ondulatório explica isso?', opcoes:o.opcoes, certa:o.certa, porque:s[2]};
+ }},
+
+ // ===================== Lição 2 · descrição matemática =====================
+ {lic:2, gera:function(R){
+   var kc=R.de([0.2,0.25,0.4,0.5,1,2,4,5]), wc=R.de([2,4,6,10]), A=R.de([0.5,2,3,4]), sn=R.de(['-','+']), u=R.de(['m','cm']), lam=arr(2/kc);
+   return {tipo:'numero',
+     dado:'Uma onda numa corda é descrita por $$y(x,t)='+N(R,A)+'\\operatorname{sen}('+cpi(R,kc)+'\\,x'+sn+cpi(R,wc)+'\\,t)$$ com $x$ e $y$ em '+(u==='m'?'metros':'centímetros')+' e $t$ em segundos. Forma geral: $y=y_m\\operatorname{sen}(kx\\pm\\omega t)$.',
+     fala:'Qual o comprimento de onda, em '+u+'?', un:u, resposta:lam, tol:tolDe(lam),
+     porque:'O número que multiplica $x$ é $k$, e andar um $\\lambda$ soma $2\\pi$ na fase.',
+     conta:'$$k='+cpi(R,kc)+'\\ \\text{rad/'+u+'}$$$$\\lambda=\\frac{2\\pi}{k}=\\frac{2\\pi}{'+cpi(R,kc)+'}=\\frac{2}{'+N(R,kc)+'}='+N(R,lam)+'\\,\\text{'+u+'}$$'};
+ }},
+ {lic:2, gera:function(R){
+   var wc=R.de([0.5,1,2,4,5,8,10,20]), kc=R.de([0.5,2,3]), A=R.de([0.2,1.5,3,5]), sn=R.de(['-','+']), f=arr(wc/2), T=arr(2/wc);
+   var dado='Uma onda transversal é descrita por $$y(x,t)='+N(R,A)+'\\operatorname{sen}('+cpi(R,kc)+'\\,x'+sn+cpi(R,wc)+'\\,t)$$ com $x$ e $y$ em metros e $t$ em segundos. Forma geral: $y=y_m\\operatorname{sen}(kx\\pm\\omega t)$.';
+   if(R.de([0,1])) return {tipo:'numero', dado:dado, fala:'Qual a frequência da onda, em Hz?', un:'Hz', resposta:f, tol:tolDe(f),
+     porque:'O número que multiplica $t$ é $\\omega$, e $\\omega=2\\pi f$.',
+     conta:'$$\\omega='+cpi(R,wc)+'\\ \\text{rad/s}$$$$f=\\frac{\\omega}{2\\pi}=\\frac{'+cpi(R,wc)+'}{2\\pi}='+N(R,f)+'\\,\\text{Hz}$$'};
+   return {tipo:'numero', dado:dado, fala:'Qual o período da onda, em s?', un:'s', resposta:T, tol:tolDe(T),
+     porque:'O número que multiplica $t$ é $\\omega$, e uma oscilação completa soma $2\\pi$ na fase: $\\omega T=2\\pi$.',
+     conta:'$$\\omega='+cpi(R,wc)+'\\ \\text{rad/s}$$$$T=\\frac{2\\pi}{\\omega}=\\frac{2\\pi}{'+cpi(R,wc)+'}=\\frac{2}{'+N(R,wc)+'}='+N(R,T)+'\\,\\text{s}$$'};
+ }},
+ {lic:2, gera:function(R){
+   var kc=R.de([0.5,1,2,4]), v=R.de([2,3,5,8,10,20]), wc=arr(kc*v), A=R.de([0.3,2,4,6]), sn=R.de(['-','+']), u=R.de(['m','cm']);
+   var lam=arr(2/kc), f=arr(wc/2);
+   return {tipo:'numero',
+     dado:'A equação de uma onda numa corda longa é $$y(x,t)='+N(R,A)+'\\operatorname{sen}('+cpi(R,kc)+'\\,x'+sn+cpi(R,wc)+'\\,t)$$ com $x$ e $y$ em '+(u==='m'?'metros':'centímetros')+' e $t$ em segundos. Forma geral: $y=y_m\\operatorname{sen}(kx\\pm\\omega t)$.',
+     fala:'Qual o módulo da velocidade de propagação, em '+u+'/s?', un:u+'/s', resposta:v, tol:tolDe(v),
+     porque:'A onda anda um comprimento de onda por período: $v=\\lambda f=\\omega/k$. O sinal dentro do seno só diz o sentido.',
+     conta:'$$k='+cpi(R,kc)+'\\ \\text{rad/'+u+'}\\qquad\\omega='+cpi(R,wc)+'\\ \\text{rad/s}$$$$v=\\frac{\\omega}{k}=\\frac{'+cpi(R,wc)+'}{'+cpi(R,kc)+'}='+v+'\\,\\text{'+u+'/s}$$$$\\text{ou}\\quad v=\\lambda f=\\frac{2\\pi}{k}\\cdot\\frac{\\omega}{2\\pi}='+N(R,lam)+'\\cdot'+N(R,f)+'='+v+'\\,\\text{'+u+'/s}$$'};
+ }},
+ {lic:2, gera:function(R){
+   var lam=R.de([0.5,1,2,4]), f=R.de([1.5,3,5,10]), A=R.de([0.1,0.2,0.5]), pos=R.de([true,false]);
+   var kc=arr(2/lam), wc=arr(2*f), s=pos?'-':'+', so=pos?'+':'-';
+   function eq(a,b,sg){return '$y='+N(R,A)+'\\operatorname{sen}('+a+'\\,x'+sg+b+'\\,t)$'}
+   var o=R.alt(eq(cpi(R,kc),cpi(R,wc),s),[eq(cpi(R,kc),cpi(R,wc),so),eq(cpi(R,wc),cpi(R,kc),s),eq(N(R,lam),N(R,f),s)]);
+   return {tipo:'escolha',
+     dado:'Uma onda senoidal numa corda tem amplitude $'+N(R,A)+'$ m, comprimento de onda $\\lambda='+N(R,lam)+'$ m e frequência $f='+N(R,f)+'$ Hz. Ela se propaga no sentido $'+(pos?'+x':'-x')+'$. Forma geral: $y=y_m\\operatorname{sen}(kx\\pm\\omega t)$, com $x$ e $y$ em metros e $t$ em segundos.',
+     fala:'Qual equação descreve essa onda?', opcoes:o.opcoes, certa:o.certa,
+     porque:'$k$ vem de $\\lambda$ e multiplica $x$. $\\omega$ vem de $f$ e multiplica $t$. Sinal de menos: onda para $+x$. Sinal de mais: onda para $-x$.',
+     conta:'$$k=\\frac{2\\pi}{\\lambda}=\\frac{2\\pi}{'+N(R,lam)+'}='+cpi(R,kc)+'\\ \\text{rad/m}$$$$\\omega=2\\pi f=2\\pi\\cdot'+N(R,f)+'='+cpi(R,wc)+'\\ \\text{rad/s}$$$$\\text{sentido }'+(pos?'+x':'-x')+'\\ \\Rightarrow\\ kx'+s+'\\omega t$$'};
+ }},
+ {lic:2, gera:function(R){
+   var A=R.de([0.02,0.05,0.1,0.2]), w=R.de([10,20,30,40,50]), k=R.de([2,4,5]), sn=R.de(['-','+']), um=arr(A*w);
+   return {tipo:'numero',
+     dado:'Uma onda numa corda é descrita por $$y(x,t)='+N(R,A)+'\\operatorname{sen}('+k+'\\,x'+sn+w+'\\,t)$$ com $x$ e $y$ em metros e $t$ em segundos. Forma geral: $y=y_m\\operatorname{sen}(kx\\pm\\omega t)$.',
+     fala:'Qual a velocidade transversal máxima de uma partícula da corda, em m/s?', un:'m/s', resposta:um, tol:tolDe(um),
+     porque:'A partícula só sobe e desce. Sua velocidade é a derivada de $y$ em $t$, que faz descer o $\\omega$. Não confunda com a velocidade da onda, $\\omega/k='+N(R,w/k)+'$ m/s.',
+     conta:'$$u=\\frac{\\partial y}{\\partial t}='+(sn==='-'?'-':'')+w+'\\cdot'+N(R,A)+'\\cos('+k+'\\,x'+sn+w+'\\,t)$$$$u_m=\\omega\\,y_m='+w+'\\,\\text{rad/s}\\cdot'+N(R,A)+'\\,\\text{m}='+N(R,um)+'\\,\\text{m/s}$$'};
+ }},
+ {lic:2, gera:function(R){
+   // fase em unidades de pi/6: n = ka*x ∓ wb*t, sempre ímpar para o seno valer ±0,5 ou ±1
+   var A=R.de([2,4,6,8]), sn=R.de([-1,1]), ka, wb, x, t;
+   if(R.de([0,1])){ka=1;wb=2;x=R.de([1,3,5,7]);t=R.int(1,4)}
+   else{ka=2;wb=R.de([1,3]);x=R.int(1,5);t=R.de([1,3,5])}
+   function fr(m){return m===1?'\\dfrac{\\pi}{6}':m===2?'\\dfrac{\\pi}{3}':'\\dfrac{\\pi}{2}'}
+   function ms(n){return (n<0?'-':'')+'\\dfrac{'+(Math.abs(n)===1?'':Math.abs(n))+'\\pi}{6}'}
+   var n=ka*x+sn*wb*t, r=((n%12)+12)%12, sv={1:.5,3:1,5:.5,7:-.5,9:-1,11:-.5}[r], y=arr(A*sv), sg=sn<0?'-':'+';
+   return {tipo:'numero',
+     dado:'Uma onda numa corda é descrita por $$y(x,t)='+A+'\\operatorname{sen}\\left('+fr(ka)+'\\,x'+sg+fr(wb)+'\\,t\\right)$$ com $x$ e $y$ em centímetros e $t$ em segundos. Forma geral: $y=y_m\\operatorname{sen}(kx\\pm\\omega t)$. Lembre: $\\pi$ rad $=180^\\circ$, $\\operatorname{sen}30^\\circ=0{,}5$ e $\\operatorname{sen}90^\\circ=1$.',
+     fala:'Qual o deslocamento $y$ em $x='+x+'$ cm e $t='+t+'$ s, em cm (com sinal)?', un:'cm', resposta:y, tol:tolDe(y),
+     porque:'Basta trocar $x$ e $t$ na fase, achar o ângulo e olhar o sinal do seno.',
+     conta:'$$\\text{fase}='+fr(ka)+'\\cdot'+x+sg+fr(wb)+'\\cdot'+t+'='+ms(ka*x)+sg+ms(wb*t)+'='+ms(n)+'\\ \\text{rad}='+(n*30)+'^\\circ$$$$\\operatorname{sen}('+(n*30)+'^\\circ)='+(n*30!==r*30?'\\operatorname{sen}('+(r*30)+'^\\circ)=':'')+N(R,sv)+'$$$$y='+A+'\\cdot('+N(R,sv)+')='+N(R,y)+'\\,\\text{cm}$$'};
+ }},
+
+ // ===================== Lição 3 · ondas eletromagnéticas =====================
+ {lic:3, gera:function(R){
+   var s=R.de([['120','MHz','1{,}2\\times10^{8}',2.5,'m'],['150','MHz','1{,}5\\times10^{8}',2,'m'],['200','MHz','2\\times10^{8}',1.5,'m'],['300','MHz','3\\times10^{8}',1,'m'],
+     ['600','MHz','6\\times10^{8}',50,'cm'],['750','MHz','7{,}5\\times10^{8}',40,'cm'],['1{,}5','GHz','1{,}5\\times10^{9}',20,'cm'],['2{,}5','GHz','2{,}5\\times10^{9}',12,'cm'],
+     ['5','GHz','5\\times10^{9}',6,'cm'],['6','GHz','6\\times10^{9}',5,'cm']]);
+   var quem=R.de(['Um transmissor de telemetria','A antena de um sensor sem fio','Um rádio de comunicação','Um roteador']);
+   var lm=s[4]==='m'?s[3]:s[3]/100;
+   return {tipo:'numero',
+     dado:quem+' emite ondas eletromagnéticas com $f='+s[0]+'$ '+s[1]+'. Trate o ar como vácuo: '+C+'. $1$ MHz $=10^{6}$ Hz e $1$ GHz $=10^{9}$ Hz.',
+     fala:'Qual o comprimento de onda, em '+s[4]+'?', un:s[4], resposta:s[3], tol:tolDe(s[3]),
+     porque:'Toda onda eletromagnética no vácuo obedece $c=\\lambda f$. O prefixo da frequência entra na conta como potência de 10.',
+     conta:'$$f='+s[0]+'\\,\\text{'+s[1]+'}='+s[2]+'\\,\\text{Hz}$$$$\\lambda=\\frac{c}{f}=\\frac{3\\times10^{8}\\,\\text{m/s}}{'+s[2]+'\\,\\text{Hz}}='+N(R,lm)+'\\,\\text{m}'+(s[4]==='cm'?'='+N(R,s[3])+'\\,\\text{cm}':'')+'$$'};
+ }},
+ {lic:3, gera:function(R){
+   var s=R.de([[400,7.5,'violeta'],[480,6.25,'azul'],[500,6,'verde'],[625,4.8,'laranja'],[750,4,'vermelha'],[800,3.75,'infravermelha, logo depois do vermelho']]);
+   var quem=R.de(['Um LED','Um laser','Uma lâmpada especial','Um diodo de sensor óptico']);
+   return {tipo:'numero',
+     dado:quem+' emite radiação '+s[2]+' com comprimento de onda $\\lambda='+s[0]+'$ nm no vácuo. Use '+C+' e $1$ nm $=10^{-9}$ m.',
+     fala:'Qual a frequência, em unidades de $10^{14}$ Hz?', un:'×10¹⁴ Hz', resposta:s[1], tol:tolDe(s[1]),
+     porque:'No vácuo $c=\\lambda f$. O comprimento de onda tem que entrar em metros.',
+     conta:'$$\\lambda='+s[0]+'\\,\\text{nm}='+N(R,s[0]/100)+'\\times10^{-7}\\,\\text{m}$$$$f=\\frac{c}{\\lambda}=\\frac{3\\times10^{8}\\,\\text{m/s}}{'+N(R,s[0]/100)+'\\times10^{-7}\\,\\text{m}}='+N(R,s[1]/10,4)+'\\times10^{15}\\,\\text{Hz}='+N(R,s[1])+'\\times10^{14}\\,\\text{Hz}$$'};
+ }},
+ {lic:3, gera:function(R){
+   var E=R.de([3,6,9,12,15,30,60,150]), B=arr(E/0.3);
+   if(R.de([0,1])) return {tipo:'numero',
+     dado:'Uma onda eletromagnética plana se propaga no vácuo. A amplitude do campo elétrico é $E_m='+E+'$ V/m. Use '+C+' e $1$ nT $=10^{-9}$ T.',
+     fala:'Qual a amplitude do campo magnético, em nT?', un:'nT', resposta:B, tol:tolDe(B),
+     porque:'As amplitudes dos dois campos estão ligadas pela velocidade da luz: $c=E_m/B_m$.',
+     conta:'$$B_m=\\frac{E_m}{c}=\\frac{'+E+'\\,\\text{V/m}}{3\\times10^{8}\\,\\text{m/s}}='+N(R,E/3)+'\\times10^{-8}\\,\\text{T}='+N(R,B)+'\\times10^{-9}\\,\\text{T}='+N(R,B)+'\\,\\text{nT}$$'};
+   return {tipo:'numero',
+     dado:'Uma onda eletromagnética plana se propaga no vácuo. A amplitude do campo magnético é $B_m='+N(R,B)+'$ nT. Use '+C+' e $1$ nT $=10^{-9}$ T.',
+     fala:'Qual a amplitude do campo elétrico, em V/m?', un:'V/m', resposta:E, tol:tolDe(E),
+     porque:'As amplitudes dos dois campos estão ligadas pela velocidade da luz: $E_m=c\\,B_m$.',
+     conta:'$$B_m='+N(R,B)+'\\,\\text{nT}='+N(R,B)+'\\times10^{-9}\\,\\text{T}$$$$E_m=c\\,B_m=3\\times10^{8}\\,\\text{m/s}\\cdot'+N(R,B)+'\\times10^{-9}\\,\\text{T}='+N(R,3*B)+'\\times10^{-1}='+E+'\\,\\text{V/m}$$'};
+ }},
+ {lic:3, gera:function(R){
+   var ax=R.emb([0,1,2]), S=[ax[0],R.de([1,-1])], E=[ax[1],R.de([1,-1])], B=cruz(S,E), Bo=[B[0],-B[1]];
+   var o=R.alt('$'+rot(B)+'$',['$'+rot(Bo)+'$','$'+rot(S)+'$','$'+rot(E)+'$']);
+   return {tipo:'escolha',
+     dado:'Uma onda eletromagnética plana se propaga no vácuo no sentido $'+rot(S)+'$. Num certo ponto e instante, o campo elétrico $\\vec E$ aponta para $'+rot(E)+'$. O sentido de propagação é o de $\\vec E\\times\\vec B$. Ciclo dos eixos: $\\hat\\imath\\times\\hat\\jmath=\\hat k$, $\\hat\\jmath\\times\\hat k=\\hat\\imath$, $\\hat k\\times\\hat\\imath=\\hat\\jmath$.',
+     fala:'Para onde aponta o campo magnético $\\vec B$ nesse ponto e instante?', opcoes:o.opcoes, certa:o.certa,
+     porque:'$\\vec E$, $\\vec B$ e a propagação são perpendiculares entre si, então $\\vec B$ fica no eixo $'+EIXO[B[0]]+'$. O sinal é o que faz $\\vec E\\times\\vec B$ dar $'+rot(S)+'$.',
+     conta:'$$('+uni(E)+')\\times('+uni(B)+')='+uni(S)+'\\quad(\\text{certo})$$$$('+uni(E)+')\\times('+uni(Bo)+')='+uni([S[0],-S[1]])+'\\quad(\\text{errado})$$'};
+ }},
+ {lic:3, gera:function(R){
+   var s=R.de([[0.8,4,750],[0.96,4.8,625],[1,5,600],[1.2,6,500],[1.25,6.25,480],[1.5,7.5,400]]), Em=R.de([2,5,10,20]);
+   return {tipo:'numero',
+     dado:'Uma onda eletromagnética plana se propaga no vácuo no sentido $+x$. O campo elétrico é $$E_y=('+Em+'\\,\\text{V/m})\\operatorname{sen}(kx-\\omega t)\\qquad\\text{com}\\quad\\omega='+cpi(R,s[0])+'\\times10^{15}\\ \\text{rad/s}$$ Use '+C+' e $1$ nm $=10^{-9}$ m.',
+     fala:'Qual o comprimento de onda, em nm?', un:'nm', resposta:s[2], tol:tolDe(s[2]),
+     porque:'O número que multiplica $t$ é $\\omega=2\\pi f$. Com a frequência, $c=\\lambda f$ dá o comprimento de onda.',
+     conta:'$$f=\\frac{\\omega}{2\\pi}=\\frac{'+cpi(R,s[0])+'\\times10^{15}}{2\\pi}='+N(R,s[0]/2,4)+'\\times10^{15}='+N(R,s[1])+'\\times10^{14}\\,\\text{Hz}$$$$\\lambda=\\frac{c}{f}=\\frac{3\\times10^{8}\\,\\text{m/s}}{'+N(R,s[1])+'\\times10^{14}\\,\\text{Hz}}='+N(R,s[2]/100)+'\\times10^{-7}\\,\\text{m}='+s[2]+'\\,\\text{nm}$$'};
+ }},
+ {lic:3, gera:function(R){
+   var esp=['ondas de rádio','micro-ondas','infravermelho','luz visível','ultravioleta','raios X','raios gama'];
+   var idx=R.emb([0,1,2,3,4,5,6]).slice(0,3), ord=idx.slice().sort(function(a,b){return a-b});
+   var q=R.de([['a maior frequência',2],['a menor frequência',0],['o maior comprimento de onda',0],['o menor comprimento de onda',2]]);
+   function cap(t){return t.charAt(0).toUpperCase()+t.slice(1)}
+   var certa=esp[ord[q[1]]], er=ord.filter(function(_,i){return i!==q[1]}).map(function(i){return cap(esp[i])});
+   var o=R.alt(cap(certa),er.concat(['As três empatam, pois todas andam a $c$']));
+   return {tipo:'escolha',
+     dado:'Três ondas eletromagnéticas se propagam no vácuo, todas a '+C+': '+esp[idx[0]]+', '+esp[idx[1]]+' e '+esp[idx[2]]+'. No vácuo vale $c=\\lambda f$.',
+     fala:'Qual delas tem '+q[0]+'?', opcoes:o.opcoes, certa:o.certa,
+     porque:'Frequência crescente: rádio, micro-ondas, infravermelho, visível, ultravioleta, raios X, raios gama. Com $c$ fixo, maior frequência significa menor comprimento de onda.',
+     conta:'$$f:\\quad\\text{'+esp[ord[0]]+'}&lt;\\text{'+esp[ord[1]]+'}&lt;\\text{'+esp[ord[2]]+'}$$$$\\lambda=\\frac{c}{f}:\\quad\\text{'+esp[ord[0]]+'}&gt;\\text{'+esp[ord[1]]+'}&gt;\\text{'+esp[ord[2]]+'}$$'};
+ }},
+]);
+})();
+
+})();
+(function(){var Banco=window.Banco;
+// Sem08 · banco de simulado
+(function(){
+/* ---- ajudantes de texto (sem sorteio) ---- */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t}return a||1}
+// fração reduzida em TeX (forma canônica: textos iguais se e só se valores iguais)
+function fr(n,d,D){if(d<0){n=-n;d=-d}var g=gcd(n,d);n/=g;d/=g;if(d===1)return String(n);
+  return (n<0?'-':'')+'\\'+(D?'dfrac':'frac')+'{'+Math.abs(n)+'}{'+d+'}'}
+function par(s){return s.charAt(0)==='-'?'\\left('+s+'\\right)':s}
+// decimal com vírgula para dentro de fórmula
+function dc(v){return String(Math.round(v*1000)/1000).replace('.','{,}')}
+// polinômio: lista de [numerador, denominador, variável em TeX]
+function pol(ts){var s='';ts.forEach(function(t){var n=t[0],d=t[1]||1,v=t[2]||'',g=gcd(n,d);n/=g;d/=g;if(!n)return;
+  var an=Math.abs(n),c=d===1?((an===1&&v)?'':String(an)):'\\dfrac{'+an+'}{'+d+'}';
+  s+=(n<0?'-':(s?'+':''))+c+v});return s}
+// (x - a) em TeX
+function xm(a,v){v=v||'x';return a===0?v:(a>0?'('+v+'-'+a+')':'('+v+'+'+(-a)+')')}
+// soma com sinais: lista de textos já com sinal
+function soma(l){var s='';l.forEach(function(t,i){s+=(i&&t.charAt(0)!=='-'?'+':'')+t});return s}
+function iv(e,lo,hi,d,sep){return (e?'[':']')+'\\,'+lo+(sep||',')+'\\ '+hi+'\\,'+(d?']':'[')}
+function fat(n){var f=1;while(n>1)f*=n--;return f}
+
+/* listas pré-filtradas para a resposta sair inteira */
+var GEO=[],GEOK=[];
+(function(){var as=[2,3,4,6,8,9,10,12,15],qs=[[1,3],[2,3],[1,4],[3,4],[-1,2],[-1,3],[1,5],[2,5],[-2,3],[-1,4],[3,5]];
+  as.forEach(function(a){qs.forEach(function(q){if((a*q[1])%(q[1]-q[0])===0&&!(a===6&&q[0]===1&&q[1]===3))GEO.push([a,q[0],q[1]])})});
+  [2,3,4,6,8,9,12,16,18,24,27,36,54].forEach(function(a){[[1,2],[1,3],[2,3],[3,4]].forEach(function(q){[1,2,3].forEach(function(k){
+    var n=a*Math.pow(q[0],k),d=Math.pow(q[1],k-1)*(q[1]-q[0]);if(n%d===0)GEOK.push([a,q[0],q[1],k])})})});
+})();
+
+Banco([
+/* ================= lição 0 · somas parciais e testes ================= */
+{lic:0, gera:function(R){
+  var quad=R.int(0,2)===0,p=R.int(2,5),c=R.de([-3,-2,-1,1,2,3,4]),N=quad?R.de([3,4]):R.de([4,5,6]);
+  var f=function(n){return quad?n*n+c:p*n+c},ts=[],S=0,n;
+  for(n=1;n<=N;n++){ts.push(par(String(f(n))));S+=f(n)}
+  var an=(quad?'n^2':p+'n')+(c<0?c:'+'+c);
+  return {tipo:'numero',
+    dado:'$a_n='+an+'\\qquad s_{'+N+'}=\\displaystyle\\sum_{n=1}^{'+N+'}a_n$',
+    fala:'Quanto vale a soma parcial $s_{'+N+'}$?',un:' ',resposta:S,tol:.01,
+    porque:'Soma parcial é a soma só dos primeiros termos. Calcule cada termo e some.',
+    conta:'$$s_{'+N+'}=a_1+a_2+\\dots+a_{'+N+'}='+ts.join('+')+'='+S+'$$'};
+}},
+{lic:0, gera:function(R){
+  var C=R.int(2,5),k=R.int(2,7),A=k*C,B=R.int(1,9),D=R.int(1,9);
+  return {tipo:'numero',
+    dado:'As somas parciais da série $\\displaystyle\\sum_{n=1}^{\\infty}a_n$ são $\\ s_n=\\dfrac{'+A+'n+'+B+'}{'+C+'n+'+D+'}$',
+    fala:'Quanto vale a soma da série?',un:' ',resposta:k,tol:.01,
+    porque:'A série é o limite das somas parciais. Divida em cima e embaixo por $n$.',
+    conta:'$$\\sum_{n=1}^{\\infty}a_n=\\lim_{n\\to\\infty}s_n=\\lim_{n\\to\\infty}\\frac{'+A+'+'+B+'/n}{'+C+'+'+D+'/n}=\\frac{'+A+'}{'+C+'}='+k+'$$'};
+}},
+{lic:0, gera:function(R){
+  var c=R.int(1,3),b=R.int(1,5),N=R.int(3,6),s=function(n){return c*n*n+b*n},r=s(N)-s(N-1);
+  var cc=c===1?'':c+'\\cdot',cn=(c===1?'':c)+'n^2+'+(b===1?'':b)+'n';
+  return {tipo:'numero',
+    dado:'A soma dos $n$ primeiros termos de uma sequência é $\\ s_n=a_1+a_2+\\dots+a_n='+cn+'$',
+    fala:'Quanto vale o termo $a_{'+N+'}$?',un:' ',resposta:r,tol:.01,
+    porque:'A soma até $'+N+'$ menos a soma até $'+(N-1)+'$ deixa só o termo $a_{'+N+'}$.',
+    conta:'$$s_{'+N+'}='+cc+N+'^2+'+b+'\\cdot'+N+'='+s(N)+'\\qquad s_{'+(N-1)+'}='+cc+(N-1)+'^2+'+b+'\\cdot'+(N-1)+'='+s(N-1)+'$$'+
+      '$$a_{'+N+'}=s_{'+N+'}-s_{'+(N-1)+'}='+s(N)+'-'+s(N-1)+'='+r+'$$'};
+}},
+{lic:0, gera:function(R){
+  var a=R.de([2,3,4,7]),c=R.de([5,11,13]),d=R.de([2,3,4,6]),g=R.int(1,3),ng=g===1?'n':'n^'+g;
+  var o=R.alt('Diverge, pois $\\lim a_n='+fr(a,c,1)+'\\neq0$',
+    ['Converge para $'+fr(a,c,1)+'$','Converge, pois $\\lim a_n=0$','Diverge, pois $\\lim a_n='+fr(1,d,1)+'\\neq0$']);
+  return {tipo:'escolha',
+    dado:'$$\\sum_{n=1}^{\\infty}\\frac{'+a+ng+'+1}{'+c+ng+'+'+d+'}$$',
+    fala:'A série converge ou diverge?',opcoes:o.opcoes,certa:o.certa,
+    porque:'Teste da divergência. O limite do termo não é zero, então a série diverge. Esse limite não é a soma.',
+    conta:'$$\\lim_{n\\to\\infty}\\frac{'+a+ng+'+1}{'+c+ng+'+'+d+'}=\\lim_{n\\to\\infty}\\frac{'+a+'+1/'+ng+'}{'+c+'+'+d+'/'+ng+'}=\\frac{'+a+'}{'+c+'}\\neq0\\ \\Rightarrow\\ \\text{diverge}$$'};
+}},
+{lic:0, gera:function(R){
+  var q=R.de([[1,5],[3,4],[2,5],[3,5],[1,8],[3,2],[5,4],[5,2],[1,4]]),p=R.int(1,4),alt=R.int(0,1),a=q[0],b=q[1],L=a/b;
+  if(a===1&&b===4&&p===2)p=3;
+  var np=p===1?'n':'n^'+p,num=(alt?'(-1)^n\\,':'')+np+(a===1?'':'\\cdot'+a+'^n'),e=p===1?'':'^'+p;
+  return {tipo:'numero',
+    dado:'$$\\sum_{n=1}^{\\infty}\\frac{'+num+'}{'+b+'^n}$$',
+    fala:'Quanto vale $L$ no teste da razão?',un:' ',resposta:L,tol:.005,
+    porque:L<1?'$L$ menor que 1: a série converge. $L$ é a razão limite, não a soma.':'$L$ maior que 1: a série diverge.',
+    conta:'$$\\left|\\frac{a_{n+1}}{a_n}\\right|=\\frac{(n+1)'+e+'}{'+np+'}'+(a===1?'':'\\cdot\\frac{'+a+'^{n+1}}{'+a+'^n}')+'\\cdot\\frac{'+b+'^n}{'+b+'^{n+1}}=\\frac{'+a+'}{'+b+'}\\left(1+\\frac1n\\right)'+e+'$$'+
+      '$$L=\\lim_{n\\to\\infty}\\frac{'+a+'}{'+b+'}\\left(1+\\frac1n\\right)'+e+'=\\frac{'+a+'}{'+b+'}='+dc(L)+'$$'};
+}},
+{lic:0, gera:function(R){
+  var a=R.int(2,9),A=R.int(0,1)===0,o;
+  if(A){o=R.alt('$L=0$, converge',['$L='+a+'$, diverge','$L=1$, inconclusivo','$L=\\infty$, diverge']);
+    return {tipo:'escolha',dado:'$$\\sum_{n=0}^{\\infty}\\frac{'+a+'^n}{n!}$$',
+      fala:'Aplique o teste da razão. Quanto vale $L$ e o que se conclui?',opcoes:o.opcoes,certa:o.certa,
+      porque:'O fatorial embaixo cresce mais rápido que qualquer potência. A razão vai a zero.',
+      conta:'$$\\left|\\frac{a_{n+1}}{a_n}\\right|=\\frac{'+a+'^{n+1}}{(n+1)!}\\cdot\\frac{n!}{'+a+'^n}=\\frac{'+a+'}{n+1}$$$$L=\\lim_{n\\to\\infty}\\frac{'+a+'}{n+1}=0&lt;1\\ \\Rightarrow\\ \\text{converge}$$'}}
+  o=R.alt('$L=\\infty$, diverge',['$L=0$, converge','$L=\\dfrac{1}{'+a+'}$, converge','$L=1$, inconclusivo']);
+  return {tipo:'escolha',dado:'$$\\sum_{n=1}^{\\infty}\\frac{n!}{'+a+'^n}$$',
+    fala:'Aplique o teste da razão. Quanto vale $L$ e o que se conclui?',opcoes:o.opcoes,certa:o.certa,
+    porque:'O fatorial em cima vence a potência. A razão cresce sem parar e a série diverge.',
+    conta:'$$\\left|\\frac{a_{n+1}}{a_n}\\right|=\\frac{(n+1)!}{'+a+'^{n+1}}\\cdot\\frac{'+a+'^n}{n!}=\\frac{n+1}{'+a+'}$$$$L=\\lim_{n\\to\\infty}\\frac{n+1}{'+a+'}=\\infty\\ \\Rightarrow\\ \\text{diverge}$$'};
+}},
+
+/* ================= lição 1 · série geométrica ================= */
+{lic:1, gera:function(R){
+  var t=R.de(GEO),a=t[0],p=t[1],d=t[2],S=a*d/(d-p),ts=[],k;
+  for(k=0;k<4;k++)ts.push(fr(a*Math.pow(p,k),Math.pow(d,k),1));
+  return {tipo:'numero',
+    dado:'$$'+soma(ts)+'+\\dots$$',
+    fala:'Quanto vale a soma infinita?',un:' ',resposta:S,tol:.01,
+    porque:'Razão é um termo dividido pelo anterior. Como $|q|&lt;1$, a soma é $a_1/(1-q)$.',
+    conta:'$$q=\\frac{a_2}{a_1}='+fr(p,d)+'\\qquad S_\\infty=\\frac{a_1}{1-q}=\\frac{'+a+'}{1-'+par(fr(p,d))+'}=\\frac{'+a+'}{\\,'+(d-p)+'/'+d+'\\,}='+a+'\\cdot\\frac{'+d+'}{'+(d-p)+'}='+S+'$$'};
+}},
+{lic:1, gera:function(R){
+  var t=R.de(GEOK),a=t[0],p=t[1],d=t[2],k=t[3],pn=a*Math.pow(p,k),pd=Math.pow(d,k),S=pn/(Math.pow(d,k-1)*(d-p));
+  return {tipo:'numero',
+    dado:'$$\\sum_{n='+k+'}^{\\infty}'+a+'\\left(\\frac{'+p+'}{'+d+'}\\right)^{n}$$',
+    fala:'Quanto vale a soma? Atenção ao índice inicial.',un:' ',resposta:S,tol:.01,
+    porque:'Na fórmula entra o primeiro termo que aparece de fato, aqui o de $n='+k+'$.',
+    conta:'$$a_1='+a+'\\left(\\frac{'+p+'}{'+d+'}\\right)^{'+k+'}='+fr(pn,pd)+'\\qquad q=\\frac{'+p+'}{'+d+'}$$'+
+      '$$S_\\infty=\\frac{a_1}{1-q}=\\frac{'+fr(pn,pd)+'}{\\,'+(d-p)+'/'+d+'\\,}='+fr(pn,pd)+'\\cdot\\frac{'+d+'}{'+(d-p)+'}='+S+'$$'};
+}},
+{lic:1, gera:function(R){
+  var div=R.int(0,1)===0,q=div?R.de([[3,2],[4,3],[5,4],[5,3],[-3,2],[-4,3]]):R.de([[2,5],[3,5],[1,6],[-1,4],[-2,5],[1,5],[-3,5]]);
+  var a=R.de([2,3,5,6,10]),p=q[0],d=q[1],F=fr(a*d,d-p,1),o,C=function(s){return 'Converge para $'+s+'$'};
+  var dado='$$\\sum_{n=0}^{\\infty}'+a+'\\left('+fr(p,d)+'\\right)^{n}$$';
+  if(div){o=R.alt('Diverge',[C(F),C(fr(a*d,p-d,1)),C(fr(d,d-p,1))]);
+    return {tipo:'escolha',dado:dado,fala:'O que acontece com essa série?',opcoes:o.opcoes,certa:o.certa,
+      porque:'Com $|q|\\ge1$ os termos não vão a zero. A fórmula $a_1/(1-q)$ não vale.',
+      conta:'$$|q|=\\frac{'+Math.abs(p)+'}{'+d+'}\\ge1\\ \\Rightarrow\\ \\text{diverge}\\qquad\\left(\\frac{'+a+'}{1-'+par(fr(p,d))+'}='+fr(a*d,d-p)+'\\ \\text{não vale}\\right)$$'}}
+  o=R.alt(C(F),['Diverge',C(fr(a*d,d+p,1)),C(fr(a*p,d-p,1))]);
+  return {tipo:'escolha',dado:dado,fala:'O que acontece com essa série?',opcoes:o.opcoes,certa:o.certa,
+    porque:'$|q|&lt;1$, então converge. Começa em $n=0$: o primeiro termo é $'+a+'$. Cuidado com o sinal em $1-q$.',
+    conta:'$$|q|=\\frac{'+Math.abs(p)+'}{'+d+'}&lt;1\\qquad S_\\infty=\\frac{a_1}{1-q}=\\frac{'+a+'}{1-'+par(fr(p,d))+'}=\\frac{'+a+'}{\\,'+(d-p)+'/'+d+'\\,}='+fr(a*d,d-p)+'$$'};
+}},
+{lic:1, gera:function(R){
+  var t=R.de([['3',10,1,3],['6',10,2,3],['18',100,2,11],['27',100,3,11],['36',100,4,11],['45',100,5,11],['54',100,6,11],['63',100,7,11],['72',100,8,11],['81',100,9,11],['12',100,4,33],['15',100,5,33],['24',100,8,33]]);
+  var per=t[0],b=t[1],dz='0{,}'+(b===10?per+per+per+per:per+per+per)+'\\dots';
+  return {tipo:'numero',
+    dado:'$$'+dz+'=\\frac{'+per+'}{'+b+'}+\\frac{'+per+'}{'+b+'^2}+\\frac{'+per+'}{'+b+'^3}+\\dots$$',
+    fala:'A soma é uma fração irredutível de denominador $'+t[3]+'$. Qual é o numerador?',un:' ',resposta:t[2],tol:.01,
+    porque:'Dízima periódica é uma série geométrica de razão $1/'+b+'$.',
+    conta:'$$a_1=\\frac{'+per+'}{'+b+'}\\qquad q=\\frac{1}{'+b+'}$$$$S_\\infty=\\frac{a_1}{1-q}=\\frac{'+per+'/'+b+'}{'+(b-1)+'/'+b+'}=\\frac{'+per+'}{'+(b-1)+'}=\\frac{'+t[2]+'}{'+t[3]+'}$$'};
+}},
+{lic:1, gera:function(R){
+  var C=R.de([20,30,40,50,60]),pct=R.de([50,60,75,80,90]),S=C*100/(100-pct),r=dc(pct/100);
+  return {tipo:'numero',
+    dado:'Um rastreador consome '+C+' mAh no primeiro dia. Em cada dia seguinte consome '+pct+'% do consumo do dia anterior.'+
+      '$$\\text{total}='+C+'+'+C+'\\cdot'+r+'+'+C+'\\cdot'+r+'^2+'+C+'\\cdot'+r+'^3+\\dots$$',
+    fala:'Qual é o consumo total acumulado se ele funcionar para sempre?',un:'mAh',resposta:S,tol:.01,
+    porque:'Os consumos diários formam uma PG de razão $'+r+'$. Como $|q|&lt;1$, o total tem teto.',
+    conta:'$$a_1='+C+'\\qquad q='+r+'\\qquad S_\\infty=\\frac{a_1}{1-q}=\\frac{'+C+'}{1-'+r+'}=\\frac{'+C+'}{'+dc(1-pct/100)+'}='+S+'$$'};
+}},
+{lic:1, gera:function(R){
+  var a=R.de([2,3,4,5,7]),q=R.de([2,3,-2]),n=R.de([4,5,6]);if(a===3&&q===2&&n===4)n=5;
+  var S=0,k,ts=[],Q=Math.pow(q,n);for(k=0;k<n;k++){S+=a*Math.pow(q,k);ts.push(String(a*Math.pow(q,k)))}
+  var ult=ts[n-1],qs=par(String(q));
+  return {tipo:'numero',
+    dado:'$$\\sum_{k=1}^{'+n+'}'+a+'\\cdot'+qs+'^{k-1}='+soma(ts.slice(0,3))+'+\\dots'+(ult.charAt(0)==='-'?'':'+')+ult+'$$',
+    fala:'Quanto vale essa soma finita, de '+n+' termos?',un:' ',resposta:S,tol:.01,
+    porque:'Soma parcial da PG: $S_n=a_1\\,(1-q^n)/(1-q)$. Vale para qualquer razão diferente de 1.',
+    conta:'$$S_{'+n+'}=a_1\\,\\frac{1-q^{'+n+'}}{1-q}='+a+'\\cdot\\frac{1-'+qs+'^{'+n+'}}{1-'+qs+'}='+a+'\\cdot\\frac{'+(1-Q)+'}{'+(1-q)+'}='+S+'$$'};
+}},
+
+/* ================= lição 2 · séries de potências ================= */
+{lic:2, gera:function(R){
+  var c=R.de([2,4,5,10]),a=R.de([-3,-2,-1,0,1,2,4,5]),p=R.int(1,2),F=R.int(1,4),inv=F===2||F===4,Rr=inv?1/c:c;
+  var X=xm(a),xn=X+'^n',np=p===1?'n':'n^2',e=p===1?'':'^2',t,rz;
+  if(F===1)t='\\frac{'+xn+'}{'+np+'\\cdot'+c+'^n}';
+  if(F===2)t='\\frac{'+c+'^n\\,'+xn+'}{'+np+'}';
+  if(F===3)t='\\frac{'+np+'\\,'+xn+'}{'+c+'^n}';
+  if(F===4)t=np+'\\cdot'+c+'^n\\,'+xn;
+  rz=F<=2?'\\left(\\frac{n}{n+1}\\right)'+e:'\\left(\\frac{n+1}{n}\\right)'+e;
+  var ab='|'+(a===0?'x':X.slice(1,-1))+'|',k=inv?c+'\\,'+ab:'\\dfrac{'+ab+'}{'+c+'}';
+  return {tipo:'numero',
+    dado:'$$\\sum_{n=1}^{\\infty}'+t+'$$',
+    fala:'Qual é o raio de convergência $R$?',un:' ',resposta:Rr,tol:.005,
+    porque:'Teste da razão com $x$ como letra. Depois resolva $L&lt;1$ e deixe $|x-a|$ sozinho.',
+    conta:'$$\\left|\\frac{a_{n+1}}{a_n}\\right|='+k+'\\cdot\\underbrace{'+rz+'}_{\\to\\,1}\\quad\\Rightarrow\\quad L='+k+'$$'+
+      '$$L&lt;1\\ \\Rightarrow\\ '+ab+'&lt;'+(inv?'\\frac{1}{'+c+'}':c)+'\\ \\Rightarrow\\ R='+dc(Rr)+'$$'};
+}},
+{lic:2, gera:function(R){
+  var a=R.de([-2,-1,1,2,3,5]),c=R.de([2,3,4]),alt=R.int(0,1),lo=a-c,hi=a+c,X=xm(a),ab='|'+X.slice(1,-1)+'|';
+  var t='\\frac{'+(alt?'(-1)^n\\,':'')+X+'^n}{n\\cdot'+c+'^n}';
+  var certa=alt?iv(0,lo,hi,1):iv(1,lo,hi,0),outra=alt?iv(1,lo,hi,0):iv(0,lo,hi,1);
+  var o=R.alt('$'+certa+'$',['$'+outra+'$','$'+iv(0,lo,hi,0)+'$','$'+iv(1,lo,hi,1)+'$']);
+  var H='\\sum_{n=1}^{\\infty}\\frac{1}{n}\\ \\text{(harmônica, diverge)}',Al='\\sum_{n=1}^{\\infty}\\frac{(-1)^n}{n}\\ \\text{(harmônica alternada, converge)}';
+  return {tipo:'escolha',
+    dado:'$$\\sum_{n=1}^{\\infty}'+t+'$$',
+    fala:'Qual é o intervalo de convergência?',opcoes:o.opcoes,certa:o.certa,
+    porque:'A razão dá o raio. Nas pontas $L=1$, então troque $x$ e reconheça a série. Colchete fechado só onde converge.',
+    conta:'$$L=\\frac{'+ab+'}{'+c+'}&lt;1\\ \\Rightarrow\\ '+ab+'&lt;'+c+'\\ \\Rightarrow\\ '+lo+'&lt;x&lt;'+hi+'$$'+
+      '$$x='+hi+':\\quad '+(alt?Al:H)+'$$$$x='+lo+':\\quad '+(alt?H:Al)+'$$$$\\text{intervalo: }'+certa+'$$'};
+}},
+{lic:2, gera:function(R){
+  var k=R.int(3,7),s=R.de([1,-1]),k2=k*k,k3=k2*k,o,P=function(l){return '$'+pol(l)+'+\\dots$'};
+  var cer=[[1],[s*k,1,'x'],[k2,1,'x^2'],[s*k3,1,'x^3']];
+  if(s>0)o=R.alt(P(cer),[P([[1],[-k,1,'x'],[k2,1,'x^2'],[-k3,1,'x^3']]),P([[1],[k,1,'x'],[k,1,'x^2'],[k,1,'x^3']]),P([[1],[k,1,'x'],[k2,2,'x^2'],[k3,6,'x^3']])]);
+  else o=R.alt(P(cer),[P([[1],[k,1,'x'],[k2,1,'x^2'],[k3,1,'x^3']]),P([[1],[-k,1,'x'],[k,1,'x^2'],[-k,1,'x^3']]),P([[1],[-k,1,'x'],[-k2,1,'x^2'],[-k3,1,'x^3']])]);
+  var q=(s>0?'':'-')+k+'x';
+  return {tipo:'escolha',
+    dado:'$$f(x)=\\frac{1}{1'+(s>0?'-':'+')+k+'x}$$',
+    fala:'Qual é a série de potências de $f$ em torno de $x=0$?',opcoes:o.opcoes,certa:o.certa,
+    porque:'Molde da geométrica $\\dfrac{1}{1-q}$ com $q='+q+'$. O $'+k+'$ também é elevado a $n$. Aqui não entra fatorial.',
+    conta:'$$\\frac{1}{1-q}=\\sum_{n=0}^{\\infty}q^n\\qquad q='+q+'$$$$\\sum_{n=0}^{\\infty}('+q+')^n=1'+(s>0?'+':'-')+k+'x+'+k+'^2x^2'+(s>0?'+':'-')+k+'^3x^3+\\dots='+pol(cer)+'+\\dots$$'};
+}},
+{lic:2, gera:function(R){
+  var t=R.de([['0{,}2',5],['0{,}25',4],['0{,}5',2],['0{,}05',20],['0{,}04',25],['0{,}1',10]]),d0=R.de([30,40,50,60,80]),V0=R.de([120,150,200,250]);
+  var Rr=t[1],lo=d0-Rr,hi=d0+Rr,qual=R.int(0,2);
+  return {tipo:'numero',
+    dado:'Leitura de um sensor ultrassônico em função da distância $d$:$$V(d)=V_0\\sum_{n=0}^{\\infty}\\big[k\\,(d-d_0)\\big]^n$$$V_0='+V0+'$ mV, $\\ d_0='+d0+'$ cm, $\\ k='+t[0]+'\\ \\text{cm}^{-1}$',
+    fala:['Qual é o raio de convergência $R$?','Qual é o extremo inferior do intervalo de convergência?','Qual é o extremo superior do intervalo de convergência?'][qual],
+    un:'cm',resposta:[Rr,lo,hi][qual],tol:.01,
+    porque:'É geométrica de razão $q=k\\,(d-d_0)$. Converge se $|q|&lt;1$. O centro é $d_0$ e o raio é $1/k$.',
+    conta:'$$|'+t[0]+'\\,(d-'+d0+')|&lt;1\\ \\Rightarrow\\ |d-'+d0+'|&lt;\\frac{1}{'+t[0]+'}='+Rr+'$$$$'+d0+'-'+Rr+'&lt;d&lt;'+d0+'+'+Rr+'\\ \\Rightarrow\\ '+lo+'&lt;d&lt;'+hi+'\\qquad R='+Rr+'$$'};
+}},
+{lic:2, gera:function(R){
+  var c=R.de([2,4,5]),m=R.int(1,c-1)*R.de([1,-1]),tt=R.int(1,3),A=(c-m)*tt,S=c*tt,a=R.de([-2,-1,1,2,3]),x0=a+m,X=xm(a);
+  return {tipo:'numero',
+    dado:'$$f(x)=\\sum_{n=0}^{\\infty}'+A+'\\left(\\frac{'+X.slice(1,-1)+'}{'+c+'}\\right)^{n}\\qquad x='+x0+'$$',
+    fala:'Quanto vale $f('+x0+')$?',un:' ',resposta:S,tol:.01,
+    porque:'Para cada $x$ a série vira uma geométrica numérica. Ache a razão, confira $|q|&lt;1$ e use $a_1/(1-q)$.',
+    conta:'$$q=\\frac{'+par(String(x0))+'-'+par(String(a))+'}{'+c+'}='+fr(m,c)+'\\qquad|q|&lt;1$$'+
+      '$$f('+x0+')=\\frac{a_1}{1-q}=\\frac{'+A+'}{1-'+par(fr(m,c))+'}=\\frac{'+A+'}{\\,'+(c-m)+'/'+c+'\\,}='+A+'\\cdot\\frac{'+c+'}{'+(c-m)+'}='+S+'$$'};
+}},
+{lic:2, gera:function(R){
+  var c=R.de([2,4,5]),a=R.de([-4,-3,-2,-1,1,2,3,4]),r=1/c,X=xm(a),ab='|'+X.slice(1,-1)+'|',S=';';
+  var cer=iv(0,dc(a-r),dc(a+r),0,S);
+  var o=R.alt('$'+cer+'$',['$'+iv(0,a-c,a+c,0,S)+'$','$'+iv(0,dc(-r),dc(r),0,S)+'$','$'+iv(1,dc(a-r),dc(a+r),1,S)+'$']);
+  return {tipo:'escolha',
+    dado:'$$\\sum_{n=0}^{\\infty}'+c+'^n\\,'+X+'^n$$',
+    fala:'Qual é o intervalo de convergência?',opcoes:o.opcoes,certa:o.certa,
+    porque:'É geométrica de razão $q='+c+X+'$. O raio é $1/'+c+'$ em volta do centro $'+a+'$. Nas pontas $|q|=1$ e ela diverge.',
+    conta:'$$|q|=|'+c+X+'|&lt;1\\ \\Rightarrow\\ '+ab+'&lt;\\frac{1}{'+c+'}='+dc(r)+'$$$$'+a+'-'+dc(r)+'&lt;x&lt;'+a+'+'+dc(r)+'\\ \\Rightarrow\\ '+cer+'$$'};
+}},
+
+/* ================= lição 3 · Taylor e Maclaurin ================= */
+{lic:3, gera:function(R){
+  var n=R.int(2,4),a=R.de([0,0,1,2,-1]),t=R.int(1,8)*R.de([1,-1]),v=[R.int(1,6),R.int(1,5)*R.de([1,-1]),R.int(1,9)*R.de([1,-1]),R.int(1,9)*R.de([1,-1]),R.int(5,30)];
+  v[n]=n===2?t:(n===3?3*t:12*t);
+  var nomes=["f","f\\,'","f\\,''","f\\,'''","f^{(4)}"],l=[],i,top=Math.max(n,3);
+  for(i=0;i<=top;i++)l.push(nomes[i]+'('+a+')='+v[i]);
+  var X=xm(a)+(n>1?'^'+n:''),r=v[n]/fat(n);
+  return {tipo:'numero',
+    dado:'$'+l.join(',\\quad ')+'$',
+    fala:'Qual é o coeficiente de $'+X+'$ na série de '+(a===0?'Maclaurin de $f$':'Taylor de $f$ centrada em $'+a+'$')+'?',un:' ',resposta:r,tol:.01,
+    porque:'O coeficiente é a derivada de ordem $'+n+'$ no centro dividida por $'+n+'!$. Não esqueça o fatorial.',
+    conta:'$$c_{'+n+'}=\\frac{'+nomes[n]+'('+a+')}{'+n+'!}=\\frac{'+v[n]+'}{'+fat(n)+'}='+dc(r)+'$$'};
+}},
+{lic:3, gera:function(R){
+  var k=R.de([2,3,4,-1,-2,-3]),k2=k*k,k3=k2*k,kx=(k===-1?'-':k)+'x';
+  var cer=[[1],[k,1,'x'],[k2,2,'x^2'],[k3,6,'x^3']];
+  var o=R.alt('$'+pol(cer)+'$',['$'+pol([[1],[k,1,'x'],[k2,1,'x^2'],[k3,1,'x^3']])+'$','$'+pol([[1],[k,1,'x'],[k,2,'x^2'],[k,6,'x^3']])+'$',
+    '$'+pol([[1],[-k,1,'x'],[k2,2,'x^2'],[-k3,6,'x^3']])+'$']);
+  return {tipo:'escolha',
+    dado:'$$f(x)=e^{'+kx+'}$$',
+    fala:'Qual é o polinômio de Maclaurin de grau 3 de $f$?',opcoes:o.opcoes,certa:o.certa,
+    porque:'Troque $x$ por $'+kx+'$ na série de $e^x$. O número é elevado junto com o $x$ e o fatorial continua embaixo.',
+    conta:'$$e^u=1+u+\\frac{u^2}{2!}+\\frac{u^3}{3!}+\\dots\\qquad u='+kx+'$$$$1+('+kx+')+\\frac{('+kx+')^2}{2}+\\frac{('+kx+')^3}{6}='+pol(cer)+'$$'};
+}},
+{lic:3, gera:function(R){
+  var t=R.de([['e',1],['e',2],['e',3],['e',4],['e',5],['e',-1],['e',-2],['c',1],['c',3],['c',4],['c',5],['c',6],['s',6],['s',12]]),m=t[1],x=m/10,xs=dc(x),r,d,f,c,p;
+  if(t[0]==='e'){r=(1000+100*m+5*m*m)/1000;f='e^{x}';d='três primeiros termos';p='$e^x\\approx1+x+\\dfrac{x^2}{2!}$. Perto de zero poucos termos já bastam.';
+    c='$$e^{'+xs+'}\\approx1+'+par(xs)+'+\\frac{'+par(xs)+'^2}{2}=1'+(m<0?'-':'+')+dc(Math.abs(x))+'+'+dc(x*x/2)+'='+dc(r)+'$$'}
+  else if(t[0]==='c'){r=(1000-5*m*m)/1000;f='\\cos x';d='dois primeiros termos não nulos';p='$\\cos x\\approx1-\\dfrac{x^2}{2!}$. Só potências pares, com sinal alternado.';
+    c='$$\\cos('+xs+')\\approx1-\\frac{'+xs+'^2}{2}=1-\\frac{'+dc(x*x)+'}{2}=1-'+dc(x*x/2)+'='+dc(r)+'$$'}
+  else{r=Math.round(1000*(x-x*x*x/6))/1000;f='\\operatorname{sen}x';d='dois primeiros termos não nulos';p='$\\operatorname{sen}x\\approx x-\\dfrac{x^3}{3!}$. Só potências ímpares, com fatorial embaixo.';
+    c='$$\\operatorname{sen}('+xs+')\\approx'+xs+'-\\frac{'+xs+'^3}{6}='+xs+'-\\frac{'+dc(x*x*x)+'}{6}='+xs+'-'+dc(x*x*x/6)+'='+dc(r)+'$$'}
+  return {tipo:'numero',
+    dado:'$f(x)='+f+'\\qquad x='+xs+'\\quad$ Use só os '+d+' da série de Maclaurin de $f$.',
+    fala:'Quanto vale a aproximação de $f('+xs+')$? Responda com 3 casas.',un:' ',resposta:r,tol:.002,porque:p,conta:c};
+}},
+{lic:3, gera:function(R){
+  var t=R.de([['c',2,2],['c',3,2],['c',4,2],['c',6,2],['s',3,3],['s',6,3],['e',3,2],['e',4,2],['e',-3,2],['e',5,2],['e',3,3],['e',-3,3],['e',6,3]]);
+  var k=t[1],n=t[2],kx=k+'x',sg=t[0]==='e'?1:-1,r=sg*Math.pow(k,n)/fat(n),f,base;
+  if(t[0]==='c'){f='\\cos('+kx+')';base='\\cos u=1-\\frac{u^2}{2!}+\\frac{u^4}{4!}-\\dots'}
+  else if(t[0]==='s'){f='\\operatorname{sen}('+kx+')';base='\\operatorname{sen}u=u-\\frac{u^3}{3!}+\\frac{u^5}{5!}-\\dots'}
+  else{f='e^{'+kx+'}';base='e^u=1+u+\\frac{u^2}{2!}+\\frac{u^3}{3!}+\\dots'}
+  return {tipo:'numero',
+    dado:'$$f(x)='+f+'$$',
+    fala:'Qual é o coeficiente de $x^'+n+'$ na série de Maclaurin de $f$?',un:' ',resposta:r,tol:.01,
+    porque:'Troque $u$ por $'+kx+'$ na série conhecida. O $'+k+'$ é elevado junto, o fatorial fica embaixo e o sinal do termo se mantém.',
+    conta:'$$'+base+'\\qquad u='+kx+'$$$$'+(sg<0?'-':'')+'\\frac{('+kx+')^'+n+'}{'+n+'!}='+(sg<0?'-':'')+'\\frac{'+par(String(k))+'^'+n+'}{'+fat(n)+'}\\,x^'+n+'='+dc(r)+'\\,x^'+n+'$$'};
+}},
+{lic:3, gera:function(R){
+  var a=R.de([1,2,3,-1]),b=R.de([0,2,3,5]),f0=a*a*a+b*a,f1=3*a*a+b,f2=6*a,X=xm(a),Y=xm(-a);
+  var cer=[[f0],[f1,1,X],[f2,2,X+'^2']];
+  var o=R.alt('$'+pol(cer)+'$',['$'+pol([[f0],[f1,1,X],[f2,1,X+'^2']])+'$','$'+pol([[f0],[f1,1,'x'],[f2,2,'x^2']])+'$','$'+pol([[f0],[f1,1,Y],[f2,2,Y+'^2']])+'$']);
+  var fx='x^3'+(b?'+'+b+'x':''),d1='3x^2'+(b?'+'+b:''),A=par(String(a));
+  return {tipo:'escolha',
+    dado:'$$f(x)='+fx+'\\qquad\\text{centro } a='+a+'$$',
+    fala:'Qual é o polinômio de Taylor de grau 2 de $f$ em torno de $a='+a+'$?',opcoes:o.opcoes,certa:o.certa,
+    porque:'Derivadas avaliadas no centro, cada uma dividida pelo fatorial, multiplicando potências de $'+X+'$.',
+    conta:'$$f('+a+')='+f0+'\\qquad f\\,\'(x)='+d1+'\\ \\Rightarrow\\ f\\,\'('+a+')='+f1+'\\qquad f\\,\'\'(x)=6x\\ \\Rightarrow\\ f\\,\'\'('+a+')='+f2+'$$'+
+      '$$f(a)+f\\,\'(a)(x-a)+\\frac{f\\,\'\'(a)}{2!}(x-a)^2='+f0+(f1<0?'':'+')+f1+X+(f2<0?'-':'+')+'\\frac{'+Math.abs(f2)+'}{2}'+X+'^2='+pol(cer)+'$$'};
+}},
+{lic:3, gera:function(R){
+  var k=R.int(2,4),cs=R.int(0,1)===0,kx=k+'x',K=function(e){return Math.pow(k,e)},cer,o,W;
+  var D=function(l){return '$'+pol(l)+'$'};
+  if(cs){cer=[[1],[-K(2),2,'x^2'],[K(4),24,'x^4']];
+    W=[[[1],[-K(2),2,'x^2'],[K(4),4,'x^4']],[[1],[-k,2,'x^2'],[k,24,'x^4']],[[1],[K(2),2,'x^2'],[K(4),24,'x^4']]]}
+  else{cer=[[k,1,'x'],[-K(3),6,'x^3'],[K(5),120,'x^5']];
+    W=[[[k,1,'x'],[-K(3),3,'x^3'],[K(5),5,'x^5']],[[k,1,'x'],[-k,6,'x^3'],[k,120,'x^5']],[[k,1,'x'],[K(3),6,'x^3'],[K(5),120,'x^5']]]}
+  o=R.alt(D(cer),W.map(D));
+  return {tipo:'escolha',
+    dado:'$$f(x)='+(cs?'\\cos':'\\operatorname{sen}')+'('+kx+')$$',
+    fala:'Quais são os três primeiros termos não nulos da série de Maclaurin de $f$?',opcoes:o.opcoes,certa:o.certa,
+    porque:(cs?'Cosseno: só potências pares.':'Seno: só potências ímpares.')+' Sinal alterna, fatorial embaixo e o $'+k+'$ elevado junto com o $x$.',
+    conta:cs?'$$\\cos u=1-\\frac{u^2}{2!}+\\frac{u^4}{4!}-\\dots\\qquad u='+kx+'$$$$1-\\frac{('+kx+')^2}{2}+\\frac{('+kx+')^4}{24}=1-\\frac{'+K(2)+'}{2}x^2+\\frac{'+K(4)+'}{24}x^4='+pol(cer)+'$$'
+      :'$$\\operatorname{sen}u=u-\\frac{u^3}{3!}+\\frac{u^5}{5!}-\\dots\\qquad u='+kx+'$$$$'+kx+'-\\frac{('+kx+')^3}{6}+\\frac{('+kx+')^5}{120}='+kx+'-\\frac{'+K(3)+'}{6}x^3+\\frac{'+K(5)+'}{120}x^5='+pol(cer)+'$$'};
+}}
+]);
+})();
+
+})();
 window.Licao=window.__real;(function (CFG) {
   var real = window.Licao, col = window.__col; window.Licao = real;
   var K = 'trilha:' + location.pathname.split('/').slice(-2).join('/') + ':pick', pick = null;
   function serve(p) { return p && (p.tipo === 'numero' || p.tipo === 'escolha') && p.dado }
   try { pick = JSON.parse(localStorage.getItem(K) || 'null') } catch (e) { }
-  if (!pick || !pick.length || !pick.every(function (q) { return col[q[0]] && serve(col[q[0]].passos[q[1]]) })) {
+  var B = window.__bancos || [];
+  var temB = B.some(function (b) { return b && b.length });
+  function vale(q) { return q[0] === 'B' ? !!(B[q[1]] && B[q[1]][q[2]]) : !temB && !!(col[q[0]] && serve(col[q[0]].passos[q[1]])) }
+  if (!pick || !pick.length || !pick.every(vale)) {
     var pools = CFG.grupos.map(function (g) {
-      var a = []; g.li.forEach(function (li) { col[li].passos.forEach(function (p, pi) {
+      var a = [];
+      if (g.bi != null && B[g.bi]) { var gs = []; B[g.bi].forEach(function (q, gi) { if (g.lic == null || q.lic === g.lic) gs.push(gi) });
+        if (gs.length) { for (var rodada = 0; rodada < 4; rodada++) gs.slice().sort(function () { return Math.random() - .5 }).forEach(function (gi) { a.push(['B', g.bi, gi, Math.floor(Math.random() * 1e9), 0]) }); return a } } g.li.forEach(function (li) { col[li].passos.forEach(function (p, pi) {
         if (serve(p)) a.push([li, pi, (p.tipo === 'numero' ? 2 : 0) + (/prova|Atividade|Sem olhar/i.test(p.rot || '') ? 1.5 : 0) + (p.conta ? 1 : 0) + Math.random() * 3.5]) }) });
       return a.sort(function (x, y) { return y[2] - x[2] }) });
     pick = []; var gi = 0, guard = 0;
-    while (pick.length < CFG.n && guard++ < 500) { var q = pools[gi % pools.length].shift(); if (q) pick.push([q[0], q[1]]); gi++ }
+    while (pick.length < CFG.n && guard++ < 500) { var q = pools[gi % pools.length].shift(); if (q) pick.push(q[0] === 'B' ? q.slice(0, 4) : [q[0], q[1]]); gi++ }
     for (var j = pick.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = pick[j]; pick[j] = pick[r]; pick[r] = t }
-    try { if (!location.hash) localStorage.setItem(K, JSON.stringify(pick)) } catch (e) { }
+    try { if (!location.hash) { localStorage.setItem(K, JSON.stringify(pick)); localStorage.removeItem(K.replace(/:pick$/, ':pos')) } } catch (e) { }
   }
   var de = {}; CFG.grupos.forEach(function (g) { g.li.forEach(function (li) { de[li] = g.rot }) });
   real({ titulo: CFG.titulo, cor: CFG.cor, simulado: true, grupos: CFG.grupos.map(function (g) { return [g.rot, g.href] }),
-    passos: pick.map(function (q, n) { var o = Object.assign({}, col[q[0]].passos[q[1]]); delete o.guarda; o.rot = 'Simulado · questão ' + (n + 1) + ' de ' + pick.length; o._de = de[q[0]]; return o }) });
-})({"titulo":"Simulado geral","cor":"accent","n":12,"grupos":[{"rot":"Resistores e Capacitores","href":"../index.html","li":[0,1,2]},{"rot":"Campos Vetoriais","href":"../index.html","li":[3,4,5,6]},{"rot":"Campo Elétrico","href":"../index.html","li":[7,8,9,10]},{"rot":"Derivada Direcional","href":"../index.html","li":[11,12,13]},{"rot":"Ondas Eletromagnéticas","href":"../index.html","li":[14,15,16,17]},{"rot":"Séries","href":"../index.html","li":[18,19,20,21]}]});
+    passos: pick.map(function (q, n) { var o;
+      if (q[0] === 'B') { o = B[q[1]][q[2]].gera(window.RBanco(q[3])); var gl = CFG.grupos.filter(function (g) { return g.bi === q[1] && (g.lic == null || g.lic === B[q[1]][q[2]].lic) })[0]; o._de = gl ? gl.rot : CFG.grupos[0].rot }
+      else { o = Object.assign({}, col[q[0]].passos[q[1]]); o._de = de[q[0]] }
+      delete o.guarda; o.rot = 'Simulado · questão ' + (n + 1) + ' de ' + pick.length; return o }) });
+})({"titulo":"Simulado geral","cor":"accent","n":12,"grupos":[{"rot":"Resistores e Capacitores","href":"../index.html","li":[0,1,2],"bi":0},{"rot":"Campos Vetoriais","href":"../index.html","li":[3,4,5,6],"bi":1},{"rot":"Campo Elétrico","href":"../index.html","li":[7,8,9,10],"bi":2},{"rot":"Derivada Direcional","href":"../index.html","li":[11,12,13],"bi":3},{"rot":"Ondas Eletromagnéticas","href":"../index.html","li":[14,15,16,17],"bi":4},{"rot":"Séries","href":"../index.html","li":[18,19,20,21],"bi":5}]});
 </script>
 </body>
 </html>

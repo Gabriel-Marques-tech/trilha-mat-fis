@@ -23,7 +23,7 @@ Se te ajudou, deixa uma ⭐ no repositório. É o que faz ele chegar em mais gen
 
 - Não precisa de conta. O progresso fica salvo no próprio navegador, cada pessoa tem o seu.
 - **Pontos fracos**: as telas que você errou ficam listadas na lateral, com um botão para treinar só elas.
-- **Simulados**: um por semana (10 questões) e um geral (12 questões, 2 de cada semana, misturadas). Sorteiam questões novas a cada vez e mostram qual matéria rever.
+- **Simulados**: um por semana (10 questões) e um geral (12 questões, 2 de cada semana, misturadas). As questões são inéditas (não repetem as das lições) e os números são sorteados a cada tentativa. No fim mostram qual matéria rever.
 - **Caderno geral**: todas as fórmulas coletadas, por semana, para revisar na véspera.
 
 ## Rodar local

@@ -41,39 +41,48 @@ const SIM = function (CFG) {
   var K = 'trilha:' + location.pathname.split('/').slice(-2).join('/') + ':pick', pick = null;
   function serve(p) { return p && (p.tipo === 'numero' || p.tipo === 'escolha') && p.dado }
   try { pick = JSON.parse(localStorage.getItem(K) || 'null') } catch (e) { }
-  if (!pick || !pick.length || !pick.every(function (q) { return col[q[0]] && serve(col[q[0]].passos[q[1]]) })) {
+  var B = window.__bancos || [];
+  var temB = B.some(function (b) { return b && b.length });
+  function vale(q) { return q[0] === 'B' ? !!(B[q[1]] && B[q[1]][q[2]]) : !temB && !!(col[q[0]] && serve(col[q[0]].passos[q[1]])) }
+  if (!pick || !pick.length || !pick.every(vale)) {
     var pools = CFG.grupos.map(function (g) {
-      var a = []; g.li.forEach(function (li) { col[li].passos.forEach(function (p, pi) {
+      var a = [];
+      if (g.bi != null && B[g.bi]) { var gs = []; B[g.bi].forEach(function (q, gi) { if (g.lic == null || q.lic === g.lic) gs.push(gi) });
+        if (gs.length) { for (var rodada = 0; rodada < 4; rodada++) gs.slice().sort(function () { return Math.random() - .5 }).forEach(function (gi) { a.push(['B', g.bi, gi, Math.floor(Math.random() * 1e9), 0]) }); return a } } g.li.forEach(function (li) { col[li].passos.forEach(function (p, pi) {
         if (serve(p)) a.push([li, pi, (p.tipo === 'numero' ? 2 : 0) + (/prova|Atividade|Sem olhar/i.test(p.rot || '') ? 1.5 : 0) + (p.conta ? 1 : 0) + Math.random() * 3.5]) }) });
       return a.sort(function (x, y) { return y[2] - x[2] }) });
     pick = []; var gi = 0, guard = 0;
-    while (pick.length < CFG.n && guard++ < 500) { var q = pools[gi % pools.length].shift(); if (q) pick.push([q[0], q[1]]); gi++ }
+    while (pick.length < CFG.n && guard++ < 500) { var q = pools[gi % pools.length].shift(); if (q) pick.push(q[0] === 'B' ? q.slice(0, 4) : [q[0], q[1]]); gi++ }
     for (var j = pick.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = pick[j]; pick[j] = pick[r]; pick[r] = t }
-    try { if (!location.hash) localStorage.setItem(K, JSON.stringify(pick)) } catch (e) { }
+    try { if (!location.hash) { localStorage.setItem(K, JSON.stringify(pick)); localStorage.removeItem(K.replace(/:pick$/, ':pos')) } } catch (e) { }
   }
   var de = {}; CFG.grupos.forEach(function (g) { g.li.forEach(function (li) { de[li] = g.rot }) });
   real({ titulo: CFG.titulo, cor: CFG.cor, simulado: true, grupos: CFG.grupos.map(function (g) { return [g.rot, g.href] }),
-    passos: pick.map(function (q, n) { var o = Object.assign({}, col[q[0]].passos[q[1]]); delete o.guarda; o.rot = 'Simulado · questão ' + (n + 1) + ' de ' + pick.length; o._de = de[q[0]]; return o }) });
+    passos: pick.map(function (q, n) { var o;
+      if (q[0] === 'B') { o = B[q[1]][q[2]].gera(window.RBanco(q[3])); var gl = CFG.grupos.filter(function (g) { return g.bi === q[1] && (g.lic == null || g.lic === B[q[1]][q[2]].lic) })[0]; o._de = gl ? gl.rot : CFG.grupos[0].rot }
+      else { o = Object.assign({}, col[q[0]].passos[q[1]]); o._de = de[q[0]] }
+      delete o.guarda; o.rot = 'Simulado · questão ' + (n + 1) + ' de ' + pick.length; return o }) });
 };
 const cabeca = cp.execFileSync('sed', ['-n', '1,/^<body>$/p', path.join(raiz, blocos.find(b => b.licoes.length).licoes[0].href)], { maxBuffer: 1 << 26 }).toString();
-function geraSim(saida, cfg, licoes) {
+function geraSim(saida, cfg, licoes, bancos) {
   const motor = fs.readFileSync(path.join(__dirname, 'player.js'), 'utf8');
   const corpo = licoes.map(l => '(function(){\n' + fs.readFileSync(l.src, 'utf8') + '\n})();').join('\n');
   fs.mkdirSync(path.dirname(saida), { recursive: true });
   fs.writeFileSync(saida, cabeca + '<script>\n' + motor + '\n</script>\n<script>\nwindow.__col=[];window.__real=window.Licao;window.Licao=function(d){window.__col.push(d)};\n' +
-    corpo + '\nwindow.Licao=window.__real;(' + SIM.toString() + ')(' + JSON.stringify(cfg) + ');\n</script>\n</body>\n</html>\n');
+    corpo + '\n' + fs.readFileSync(path.join(__dirname, 'banco-rt.js'), 'utf8') + '\n' + (bancos || []).map(b => b ? '(function(){var Banco=window.Banco;\n' + fs.readFileSync(b, 'utf8') + '\n})();' : 'window.__bancos.push(null);').join('\n') + '\nwindow.Licao=window.__real;(' + SIM.toString() + ')(' + JSON.stringify(cfg) + ');\n</script>\n</body>\n</html>\n');
 }
 const sims = [];
+const banco = b => { const f = path.join(raiz, b.dir, 'simulado-banco.js'); return fs.existsSync(f) ? f : null };
 blocos.filter(b => b.licoes.length).forEach(b => {
   const href = b.dir + '/simulado.html';
   geraSim(path.join(raiz, href), { titulo: 'Simulado · ' + b.nome[1], cor: b.nome[2], n: 10,
-    grupos: b.licoes.map((l, i) => ({ rot: l.titulo, href: path.basename(l.href), li: [i] })) }, b.licoes);
+    grupos: b.licoes.map((l, i) => ({ rot: l.titulo, href: path.basename(l.href), li: [i], bi: 0, lic: i })) }, b.licoes, [banco(b)]);
   b.sim = href; sims.push(href);
 });
 {
   const todas = [], grupos = [];
-  blocos.filter(b => b.licoes.length).forEach(b => { grupos.push({ rot: b.nome[1], href: '../index.html', li: b.licoes.map(l => todas.push(l) - 1) }) });
-  geraSim(path.join(raiz, 'geral/simulado.html'), { titulo: 'Simulado geral', cor: 'accent', n: 12, grupos }, todas);
+  blocos.filter(b => b.licoes.length).forEach(b => { grupos.push({ rot: b.nome[1], href: '../index.html', li: b.licoes.map(l => todas.push(l) - 1), bi: grupos.length }) });
+  geraSim(path.join(raiz, 'geral/simulado.html'), { titulo: 'Simulado geral', cor: 'accent', n: 12, grupos }, todas, blocos.filter(b => b.licoes.length).map(banco));
 }
 
 const css = fs.readFileSync(path.join(__dirname, 'player.css'), 'utf8').split('*{box-sizing:border-box}')[0];
